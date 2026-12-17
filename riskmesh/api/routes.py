@@ -25,7 +25,7 @@ if set(Action.__args__) != set(audit.ACTIONS):
 
 # Ground truth never goes into the audit trail (RM-N5): a review study using
 # the log would otherwise record the answer next to the analyst's decision.
-_LABEL_FIELDS = ("ring_id", "is_positive")
+_LABEL_FIELDS = payloads.LABEL_FIELDS
 
 
 def _arts(request: Request):
@@ -81,7 +81,8 @@ def post_review(request: Request, component_id: str, body: ReviewIn,
     st = _settings(request)
     if st.review_token is not None and not (
             x_riskmesh_token
-            and hmac.compare_digest(x_riskmesh_token, st.review_token)):
+            and hmac.compare_digest(x_riskmesh_token.encode("utf-8"),
+                                st.review_token.encode("utf-8"))):
         raise HTTPException(401, "review token missing or wrong")
     arts = _arts(request)
     ev = _found(payloads.evidence(arts, component_id, True, st.audit_log), component_id)

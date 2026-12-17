@@ -63,7 +63,8 @@ def rings(arts: Artifacts, split: str = DEFAULT_SPLIT,
             "exposure": c["exposure"],
             "label": (c["ring_id"] or (c["cluster_type"] or None)) if show_labels else None,
             "is_positive": c["is_positive"] if show_labels else None,
-            "has_family": c["has_family"],
+            # has_family comes from the cluster ground truth, so it is a label.
+            "has_family": c["has_family"] if show_labels else None,
         })
     return {**_envelope(arts), "split": split, "count": len(items),
             "total_in_split": len(ranked), "rings": items}
@@ -88,7 +89,7 @@ def ring(arts: Artifacts, component_id: str, show_labels: bool = True) -> dict |
             "size": c["size"], "n_txns": c["n_txns"], "exposure": c["exposure"],
             "ring_id": c["ring_id"] if show_labels else None,
             "is_positive": c["is_positive"] if show_labels else None,
-            "has_family": c["has_family"],
+            "has_family": c["has_family"] if show_labels else None,
         },
     }
 
@@ -126,6 +127,26 @@ def _facts(comp: dict, show_labels: bool = True) -> dict:
 
 
 # --- GET /rings/{id}/evidence --------------------------------------------
+LABEL_FIELDS = ("ring_id", "is_positive", "has_family")
+
+
+def _audit_view(records: list[dict], show_labels: bool) -> list[dict]:
+    """Audit records as served. Records written before the RM-N5 fix may still
+    hold labels in their snapshot; label-hidden mode strips them on the way out
+    (the log itself is append-only and is not rewritten)."""
+    if show_labels:
+        return records
+    out = []
+    for rec in records:
+        snap = rec.get("evidence_snapshot") or {}
+        summ = snap.get("summary")
+        if isinstance(summ, dict) and any(k in summ for k in LABEL_FIELDS):
+            rec = {**rec, "evidence_snapshot": {
+                **snap, "summary": {k: v for k, v in summ.items()
+                                    if k not in LABEL_FIELDS}}}
+        out.append(rec)
+    return out
+
 def evidence(arts: Artifacts, component_id: str, show_labels: bool = True,
              audit_path: Path | None = None) -> dict | None:
     c = arts.by_id.get(component_id)
@@ -155,7 +176,10 @@ def evidence(arts: Artifacts, component_id: str, show_labels: bool = True,
     signals.sort(key=lambda s: (-s["contribution"], s["name"]))
 
     subject = _facts(c, show_labels)
-    peer_row = bands.select_peer(c, arts.in_split(c["split"]))
+    # The peer is chosen by opposite ground-truth label (bands.select_peer), so
+    # showing it at all tells the analyst the subject's label. Label-hidden mode
+    # therefore serves no comparison.
+    peer_row = bands.select_peer(c, arts.in_split(c["split"])) if show_labels else None
     comparison = None
     if peer_row is not None:
         peer = _facts(peer_row, show_labels)
@@ -178,7 +202,8 @@ def evidence(arts: Artifacts, component_id: str, show_labels: bool = True,
         },
         "graph": arts.graph(component_id) or {"accounts": [], "nodes": [], "edges": []},
         "comparison": comparison,
-        "audit": audit.tail(component_id, path=audit_path or audit.LOG),
+        "audit": _audit_view(audit.tail(component_id, path=audit_path or audit.LOG),
+                             show_labels),
     }
 
 

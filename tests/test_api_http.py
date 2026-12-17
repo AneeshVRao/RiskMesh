@@ -151,6 +151,62 @@ def test_08_labels_hidden_by_default(log: Path) -> None:
     check("08 per-row labels hidden unless RISKMESH_SHOW_LABELS=1 (benchmark mode)")
 
 
+def test_09_hidden_mode_has_no_label_oracle(log: Path) -> None:
+    """Review finding: has_family and the opposite-label peer gave labels away."""
+    with _client(log, show_labels=True) as c:
+        cid = _top_id(c)
+        c.post(f"/rings/{cid}/review", json={"action": "watch"})
+    # an old-style record written before the fix, still in the log
+    old = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
+    old["evidence_snapshot"]["summary"].update(
+        {"ring_id": "ring_x", "is_positive": True, "has_family": False})
+    with log.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(old) + "\n")
+    with _client(log) as c:
+        rows = c.get("/rings?split=test").json()["rings"]
+        assert all(r["has_family"] is None for r in rows), "has_family served"
+        for r in rows:
+            ev = c.get(f"/rings/{r['component_id']}/evidence").json()
+            assert ev["summary"]["has_family"] is None
+            assert ev["comparison"] is None, "label-chosen peer served"
+            for rec in ev["audit"]:
+                summ = rec["evidence_snapshot"]["summary"]
+                for k in ("ring_id", "is_positive", "has_family"):
+                    assert k not in summ, (k, summ)
+    stored = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
+    assert "has_family" not in stored["evidence_snapshot"]["summary"]
+    with _client(log, show_labels=True) as c:
+        ev = c.get(f"/rings/{cid}/evidence").json()
+        assert ev["comparison"] is not None and ev["summary"]["has_family"] is not None
+    check("09 hidden mode: no has_family, no label-picked peer, old audit labels stripped")
+
+
+def test_10_non_ascii_token_is_401(log: Path) -> None:
+    with _client(log, review_token="s3cret") as c:
+        cid = _top_id(c)
+        r = c.post(f"/rings/{cid}/review", json={"action": "review"},
+                   headers={"X-RiskMesh-Token": "s\u00e9cret".encode("latin-1")})
+        assert r.status_code == 401, r.status_code
+    check("10 a token with non-ASCII characters -> 401, not a server error")
+
+
+def test_11_simple_cross_origin_post_refused(log: Path) -> None:
+    """A browser sends these without a preflight, so CORS alone cannot stop them."""
+    with _client(log) as c:
+        cid = _top_id(c)
+        before = log.read_text(encoding="utf-8") if log.exists() else ""
+        body = json.dumps({"action": "escalate"})
+        for ctype in (None, "text/plain", "application/x-www-form-urlencoded"):
+            headers = {"Origin": FOREIGN}
+            if ctype:
+                headers["Content-Type"] = ctype
+            r = c.post(f"/rings/{cid}/review", content=body, headers=headers)
+            assert r.status_code == 422, (ctype, r.status_code)
+        after = log.read_text(encoding="utf-8") if log.exists() else ""
+        assert before == after, "a refused request wrote to the audit log"
+    check("11 cross-origin POST without JSON content type -> 422, nothing written")
+
+
 def main() -> None:
     print("RiskMesh API HTTP checks\n")
     with tempfile.TemporaryDirectory() as td:
@@ -163,6 +219,9 @@ def main() -> None:
         test_06_audit_tail_bounded(log)
         test_07_audit_snapshot_has_no_labels(log)
         test_08_labels_hidden_by_default(log)
+        test_09_hidden_mode_has_no_label_oracle(log)
+        test_10_non_ascii_token_is_401(log)
+        test_11_simple_cross_origin_post_refused(log)
     print(f"\n{PASS}/{PASS} checks passed")
 
 

@@ -15,7 +15,7 @@ export interface RingRow {
   exposure: number;
   label: string | null;
   is_positive: boolean | null;
-  has_family: boolean;
+  has_family: boolean | null;
 }
 
 export interface RingsResponse {
@@ -108,7 +108,7 @@ export interface EvidenceResponse {
     exposure: number;
     ring_id: string | null;
     is_positive: boolean | null;
-    has_family: boolean;
+    has_family: boolean | null;
   };
   decomposition: { score: number; headroom: number; signals: Signal[] };
   graph: RingGraphData;

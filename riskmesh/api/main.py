@@ -43,8 +43,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
 
     # RM-M4: only the console's own origins. A page on any other site gets
-    # no CORS headers, so the browser blocks both its reads and its preflighted
-    # JSON POST to the review route.
+    # no CORS headers, so the browser blocks its reads and its preflighted
+    # JSON POST. A "simple" cross-origin POST (no preflight: text/plain, a form,
+    # or no Content-Type) is refused by FastAPI's strict JSON content-type check
+    # with 422 before the route runs; tests/test_api_http.py test_11 pins that.
+    # Set RISKMESH_REVIEW_TOKEN when the server is reachable from anything but
+    # this machine: there is no Host check, so loopback-only is assumed.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.allowed_origins),

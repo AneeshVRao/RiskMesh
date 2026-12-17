@@ -11,6 +11,9 @@
  */
 // RM-L5: a page can set window.RISKMESH_API before loading this script.
 const API = window.RISKMESH_API || "http://127.0.0.1:8000";
+// Set window.RISKMESH_TOKEN when the API runs with RISKMESH_REVIEW_TOKEN.
+const JSON_HEADERS = Object.assign({ "Content-Type": "application/json" },
+  window.RISKMESH_TOKEN ? { "X-RiskMesh-Token": window.RISKMESH_TOKEN } : {});
 
 async function j(path) {
   const r = await fetch(API + path);
@@ -347,7 +350,7 @@ function renderExplain(id) {
   src.textContent = "reading frozen evidence";
   fetch(API + "/explain", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: JSON_HEADERS,
     body: JSON.stringify({ component_id: id }),
   })
     .then((r) => {
@@ -437,7 +440,7 @@ function wireActions() {
       const path = `/rings/${encodeURIComponent(CURRENT)}/review`;
       const r = await fetch(API + path, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: JSON_HEADERS,
         body: JSON.stringify({ action: act, analyst: "demo" }),
       });
       if (!r.ok) throw new Error(`${path} -> ${r.status}`);
