@@ -1,6 +1,6 @@
 """riskmesh.ml checks. Plain asserts, no framework:  python tests/test_ml.py
 
-Four checks, per `xgboost_protocol.md` and `task_today.md`:
+Four checks, per `xgboost_protocol.md`:
 
   01  candidates that discriminate are admitted on validation expected loss
       (audit RM-H2); refusals come only from the degenerate-output guard.

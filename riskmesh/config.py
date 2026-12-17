@@ -386,7 +386,7 @@ class Config:
     # ring; restricted to a majority-but-not-all fraction of rings (see
     # `p_ring_instrument_funded` above) it is the intended restart point. Pool
     # size 4 was chosen alongside that fraction, tuned against the
-    # non-triviality panel per task_today.md Step 1.
+    # non-triviality panel.
     ring_instrument_pool_size: int = 4
     # The matching feature: accounts per distinct instrument in the component,
     # normalised by the same global cap every other signal uses -- measures how

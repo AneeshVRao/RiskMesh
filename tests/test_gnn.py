@@ -1,6 +1,6 @@
 """riskmesh.gnn checks. Plain asserts, no framework:  python tests/test_gnn.py
 
-Four checks, per `graphsage_protocol.md` and `task_today.md`:
+Four checks, per `graphsage_protocol.md`:
 
   01  the admission guard (audit RM-H2) refuses a constant predictor and a
       flag-everything predictor, and admits a hand-built separating one;

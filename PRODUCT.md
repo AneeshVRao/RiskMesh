@@ -52,22 +52,22 @@ operating points" before quoting either number in isolation.**
 - **Scorer:** `A_baseline`, eight signals, weights re-frozen by Task 6's
   weight-search re-run (`E_drop_temporal` beat the prior incumbent outright
   on validation expected loss and was folded back in). Current weights:
-  `device_sharing` 0.3929, `instrument_pool_concentration` 0.2143,
-  `failure_refund_rate` 0.2143, `account_newness` 0.1786, and four signals
+  `device_sharing`, `instrument_pool_concentration`, `failure_refund_rate`
+  and `account_newness` at 0.25 each (the weight search's winner, folded in
+  during the audit remediation), and four signals
   (`temporal_burst`, `ip_sharing`, `instrument_sharing`,
   `merchant_concentration`) at 0.0000. Each signal emits `raw`, `normalized`,
   `weight`, `contribution` and a human-readable `detail` string. The
   evidence view is a render of this structure, not a reconstruction.
-- **Read A — `out/threshold.json`, F1-selected on validation. What the API
-  serves.** Threshold 0.22. Held out: precision 0.7200, recall 0.7826, F1
-  0.7500, FPR 0.0787, ring recovery 13/20, on 112 test components.
-- **Read B — `weight_policy.json` `held_out`, cost-selected on validation via
-  the weight search's own expected-loss objective.** Threshold 0.10. Held
-  out (same 112 components): precision 0.3793, recall 0.9565, F1 0.5432, FPR
-  0.4045, ring recovery 16/20, **expected loss 92,263.55**. **A Must-have PRD
-  compliance gap:** the PRD requires the *shipped* threshold to be
-  loss-selected; Read A, not Read B, is what ships. Disclosed in
-  `deferred_decisions.md` D4, not fixed.
+- **Shipped operating point (after the audit remediation) —
+  `out/threshold.json`, selected on validation by lowest expected loss.**
+  Threshold 0.23, the same value the weight search freezes, so the old
+  Read A / Read B split is gone (D4 closed). Held out: ring recovery 16/20,
+  account-level F1 0.911, component precision 0.815, recall 0.957, F1 0.880,
+  FPR 0.056, on 112 test components.
+- *History:* before the remediation the API served an F1-selected 0.22
+  (F1 0.75, 13/20 rings) while the loss-selected 0.10 sat unused in
+  `weight_policy.json`. The abstention text below is from that period.
 - **Three-way abstention policy (current, layered on Read B's threshold):**
   the free search selects a **non-degenerate band** for the first time —
   Allow < 0.10, Review [0.10, 0.20), Escalate >= 0.20. Held out: three-way
@@ -77,15 +77,15 @@ operating points" before quoting either number in isolation.**
 - **Costs, dataset-derived:** review 500.00, false negative 41,748.15, false
   positive 597.65 (INR, friction only — `deferred_decisions.md` D3 resolved),
   `C_fn`/`C_fp` ratio 69.9:1 — the least lopsided this project has derived.
-- **Tier 2 (XGBoost):** no feasible candidate. All four configurations
-  over-separate the current, larger training split (124 components);
-  `positives_below_max_negative` 0.0435-0.2174, all below the 0.45 floor.
-  No held-out read taken.
-- **Tier 3 (GraphSAGE, stretch):** `G2_two_layer` feasible, threshold 0.03.
-  Held out: F1 0.5412, expected loss **54,308.35** — at each model's own
-  cost-selected operating point (Read B for Tier 1), F1s are effectively
-  tied (0.002 apart) and GraphSAGE's expected loss is ~41% lower, which
-  matters because expected loss is the PRD's stated primary decision metric.
+- **Tier 2 (XGBoost), after the audit remediation:** admitted. The old
+  gate refused models that separated the classes "too well"; admission is
+  now on validation expected loss. Winner `X2_moderate`, threshold 0.24:
+  held-out F1 0.9583, FPR 0.0225, 17/20 rings — better than the shipped
+  scorer (F1 0.880, 16/20) on the same eight signals.
+- **Tier 3 (GraphSAGE, stretch), after the audit remediation:**
+  `G2_two_layer`, threshold 0.35: held-out F1 0.68, FPR 0.1124, 15/20 rings,
+  expected loss 269,965.40 — behind both the shipped scorer and XGBoost.
+  (Pre-remediation figures: F1 0.5412 at threshold 0.03; see README history.)
 
 ## What this product must prove on screen
 
@@ -95,10 +95,8 @@ operating points" before quoting either number in isolation.**
 2. Escalations are clean — nothing legitimate gets auto-escalated.
 3. Every score decomposes into named evidence with real values. Nothing is a
    black box.
-4. False positives cost money, and a cost-selected operating point exists and
-   is frozen — though the threshold the console currently serves is
-   F1-selected, not the cost-selected one; see "What is actually built"
-   above and `deferred_decisions.md` D4.
+4. False positives cost money, and the operating point the console serves
+   is the cost-selected one (lowest validation expected loss; D4 closed).
 
 ## Hard constraints
 

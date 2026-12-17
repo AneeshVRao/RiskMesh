@@ -10,7 +10,7 @@ Why the gate matters at least as much here as it did for XGBoost: a 2-layer,
 hidden-dim-32 message-passing network has comparable or greater capacity than
 a 300-tree unregularised gradient-boosted ensemble to find a way to make the
 *benchmark* look easier rather than to genuinely discriminate rings from
-families -- and, per `task_today.md`, a GNN typically needs MORE data to
+families -- and a GNN typically needs MORE data to
 train stably than a tree ensemble does, not less, on a ~30-row train split.
 `bugs.md` L2 already showed this failure mode on a linear scorer twice; a
 network that learns its own feature combinations is a strictly easier way to
