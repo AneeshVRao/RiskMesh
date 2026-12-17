@@ -227,7 +227,13 @@ def main(cfg: Config | None = None, out: Path = OUT) -> dict:
 
     p, s = result["primary"], result["secondary"]
     print(f"\nheld-out evaluation @ threshold {frozen:.2f} "
-          f"(lowest validation expected loss, {meta['validation_components']} components)")
+          f"(lowest validation expected loss with validation FPR <= {meta['fpr_cap']}, "
+          f"{meta['validation_components']} components)")
+    if meta["fpr_cap_binding"]:
+        u = meta["unconstrained"]
+        print(f"  note: the FPR cap decided this threshold; without it the loss "
+              f"minimum is {u['threshold']:.2f} at validation FPR "
+              f"{u['false_positive_rate']:.3f}")
     print(f"  ring recovery    {p['rings_recovered']}/{p['rings_in_test']} "
           f"({p['ring_recovery_rate']:.1%})")
     print(f"  account-level    P {s['precision']:.3f}  R {s['recall']:.3f}  "

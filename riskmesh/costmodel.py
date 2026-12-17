@@ -343,12 +343,15 @@ def dataset_difficulty_check(cfg: Config,
 
 
 def admit_and_select(validation: list[Candidate],
-                     costs: dict[str, Any]) -> dict[str, Any]:
+                     costs: dict[str, Any],
+                     max_fpr: float | None = MAX_VALIDATION_FPR) -> dict[str, Any]:
     """Admit one model candidate and pick its threshold, on validation only.
 
     Returns the lowest-expected-loss row over `THRESHOLD_GRID` among
     thresholds that flag at least one validation ring and keep validation
-    FPR <= `MAX_VALIDATION_FPR`. Raises `ModelAdmissionFailure` when the
+    FPR <= `max_fpr` (default `MAX_VALIDATION_FPR`; None drops the FPR
+    limit, used only to report the unconstrained loss minimum). Raises
+    `ModelAdmissionFailure` when the
     output is constant or when no threshold satisfies the guard. Nothing here
     asks whether the candidate separates the classes "too well": separating
     them is the job.
@@ -369,7 +372,7 @@ def admit_and_select(validation: list[Candidate],
         loss = expected_loss(validation, t, costs)
         negatives = loss["fp"] + loss["tn"]
         fpr = loss["fp"] / negatives if negatives else 0.0
-        if loss["tp"] == 0 or fpr > MAX_VALIDATION_FPR:
+        if loss["tp"] == 0 or (max_fpr is not None and fpr > max_fpr):
             continue
         if best is None or loss["expected_loss"] < best["expected_loss"]:
             best = {**loss, "threshold": t,
@@ -378,7 +381,7 @@ def admit_and_select(validation: list[Candidate],
     if best is None:
         raise ModelAdmissionFailure(
             f"no threshold flags a validation ring while keeping validation "
-            f"FPR <= {MAX_VALIDATION_FPR}: the candidate only finds rings by "
+            f"FPR <= {max_fpr}: the candidate only finds rings by "
             "flagging nearly everything"
         )
     return best

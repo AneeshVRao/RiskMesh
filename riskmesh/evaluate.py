@@ -208,6 +208,9 @@ def best_f1_over_thresholds(values: list[float], actual: list[bool]) -> float:
 # --------------------------------------------------------------------------
 
 
+FPR_CAP_SENSITIVITY = (0.10, 0.20, 0.30)
+
+
 def select_threshold(cfg: Config, validation: list[Candidate],
                      costs: dict) -> tuple[float, dict]:
     """Pick the operating threshold on VALIDATION candidates only.
@@ -223,7 +226,7 @@ def select_threshold(cfg: Config, validation: list[Candidate],
     through which test data could reach it -- the protocol is enforced by the
     signature, not by remembering to be careful.
     """
-    from .costmodel import MAX_VALIDATION_FPR, admit_and_select
+    from .costmodel import MAX_VALIDATION_FPR, ModelAdmissionFailure, admit_and_select
 
     if not all(c.split == "validation" for c in validation):
         raise DesignSplitViolation(
@@ -231,14 +234,38 @@ def select_threshold(cfg: Config, validation: list[Candidate],
             "this would be threshold fitting on held-out data")
     row = admit_and_select(validation, costs)
     best_t = float(row["threshold"])
+    # Review finding: with these costs (one missed ring ~70x one false
+    # positive) the unconstrained loss minimum usually sits at a high FPR, so
+    # the FPR cap -- not the loss alone -- often decides the threshold. Record
+    # that plainly, with a validation-only sensitivity to the cap.
+    free = admit_and_select(validation, costs, max_fpr=None)
+    sensitivity = []
+    for cap in FPR_CAP_SENSITIVITY:
+        try:
+            r = admit_and_select(validation, costs, max_fpr=cap)
+            sensitivity.append({"fpr_cap": cap, "threshold": float(r["threshold"]),
+                                "validation_expected_loss": r["expected_loss"],
+                                "validation_false_positive_rate": r["false_positive_rate"]})
+        except ModelAdmissionFailure:
+            sensitivity.append({"fpr_cap": cap, "threshold": None,
+                                "validation_expected_loss": None,
+                                "validation_false_positive_rate": None})
     meta = {
         "threshold": best_t,
         "selection_metric": "expected_loss",
+        "selection_rule": (f"lowest validation expected loss subject to validation "
+                           f"FPR <= {MAX_VALIDATION_FPR} and >= 1 ring flagged"),
         "selected_on": "validation",
         "validation_components": len(validation),
         "validation_expected_loss": row["expected_loss"],
         "validation_false_positive_rate": row["false_positive_rate"],
         "admission_guard": f"tp >= 1 and validation FPR <= {MAX_VALIDATION_FPR}",
+        "fpr_cap": MAX_VALIDATION_FPR,
+        "fpr_cap_binding": float(free["threshold"]) != best_t,
+        "unconstrained": {"threshold": float(free["threshold"]),
+                          "expected_loss": free["expected_loss"],
+                          "false_positive_rate": free["false_positive_rate"]},
+        "fpr_cap_sensitivity": sensitivity,
         "validation_f1_at_threshold": round(float(score_at(validation, best_t)["f1"]), 4),
         "costs": {k: costs[k] for k in ("manual_review", "false_negative", "false_positive")},
         "seed": cfg.seed,

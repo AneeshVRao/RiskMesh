@@ -451,6 +451,23 @@ def test_12_to_17_pipeline(cfg: Config, run_a: dict, cands, labels) -> None:
           f"({frozen['validation_expected_loss']:,.2f}), FPR "
           f"{frozen['validation_false_positive_rate']} within the guard")
 
+    # Review finding: the FPR cap, not the loss alone, sets the threshold on
+    # most seeds. The record must say whether the cap bound, what the
+    # unconstrained loss minimum was, and how the choice moves with the cap.
+    assert frozen["selection_metric"] == "expected_loss", frozen
+    assert frozen["fpr_cap"] == 0.20, frozen
+    unc = frozen["unconstrained"]
+    assert set(unc) >= {"threshold", "expected_loss", "false_positive_rate"}, unc
+    assert unc["expected_loss"] <= frozen["validation_expected_loss"], unc
+    assert frozen["fpr_cap_binding"] == (unc["threshold"] != frozen["threshold"]), frozen
+    caps = [row["fpr_cap"] for row in frozen["fpr_cap_sensitivity"]]
+    assert caps == [0.10, 0.20, 0.30], caps
+    at_020 = next(r for r in frozen["fpr_cap_sensitivity"] if r["fpr_cap"] == 0.20)
+    assert at_020["threshold"] == frozen["threshold"], at_020
+    check(f"12c FPR cap recorded: binding={frozen['fpr_cap_binding']}, "
+          f"unconstrained minimum at {unc['threshold']} "
+          f"(validation FPR {unc['false_positive_rate']})")
+
     # Recompute the validation choice independently; it must match the file.
     from riskmesh.costmodel import derive_costs
 
