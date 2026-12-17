@@ -26,7 +26,9 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 ## M2 IBM AML adapter
 | Item | Status | Evidence / note |
 |---|---|---|
-| Adapter for the IBM AML CSV format (HI-Small, LI-Small) with fixture tests | todo | |
+| Adapter for the IBM AML CSV format (HI-Small, LI-Small, HI/LI-Medium) with fixture tests | done | `riskmesh/bench/adapters/ibm_aml.py`, `tests/test_ibm_aml.py` 8/8, fixture run in CI |
+| Detectors generic over any dataset's signals; synthetic-only detectors report "unavailable" | done | `detectors.signal_names`, `Detector.supports` |
+| First leaderboard on real HI-Small and LI-Small | blocked | waits on the data download below |
 | Real data download | blocked | Kaggle needs an account; Hugging Face mirror is refused by the sandbox proxy. Aneesh: download HI-Small_Trans.csv and LI-Small_Trans.csv into `data/ibm_aml/` |
 
 ## M3 Simulator v2

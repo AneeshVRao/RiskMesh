@@ -83,7 +83,19 @@ XGBoost past the tight review limit on 17 of 29 seeds). And a detector that tune
 inner split of the training components, so its validation loss is not flattered when the ship rule compares it
 with untuned detectors. `legacy_fpr_0.20` keeps the published protocol, refit included, for reproduction.
 
-Options: `--detectors xgboost,hand_weighted`, `--capacities normal`, `--start 1`, `--out DIR`.
+Options: `--detectors xgboost,hand_weighted`, `--capacities normal`, `--start 1`, `--out DIR`, `--dataset NAME`.
+
+**Real data: IBM AML.** `--dataset ibm-aml-hi-small` (or `ibm-aml-li-small`, `-hi-medium`, `-li-medium`) runs the
+same protocol on IBM's anti-money-laundering transactions (Altman et al., NeurIPS 2023). The files are on Kaggle
+(`ealtman2019/ibm-transactions-for-anti-money-laundering-aml`), which needs an account, so download
+`HI-Small_Trans.csv` and, if you want typed rings, `HI-Small_Patterns.txt` into `data/ibm_aml/` yourself
+(or set `RISKMESH_DATA_DIR`). The adapter (`riskmesh/bench/adapters/ibm_aml.py`) cuts days into 60/20/20 windows by
+transaction count, treats accounts with more than 20 distinct counterparties in the training window as hubs, forms
+components inside each window, and scales eight label-free signals by the training candidates. Components above
+200 accounts are counted in the dataset description with the laundering they hide, never dropped silently.
+A 544k-row file builds in about 7 seconds and 280 MB; HI-Small (5M rows) should take about a minute and a few GB.
+`--dataset ibm-aml-fixture` writes a small world in the IBM file format and runs on it, which is how CI checks the
+adapter. It is a format check, not a result about IBM AML.
 Roadmap and status: [docs/roadmap/BACKLOG.md](docs/roadmap/BACKLOG.md).
 
 ## What it does

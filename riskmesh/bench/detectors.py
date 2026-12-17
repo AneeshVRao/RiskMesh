@@ -34,6 +34,12 @@ def _has(module: str) -> bool:
     return importlib.util.find_spec(module) is not None
 
 
+def signal_names(ds) -> tuple[str, ...]:
+    """The dataset's signal order. Synthetic keeps config.SIGNALS so frozen
+    XGBoost records (column order matters) stay reproducible."""
+    return tuple(ds.meta.get("signals") or SIGNALS)
+
+
 class Detector:
     name = "detector"
     family = "baseline"          # baseline | feature | graph
@@ -43,6 +49,10 @@ class Detector:
     @classmethod
     def available(cls) -> bool:
         return True
+
+    def supports(self, ds) -> str | None:
+        """None if this detector can run on the dataset, else the reason."""
+        return None
 
     def select(self, ds, design: list[Candidate], capacity=None) -> dict[str, Any] | None:
         """Optional model choice on design rows.
@@ -104,11 +114,14 @@ class SingleSignal(Detector):
     complexity = 1
 
     def __init__(self, signal: str) -> None:
-        if signal not in SIGNALS:
-            raise ValueError(f"unknown signal {signal!r}")
         self.signal = signal
         self.name = f"single:{signal}"
         self.direction = ">="
+
+    def supports(self, ds):
+        if self.signal not in signal_names(ds):
+            return f"dataset has no signal {self.signal!r}"
+        return None
 
     def fit(self, ds, rows):
         check_design(rows)
@@ -127,6 +140,9 @@ class TransactionLevel(Detector):
     name = "transaction_level"
     complexity = 1
 
+    def supports(self, ds):
+        return None if "transaction_level" in ds.extras else "dataset has no transaction-level scores"
+
     def score(self, ds, rows):
         values = ds.extras["transaction_level"]
         return {c.component_id: float(values[c.component_id]) for c in rows}
@@ -142,11 +158,15 @@ class HandWeighted(Detector):
     def __init__(self, weights: dict[str, float] | None = None) -> None:
         self.weights = weights
 
+    def supports(self, ds):
+        return None if self.weights or "weights" in ds.extras else "dataset has no default weights"
+
     def score(self, ds, rows):
         w = self.weights or ds.extras["weights"]
+        names = signal_names(ds)
         out = {}
         for c in rows:
-            s = sum(w.get(k, 0.0) * c.signals[k] for k in SIGNALS)
+            s = sum(w.get(k, 0.0) * c.signals[k] for k in names)
             out[c.component_id] = min(1.0, max(0.0, round(s, 6)))
         return out
 
@@ -154,8 +174,9 @@ class HandWeighted(Detector):
         return {**super().describe(), "weights": self.weights or "dataset default"}
 
 
-def _features(rows: list[Candidate]) -> list[list[float]]:
-    return [[c.signals[k] for k in SIGNALS] for c in rows]
+def _features(ds, rows: list[Candidate]) -> list[list[float]]:
+    names = signal_names(ds)
+    return [[c.signals[k] for k in names] for c in rows]
 
 
 class LogisticRegression(Detector):
@@ -180,10 +201,10 @@ class LogisticRegression(Detector):
         # alpha = 1/C; scikit-learn 1.10 deprecates C in favour of alpha.
         self.model = LR(alpha=1.0, class_weight="balanced", max_iter=2000,
                         random_state=ds.seed)
-        self.model.fit(_features(rows), [int(c.is_positive) for c in rows])
+        self.model.fit(_features(ds, rows), [int(c.is_positive) for c in rows])
 
     def score(self, ds, rows):
-        p = self.model.predict_proba(_features(rows))[:, 1]
+        p = self.model.predict_proba(_features(ds, rows))[:, 1]
         return {c.component_id: float(v) for c, v in zip(rows, p)}
 
 
@@ -251,21 +272,22 @@ class XGBoost(Detector):
         import xgboost
         self.model = xgboost.XGBClassifier(objective="binary:logistic", eval_metric="logloss",
                                            random_state=ds.seed, **self.hyperparameters)
-        self.model.fit(_features(rows), [int(c.is_positive) for c in rows])
+        self.model.fit(_features(ds, rows), [int(c.is_positive) for c in rows])
 
     def score(self, ds, rows):
-        p = self.model.predict_proba(_features(rows))[:, 1]
+        p = self.model.predict_proba(_features(ds, rows))[:, 1]
         return {c.component_id: float(v) for c, v in zip(rows, p)}
 
     def contributions(self, rows: list[Candidate]) -> dict[str, dict[str, float]]:
         """Per-alert SHAP-style contributions (xgboost pred_contribs), log-odds."""
         import xgboost
         booster = self.model.get_booster()
-        dm = xgboost.DMatrix(_features(rows), feature_names=list(SIGNALS))
+        dm = xgboost.DMatrix(_features(ds, rows), feature_names=list(signal_names(ds)))
         contribs = booster.predict(dm, pred_contribs=True)
         out = {}
         for c, row in zip(rows, contribs):
-            out[c.component_id] = {k: round(float(v), 6) for k, v in zip(SIGNALS, row[:-1])}
+            out[c.component_id] = {k: round(float(v), 6)
+                                   for k, v in zip(signal_names(ds), row[:-1])}
             out[c.component_id]["bias"] = round(float(row[-1]), 6)
         return out
 
@@ -290,6 +312,11 @@ class GraphSAGE(Detector):
         self.hyperparameters: dict[str, Any] | None = None
         self.model = None
         self.selection = None
+
+    def supports(self, ds):
+        if "graph" not in ds.extras or "config" not in ds.meta:
+            return "GraphSAGE needs the synthetic relationship graph"
+        return None
 
     def _graphs(self, ds):
         from ..gnn import build_component_graphs
