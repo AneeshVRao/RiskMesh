@@ -433,9 +433,10 @@ class Config:
     # --- simulator v2 (roadmap M3) ------------------------------------------
     # Every knob below defaults to "off", and the v2 injector draws from its
     # own random streams after the v1 world is complete, so the default world
-    # -- and its fingerprint (see `fingerprint()`) -- is unchanged. Turning v2
-    # on only ADDS accounts and transactions; the v1 population stays
-    # byte-identical, which is what lets a v1-vs-v2 comparison be fair.
+    # -- and its fingerprint (see `fingerprint()`) -- is unchanged. Turning the
+    # new typologies on only ADDS accounts and transactions; the v1 population
+    # stays byte-identical, which is what lets a v1-vs-v2 comparison be fair.
+    # Drift is the exception (see `drift_strength`).
     #
     # Scale preset name, recorded for provenance only. `riskmesh.scenarios`
     # does the actual multiplication of the count knobs.
@@ -453,7 +454,9 @@ class Config:
     festival_size_max: int = 12
     # Adversarial drift, 0..1: rings active in the TEST period weaken the
     # tells the design period taught (less sharing, fewer bursts, refund rate
-    # pulled back toward normal). 0 = no drift.
+    # pulled back toward normal). 0 = no drift. Drift changes the main random
+    # stream, so a drifted world differs from the undrifted one in every
+    # period (see typologies.apply_drift); compare them over many seeds.
     drift_strength: float = 0.0
 
     def __post_init__(self) -> None:
@@ -514,14 +517,19 @@ class Config:
     def fingerprint(self) -> str:
         """Stable sha256 over every field, so numbers trace back to a config.
 
-        Simulator v2 fields are left out while they hold their defaults, so a
-        v1 config keeps the fingerprint it had before v2 existed (frozen
-        artefacts record it). Any v2 field moved off its default is included.
+        Simulator v2 fields are left out while v2 is off and they hold their
+        defaults, so a v1 config keeps the fingerprint it had before v2
+        existed (frozen artefacts record it). With v2 on, every v2 field is
+        included. The fingerprint covers the config, not the generator code:
+        a generator fix can change a world under the same fingerprint (the
+        M3 burst clamp did, for seed 14), which is why such fixes are logged
+        in docs/roadmap/PROGRESS.md.
         """
         fields = asdict(self)
-        for name, default in V2_DEFAULTS.items():
-            if fields.get(name) == default:
-                fields.pop(name)
+        if not self.v2_enabled:
+            for name, default in V2_DEFAULTS.items():
+                if fields.get(name) == default:
+                    fields.pop(name)
         blob = json.dumps(fields, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(blob.encode()).hexdigest()[:16]
 

@@ -21,9 +21,11 @@ The five ring typologies, each "usually, not always", like v1:
   failed payments, a switch to resaleable merchants. `account_newness` does
   not help here.
 - **slow**: a device ring that spreads its activity thin -- a low shared-device
-  share, no burst, ordinary refund and failure rates.
-- **rotation**: members rotate through a pool of devices and IPs, so each
-  device or IP is seen with only some members.
+  share, no burst, ordinary refund and failure rates. Like every ring here it
+  stays inside one period; a ring that straddles a split boundary would break
+  the period confinement the split's leakage guarantee rests on.
+- **rotation**: members rotate through a pool of three devices and three
+  IPs, using two of each, so no device or IP is seen with the whole ring.
 
 The hard negative:
 
@@ -70,8 +72,12 @@ def apply_drift(cfg: Config, rings: list) -> None:
     Strength d in [0, 1]: shared-device and shared-IP shares are multiplied by
     (1 - d/2), a bursting ring stops bursting with probability d, and the
     ring's refund and failure rates move a fraction d of the way back to the
-    background rates. Rings in train and validation are untouched, so a
-    detector tuned on the design period meets a shifted adversary at test.
+    background rates. Only test-period rings are changed. Note that this is
+    a different world, not the same world with a shifted test period: the
+    changed rings draw a different number of words from the main random
+    stream, so every account emitted after them (including design-period
+    rings and clusters) differs too. Compare synthetic-drift with
+    synthetic-v2 as two populations over many seeds, not seed by seed.
     """
     d = cfg.drift_strength
     if d <= 0:
@@ -90,11 +96,17 @@ def apply_drift(cfg: Config, rings: list) -> None:
 
 
 def _drift_account(cfg: Config, a) -> None:
-    """Drift one test-period ring member's current behaviour (see apply_drift)."""
+    """Drift one test-period ring member's current behaviour (see apply_drift).
+
+    Shares are drifted each time they are (re)set; rates only once per account.
+    """
     d = cfg.drift_strength
     for key in ("shared_device_share", "shared_ip_share"):
         if key in a.extra:
             a.extra[key] = a.extra[key] * (1 - d / 2)
+    if a.extra.get("drift_rates_done"):
+        return
+    a.extra["drift_rates_done"] = 1.0
     a.refund_rate += d * (cfg.base_refund_rate - a.refund_rate)
     a.failure_rate += d * (cfg.base_failure_rate - a.failure_rate)
 
@@ -177,7 +189,9 @@ def inject_v2(cfg: Config, merchants: list, pop_weights: list[float], by_id: dic
             dest = rng.choice(resale)
             for a in members:
                 a.merchants = [dest] + a.merchants[1:]
-                emit(a, day_lo, day_hi, rng.randint(5, 10))
+                emit(a, day_lo, day_hi, rng.randint(8, 12))
+            for a in members:  # the cash-out: everyone to the one merchant
+                a.merchants = [dest] * len(a.merchants)
             burst(members, 60, 0.9)
 
         elif rtype == "ato":
@@ -197,11 +211,13 @@ def inject_v2(cfg: Config, merchants: list, pop_weights: list[float], by_id: dic
             for a in members:
                 a.shared_device = f"d_{rid}"
                 a.extra["shared_device_share"] = 0.35
-                emit(a, day_lo, day_hi, rng.randint(4, 8))
+                emit(a, day_lo, day_hi, rng.randint(8, 14))
 
         elif rtype == "rotation":
+            # Three devices and three IPs; each member uses two of each in
+            # turn, so no single device or IP is seen with the whole ring.
             devices = [f"d_{rid}_r{j}" for j in range(3)]
-            ips = [f"ip_{rid}_r{j}" for j in range(2)]
+            ips = [f"ip_{rid}_r{j}" for j in range(3)]
             for i, a in enumerate(members):
                 a.refund_rate = rng.uniform(cfg.ring_refund_rate_min, cfg.ring_refund_rate_max)
                 a.failure_rate = cfg.ring_failure_rate
@@ -209,7 +225,7 @@ def inject_v2(cfg: Config, merchants: list, pop_weights: list[float], by_id: dic
                 for chunk in range(2):  # each member uses two pool devices in turn
                     a.shared_device = devices[(i + chunk) % len(devices)]
                     a.extra["shared_device_share"] = 0.7
-                    a.shared_ip = ips[(i + chunk) % len(ips)]
+                    a.shared_ip = ips[(i + 1 + chunk) % len(ips)]
                     a.extra["shared_ip_share"] = 0.6
                     emit(a, day_lo, day_hi, max(1, n // 2))
             if rng.random() < 0.5:
@@ -230,11 +246,13 @@ def inject_v2(cfg: Config, merchants: list, pop_weights: list[float], by_id: dic
         for a in members:
             a.active_period, a.cluster_id, a.cluster_type = period, cid, "festival"
             emit(a, day_lo, day_hi, rng.randint(4, 9))
-        for a in members:  # the sale evening: venue wifi, one merchant, two hours
+        fest_day = rng.randrange(day_lo, max(day_lo + 1, day_hi - 1))
+        for a in members:  # the festival weekend: venue wifi, one merchant
             a.shared_ip = venue_ip
             a.extra["shared_ip_share"] = 0.95
             a.merchants = [shop] * len(a.merchants)
-        burst(members, 120, 0.9)
+            emit(a, fest_day, min(day_hi, fest_day + 2), rng.randint(2, 4))
+        burst(members, 120, 0.9)  # and the sale hour itself
         accounts.extend(members)
 
     return accounts

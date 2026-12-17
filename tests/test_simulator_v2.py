@@ -18,7 +18,10 @@ Plain asserts:  python tests/test_simulator_v2.py
       column from selection, fit and scoring; XGBoost contributions run.
   09  no labelled account transacts outside its period, even when a burst
       starts in the last minutes of the period's last day (medium seed 1 and
-      small seed 14 both hit this before the fix).
+      small seed 14 both hit this before the fix), in v1, v2 and drift worlds.
+  10  every new typology is recoverable in principle: for most rings of each
+      type, one graph component holds at least the coverage fraction of its
+      members (a typology that never forms a component measures nothing).
 """
 
 from __future__ import annotations
@@ -126,7 +129,8 @@ def test_04_mechanisms() -> None:
         assert min(t.account_age_days for t in rings[r]) >= 200, f"{r}: takeover of a young account"
     for r in by_type["rotation"]:
         size = meta[r][2]
-        assert 2 <= _max_holders(rings[r], "device_id") < size, f"{r}: rotation pool degenerate"
+        for attr in ("device_id", "ip_id"):
+            assert 2 <= _max_holders(rings[r], attr) < size, f"{r}: rotation {attr} pool degenerate"
     check("04 fan-out star, fan-in chain, old-account takeover, device rotation")
 
 
@@ -232,9 +236,9 @@ def test_08_d5_detectors() -> None:
 
 def test_09_bursts_stay_in_period() -> None:
     from dataclasses import replace
-    cfg_small = replace(Config(), seed=14)
-    cfg_med = scenario("synthetic-medium", 1)
-    for cfg in (cfg_small, cfg_med):
+    cfgs = [replace(Config(), seed=14), scenario("synthetic-medium", 1)]
+    cfgs += [scenario(n, s) for n in ("synthetic-v2", "synthetic-drift") for s in (1, 2, 14)]
+    for cfg in cfgs:
         txns, labels = generate(cfg)
         period = {lb.account_id: lb.active_period for lb in labels if lb.active_period}
         bounds = cfg.split_boundaries
@@ -246,13 +250,35 @@ def test_09_bursts_stay_in_period() -> None:
     check("09 no labelled account transacts outside its period")
 
 
+def test_10_typologies_recoverable() -> None:
+    from riskmesh.graph import build_graph
+    cfg = scenario("synthetic-v2")
+    txns, labels = world("synthetic-v2")
+    graph = build_graph(cfg, txns)
+    groups: dict[tuple[str, str], set] = defaultdict(set)
+    for lb in labels:
+        if lb.ring_type in V2_RING_TYPES:
+            groups[(lb.ring_type, lb.ring_id)].add(lb.account_id)
+        elif lb.cluster_type in V2_CLUSTER_TYPES:
+            groups[(lb.cluster_type, lb.cluster_id)].add(lb.account_id)
+    covered: dict[str, list[bool]] = defaultdict(list)
+    for (kind, _), members in groups.items():
+        best = max((len(c.accounts & members) for c in graph.components), default=0)
+        covered[kind].append(best >= cfg.positive_component_ring_fraction * len(members))
+    for kind, flags in sorted(covered.items()):
+        assert sum(flags) >= len(flags) / 2, f"{kind}: only {sum(flags)}/{len(flags)} form a component"
+    check("10 every new typology mostly forms a component: " + ", ".join(
+        f"{k} {sum(v)}/{len(v)}" for k, v in sorted(covered.items())))
+
+
 def main() -> int:
     for fn in (test_01_v1_unchanged, test_02_v2_only_adds, test_03_types_reach_every_split,
                test_04_mechanisms, test_05_drift, test_06_scale_and_names,
-               test_07_bench_types, test_08_d5_detectors, test_09_bursts_stay_in_period):
+               test_07_bench_types, test_08_d5_detectors, test_09_bursts_stay_in_period,
+               test_10_typologies_recoverable):
         fn()
-    print(f"{len(PASSED)}/9 simulator v2 checks passed")
-    return 0 if len(PASSED) == 9 else 1
+    print(f"{len(PASSED)}/10 simulator v2 checks passed")
+    return 0 if len(PASSED) == 10 else 1
 
 
 if __name__ == "__main__":

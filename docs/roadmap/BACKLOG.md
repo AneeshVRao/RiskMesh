@@ -32,12 +32,15 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 | Real data download | blocked | Kaggle needs an account; Hugging Face mirror is refused by the sandbox proxy. Aneesh: download HI-Small_Trans.csv and LI-Small_Trans.csv into `data/ibm_aml/` |
 
 ## M3 Simulator v2
-| Item | Status |
-|---|---|
-| Scale knobs small / medium / large | todo |
-| Typologies: mule chains (fan-in, fan-out), account-takeover clusters, slow rings, device-rotation rings, adversarial drift, legitimate bursts | todo |
-| Pre-registered ip_sharing experiment (D5) | todo |
-| 30-seed medium scale run with CI width at most half of today's | todo |
+| Item | Status | Evidence |
+|---|---|---|
+| Scale knobs small / medium / large | done | `riskmesh/scenarios.py`; `--dataset synthetic-medium` / `-large` |
+| Typologies: mule chains (fan-in, fan-out), account-takeover clusters, slow rings, device-rotation rings, adversarial drift, legitimate bursts | done | `riskmesh/typologies.py`; `tests/test_simulator_v2.py` 10/10 (v1 world byte-identical, every type in every split, no split leak, each type forms a component) |
+| Pre-registered ip_sharing experiment (D5) | done, not adopted | pre-registration pushed before the run (b931708); 0.10 and 0.20 weights 57% and 111% worse on validation loss |
+| 30-seed medium scale run with CI width at most half of today's | done | XGBoost interval width 1.55 points at medium vs 6.6 at small (every detector at most half) |
+| Per-ring-type recall rows | done | `experiments/bench/synthetic-v2-medium/LEADERBOARD.md`, `synthetic-drift-medium/` |
+| Slow rings that straddle a split boundary | not done, on purpose | would put one ring's labelled accounts in two periods and break split confinement |
+| Config fingerprint does not cover generator code | known limit | a generator fix (the seed-14 burst clamp) changed a world under the same fingerprint; adding a version would break frozen artefacts |
 
 ## M4 Elliptic2 and stronger graph models
 | Item | Status |
