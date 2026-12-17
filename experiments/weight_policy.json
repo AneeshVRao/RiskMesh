@@ -1,7 +1,7 @@
 {
   "protocol": "weight_search_protocol.md",
   "admission_rule": {
-    "dataset_difficulty": "checked once on the reference scorer (Config.weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
+    "dataset_difficulty": "checked once on the fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS, not the candidate's weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
     "model_admission": "validation expected loss, over thresholds that flag >= 1 validation ring with validation FPR <= 0.2; refused if fewer than 2 distinct validation scores",
     "why": "Audit RM-H2: the previous rule applied the dataset-difficulty bounds to each candidate's own scores, so a candidate that separated the classes better was refused. A model's scores cannot make the dataset easier, so difficulty is now a property of the data and admission is a property of the model."
   },
@@ -97,18 +97,18 @@
       "policy": "C_separation_proportional",
       "weights": {
         "device_sharing": 0.0,
-        "temporal_burst": 0.0891,
-        "instrument_sharing": 0.0419,
-        "instrument_pool_concentration": 0.0379,
-        "failure_refund_rate": 0.3093,
+        "temporal_burst": 0.0887,
+        "instrument_sharing": 0.0417,
+        "instrument_pool_concentration": 0.0377,
+        "failure_refund_rate": 0.3126,
         "ip_sharing": 0.0,
-        "account_newness": 0.5217,
+        "account_newness": 0.5192,
         "merchant_concentration": 0.0
       },
       "panel_verdict": "PASS",
       "panel_failing_checks": [],
       "positives_below_max_negative": 0.3333,
-      "hard_negatives_inside_positive_range": 42,
+      "hard_negatives_inside_positive_range": 43,
       "feasible": true,
       "expected_loss": 107168.1,
       "loss_per_component": 1071.68,
@@ -193,7 +193,7 @@
   "winner_threshold": 0.23,
   "winner_expected_loss": 53845.8,
   "seed": 20260824,
-  "config_fingerprint": "53fe2d2eab0b9900",
+  "config_fingerprint": "db6aae8bc88d56fd",
   "sensitivity": {
     "grid": "FN_ABSORBED_FRACTION x FP_FRICTION_RATE, as required by the protocol",
     "rows": [

@@ -391,7 +391,8 @@ def admit_and_select(validation: list[Candidate],
 
 ADMISSION_RULE = {
     "dataset_difficulty": (
-        "checked once on the reference scorer (Config.weights): panel PASS, "
+        "checked once on the fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS, "
+        "not the candidate's weights): panel PASS, "
         f"hard negatives in positive range >= {MIN_HARD_NEGATIVES_IN_RANGE}, "
         f"positives below max negative >= {MIN_POSITIVES_BELOW_MAX_NEGATIVE}"
     ),
@@ -508,13 +509,37 @@ CANDIDATES: dict[str, Callable[[Config, list[Candidate]], dict[str, float]]] = {
 # protocol
 # --------------------------------------------------------------------------
 
+# RM-L8: the generator, graph and split never read cfg.weights, so the dataset
+# is built once per config (everything but the weights) and reused for every
+# weight vector. A handful of configs is plenty: the weight search uses one,
+# the multi-seed report one per seed in turn.
+_DATASET_CACHE: dict[str, tuple] = {}
+_DATASET_CACHE_SIZE = 4
+
+
+def _dataset(cfg: Config) -> tuple:
+    key = replace(cfg, weights=dict(DIFFICULTY_REFERENCE_WEIGHTS)).fingerprint()
+    hit = _DATASET_CACHE.get(key)
+    if hit is None:
+        txns, labels = generate(cfg)
+        graph = build_graph(cfg, txns)
+        splits = assign_splits(cfg, graph, labels)
+        hit = (txns, labels, graph, splits)
+        if len(_DATASET_CACHE) >= _DATASET_CACHE_SIZE:
+            _DATASET_CACHE.pop(next(iter(_DATASET_CACHE)))
+        _DATASET_CACHE[key] = hit
+    return hit
+
+
 def rescore(cfg: Config, weights: dict[str, float]) -> list[Candidate]:
-    """Rebuild candidates under a weight vector. The generator is not touched."""
+    """Rebuild candidates under a weight vector, reusing the dataset.
+
+    Only scoring and candidate building see the new weights; the dataset comes
+    from `_dataset()`, built once per config.
+    """
     cfg2 = replace(cfg, weights=weights)
-    txns, labels = generate(cfg2)
-    graph = build_graph(cfg2, txns)
+    txns, labels, graph, splits = _dataset(cfg2)
     scores = score_all(cfg2, txns, graph)
-    splits = assign_splits(cfg2, graph, labels)
     return build_candidates(cfg2, graph, scores, splits, labels)
 
 

@@ -2,7 +2,7 @@
   "protocol": "graphsage_protocol.md",
   "torch_version": "2.13.0+cu130",
   "admission_rule": {
-    "dataset_difficulty": "checked once on the reference scorer (Config.weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
+    "dataset_difficulty": "checked once on the fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS, not the candidate's weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
     "model_admission": "validation expected loss, over thresholds that flag >= 1 validation ring with validation FPR <= 0.2; refused if fewer than 2 distinct validation scores",
     "why": "Audit RM-H2: the previous rule applied the dataset-difficulty bounds to each candidate's own scores, so a candidate that separated the classes better was refused. A model's scores cannot make the dataset easier, so difficulty is now a property of the data and admission is a property of the model."
   },
@@ -133,7 +133,7 @@
   "winner_threshold": 0.35,
   "winner_expected_loss": 229814.9,
   "seed": 20260824,
-  "config_fingerprint": "53fe2d2eab0b9900",
+  "config_fingerprint": "db6aae8bc88d56fd",
   "python_version": "3.13.18",
   "held_out": {
     "note": "The single permitted read, taken after the policy was frozen.",

@@ -360,6 +360,10 @@ class Config:
     # huge margin at this population size -- see task-3-report.md.
     max_ip_degree: int = 12
     max_device_degree: int = 12
+    # RM-L2: the account-newness signal scores a component's median account
+    # age against this horizon (1 - age / horizon, clipped). It was a literal
+    # in score.py, outside the fingerprint; same value, now traceable.
+    account_newness_horizon_days: int = 180
     # RISK-004 option 1, experiment E5. False keeps the original definition of
     # instrument_sharing -- max accounts on one instrument, normalised by the
     # global cap below -- which rewards raw group size and is why a household

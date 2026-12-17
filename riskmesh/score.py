@@ -77,8 +77,12 @@ class ScoringContext:
     @classmethod
     def from_graph(cls, cfg: Config, txns: list[Txn], graph: Graph) -> "ScoringContext":
         common = {v for values in graph.capped.values() for v in values}
-        bad = sum(1 for t in txns if t.is_refund or t.status == "failed")
-        return cls(common_infra=common, base_anomaly_rate=bad / max(1, len(txns)))
+        # RM-M1: a fitted baseline, so train period only -- validation and test
+        # transactions must not shape the number every component is judged by.
+        train = [t for t in txns
+                 if cfg.period_of_day(t.ts_minute // 1440) == "train"]
+        bad = sum(1 for t in train if t.is_refund or t.status == "failed")
+        return cls(common_infra=common, base_anomaly_rate=bad / max(1, len(train)))
 
 
 @dataclass
@@ -255,7 +259,8 @@ def score_component(cfg: Config, comp: Component, ctx: ScoringContext) -> Compon
     # 6. account newness -- mule accounts are young, households are not
     ages = [t.account_age_days for t in comp.txns]
     median_age = statistics.median(ages) if ages else 0.0
-    add("account_newness", median_age, 1.0 - median_age / 180.0,
+    add("account_newness", median_age,
+        1.0 - median_age / cfg.account_newness_horizon_days,
         f"median account age {median_age:.0f} days")
 
     # 7. merchant concentration -- cash-out through one merchant

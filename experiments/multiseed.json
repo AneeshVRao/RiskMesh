@@ -1,36 +1,38 @@
 {
   "what": "robustness report across seeds; selects nothing",
-  "base_config_fingerprint": "53fe2d2eab0b9900",
+  "base_config_fingerprint": "db6aae8bc88d56fd",
   "seeds": [
     1,
     30
   ],
   "summary": {
     "n_seeds": 30,
-    "n_scored": 30,
-    "difficulty_failures": [],
+    "n_scored": 29,
+    "difficulty_failures": [
+      9
+    ],
     "ring_score_f1": {
-      "mean": 0.765963,
-      "std": 0.078746,
-      "min": 0.5937,
+      "mean": 0.774586,
+      "std": 0.073045,
+      "min": 0.6032,
       "max": 0.913
     },
     "transaction_level_f1": {
-      "mean": 0.77506,
-      "std": 0.049613,
+      "mean": 0.7742,
+      "std": 0.050263,
       "min": 0.6512,
       "max": 0.8627
     },
     "ring_recovery_rate": {
-      "mean": 0.661667,
-      "std": 0.066544,
-      "min": 0.55,
+      "mean": 0.660345,
+      "std": 0.069923,
+      "min": 0.5,
       "max": 0.8
     },
     "head_to_head": {
-      "ring_score_wins": 12,
-      "transaction_level_wins": 17,
-      "ties": 1
+      "ring_score_wins": 11,
+      "transaction_level_wins": 15,
+      "ties": 3
     }
   },
   "rows": [
@@ -39,10 +41,10 @@
       "dataset_difficulty": "PASS",
       "ring_score": {
         "threshold": 0.19,
-        "f1": 0.7586,
-        "precision": 0.6667,
+        "f1": 0.7458,
+        "precision": 0.6471,
         "recall": 0.88,
-        "false_positive_rate": 0.1467,
+        "false_positive_rate": 0.16,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -58,12 +60,12 @@
       "seed": 2,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
-        "f1": 0.8302,
-        "precision": 0.7857,
-        "recall": 0.88,
-        "false_positive_rate": 0.0811,
-        "rings_recovered": 11,
+        "threshold": 0.25,
+        "f1": 0.8235,
+        "precision": 0.8077,
+        "recall": 0.84,
+        "false_positive_rate": 0.0676,
+        "rings_recovered": 10,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -78,11 +80,11 @@
       "seed": 3,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.18,
-        "f1": 0.6667,
-        "precision": 0.5128,
+        "threshold": 0.19,
+        "f1": 0.6897,
+        "precision": 0.5405,
         "recall": 0.9524,
-        "false_positive_rate": 0.2346,
+        "false_positive_rate": 0.2099,
         "rings_recovered": 14,
         "rings_in_test": 20
       },
@@ -98,11 +100,11 @@
       "seed": 4,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.18,
-        "f1": 0.7407,
-        "precision": 0.625,
+        "threshold": 0.2,
+        "f1": 0.7547,
+        "precision": 0.6452,
         "recall": 0.9091,
-        "false_positive_rate": 0.1429,
+        "false_positive_rate": 0.131,
         "rings_recovered": 13,
         "rings_in_test": 20
       },
@@ -196,33 +198,19 @@
     },
     {
       "seed": 9,
-      "dataset_difficulty": "PASS",
-      "ring_score": {
-        "threshold": 0.17,
-        "f1": 0.6349,
-        "precision": 0.5128,
-        "recall": 0.8333,
-        "false_positive_rate": 0.1827,
-        "rings_recovered": 14,
-        "rings_in_test": 20
-      },
-      "transaction_level": {
-        "cutoff": 0.62069,
-        "direction": ">=",
-        "f1": 0.8,
-        "precision": 0.8571,
-        "recall": 0.75
-      }
+      "dataset_difficulty": "FAIL: positives below the top negative 0.4167 < 0.45 on the reference scorer. The dataset's classes are too far apart to be a hard benchmark.",
+      "ring_score": null,
+      "transaction_level": null
     },
     {
       "seed": 10,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.21,
-        "f1": 0.7857,
-        "precision": 0.6875,
+        "threshold": 0.22,
+        "f1": 0.8148,
+        "precision": 0.7333,
         "recall": 0.9167,
-        "false_positive_rate": 0.1333,
+        "false_positive_rate": 0.1067,
         "rings_recovered": 14,
         "rings_in_test": 20
       },
@@ -238,11 +226,11 @@
       "seed": 11,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
-        "f1": 0.88,
-        "precision": 0.8462,
+        "threshold": 0.2,
+        "f1": 0.7333,
+        "precision": 0.6111,
         "recall": 0.9167,
-        "false_positive_rate": 0.0465,
+        "false_positive_rate": 0.1628,
         "rings_recovered": 14,
         "rings_in_test": 20
       },
@@ -258,11 +246,11 @@
       "seed": 12,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
-        "f1": 0.7547,
-        "precision": 0.7143,
+        "threshold": 0.24,
+        "f1": 0.7843,
+        "precision": 0.7692,
         "recall": 0.8,
-        "false_positive_rate": 0.0909,
+        "false_positive_rate": 0.0682,
         "rings_recovered": 11,
         "rings_in_test": 20
       },
@@ -278,11 +266,11 @@
       "seed": 13,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.19,
-        "f1": 0.6786,
-        "precision": 0.5758,
+        "threshold": 0.21,
+        "f1": 0.7037,
+        "precision": 0.6129,
         "recall": 0.8261,
-        "false_positive_rate": 0.1628,
+        "false_positive_rate": 0.1395,
         "rings_recovered": 13,
         "rings_in_test": 20
       },
@@ -298,11 +286,11 @@
       "seed": 14,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.16,
-        "f1": 0.5937,
-        "precision": 0.475,
+        "threshold": 0.17,
+        "f1": 0.6032,
+        "precision": 0.4872,
         "recall": 0.7917,
-        "false_positive_rate": 0.2625,
+        "false_positive_rate": 0.25,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -319,10 +307,10 @@
       "dataset_difficulty": "PASS",
       "ring_score": {
         "threshold": 0.23,
-        "f1": 0.8444,
-        "precision": 0.8636,
+        "f1": 0.8085,
+        "precision": 0.7917,
         "recall": 0.8261,
-        "false_positive_rate": 0.0385,
+        "false_positive_rate": 0.0641,
         "rings_recovered": 13,
         "rings_in_test": 20
       },
@@ -338,11 +326,11 @@
       "seed": 16,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.2,
-        "f1": 0.6545,
-        "precision": 0.5625,
+        "threshold": 0.21,
+        "f1": 0.6667,
+        "precision": 0.5806,
         "recall": 0.7826,
-        "false_positive_rate": 0.1772,
+        "false_positive_rate": 0.1646,
         "rings_recovered": 14,
         "rings_in_test": 20
       },
@@ -358,11 +346,11 @@
       "seed": 17,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.22,
-        "f1": 0.8,
-        "precision": 0.7097,
+        "threshold": 0.25,
+        "f1": 0.88,
+        "precision": 0.8462,
         "recall": 0.9167,
-        "false_positive_rate": 0.1059,
+        "false_positive_rate": 0.0471,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -378,7 +366,7 @@
       "seed": 18,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.22,
+        "threshold": 0.23,
         "f1": 0.7692,
         "precision": 0.7407,
         "recall": 0.8,
@@ -398,12 +386,12 @@
       "seed": 19,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
-        "f1": 0.7556,
-        "precision": 0.7391,
-        "recall": 0.7727,
-        "false_positive_rate": 0.0714,
-        "rings_recovered": 12,
+        "threshold": 0.22,
+        "f1": 0.7059,
+        "precision": 0.6207,
+        "recall": 0.8182,
+        "false_positive_rate": 0.131,
+        "rings_recovered": 13,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -438,11 +426,11 @@
       "seed": 21,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.2,
-        "f1": 0.7368,
-        "precision": 0.6364,
+        "threshold": 0.21,
+        "f1": 0.7636,
+        "precision": 0.6774,
         "recall": 0.875,
-        "false_positive_rate": 0.15,
+        "false_positive_rate": 0.125,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -458,11 +446,11 @@
       "seed": 22,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.22,
-        "f1": 0.8214,
-        "precision": 0.7667,
+        "threshold": 0.23,
+        "f1": 0.8364,
+        "precision": 0.7931,
         "recall": 0.8846,
-        "false_positive_rate": 0.0854,
+        "false_positive_rate": 0.0732,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -498,11 +486,11 @@
       "seed": 24,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.2,
-        "f1": 0.7586,
-        "precision": 0.6471,
+        "threshold": 0.22,
+        "f1": 0.8,
+        "precision": 0.7097,
         "recall": 0.9167,
-        "false_positive_rate": 0.1333,
+        "false_positive_rate": 0.1,
         "rings_recovered": 15,
         "rings_in_test": 20
       },
@@ -558,7 +546,7 @@
       "seed": 27,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
+        "threshold": 0.25,
         "f1": 0.88,
         "precision": 0.8462,
         "recall": 0.9167,
@@ -578,11 +566,11 @@
       "seed": 28,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.21,
-        "f1": 0.7547,
-        "precision": 0.6452,
+        "threshold": 0.22,
+        "f1": 0.8,
+        "precision": 0.7143,
         "recall": 0.9091,
-        "false_positive_rate": 0.1341,
+        "false_positive_rate": 0.0976,
         "rings_recovered": 14,
         "rings_in_test": 20
       },
@@ -599,9 +587,9 @@
       "dataset_difficulty": "PASS",
       "ring_score": {
         "threshold": 0.19,
-        "f1": 0.7302,
-        "precision": 0.6216,
-        "recall": 0.8846,
+        "f1": 0.75,
+        "precision": 0.6316,
+        "recall": 0.9231,
         "false_positive_rate": 0.1489,
         "rings_recovered": 13,
         "rings_in_test": 20
@@ -618,7 +606,7 @@
       "seed": 30,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.19,
+        "threshold": 0.21,
         "f1": 0.7778,
         "precision": 0.6562,
         "recall": 0.9545,
