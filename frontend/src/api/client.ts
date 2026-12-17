@@ -1,4 +1,4 @@
-// Typed fetch wrappers for the 8 frozen endpoints. Mirrors mockups/api.js's
+// Typed fetch wrappers for the 8 frozen endpoints plus the two live-run reads (M6). Mirrors mockups/api.js's
 // `j()` helper: throw with the path and status on a non-OK response, and
 // never swallow a failure into a fabricated value.
 
@@ -8,6 +8,8 @@ import type {
   BenchmarkResponse,
   EvidenceResponse,
   ExplainResponse,
+  LiveRunResponse,
+  LiveRunsResponse,
   MetricsResponse,
   RingsResponse,
   ThresholdAnalysisResponse,
@@ -76,4 +78,12 @@ export function getBenchmark() {
 
 export function postExplain(componentId: string) {
   return post<ExplainResponse>("/explain", { component_id: componentId });
+}
+
+export function getLiveRuns() {
+  return get<LiveRunsResponse>("/live/runs");
+}
+
+export function getLiveRun(name: string) {
+  return get<LiveRunResponse>(`/live/runs/${encodeURIComponent(name)}`);
 }

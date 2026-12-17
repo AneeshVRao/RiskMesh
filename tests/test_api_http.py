@@ -66,6 +66,8 @@ def test_02_settings_from_env() -> None:
                            "RISKMESH_REVIEW_TOKEN": "t0k", "RISKMESH_SHOW_LABELS": "1"})
     assert s.allowed_origins == ("https://a.test", "https://b.test"), s.allowed_origins
     assert s.review_token == "t0k" and s.show_labels is True
+    assert Settings.from_env({}).live_dir.name == "live"
+    assert Settings.from_env({"RISKMESH_LIVE_DIR": "/tmp/runs"}).live_dir == Path("/tmp/runs")
     try:
         Settings.from_env({"RISKMESH_ALLOWED_ORIGINS": "*"})
     except ValueError:
@@ -207,6 +209,23 @@ def test_11_simple_cross_origin_post_refused(log: Path) -> None:
     check("11 cross-origin POST without JSON content type -> 422, nothing written")
 
 
+def test_12_live_runs(log: Path) -> None:
+    from riskmesh.live.__main__ import record
+    with tempfile.TemporaryDirectory() as td:
+        live = Path(td)
+        folder, _ = record("synthetic", 1, "normal", live, track=False)
+        c = _client(log, live_dir=live)
+        runs = c.get("/live/runs").json()["runs"]
+        assert [r["name"] for r in runs] == [folder.name]
+        body = c.get(f"/live/runs/{folder.name}").json()
+        assert body["rings"] is None and body["events"]
+        assert c.get("/live/runs/nope").status_code == 404
+        assert c.get("/live/runs/..%2F..%2Fetc").status_code == 404
+        shown = _client(log, live_dir=live, show_labels=True)
+        assert shown.get(f"/live/runs/{folder.name}").json()["rings"]
+    check("12 /live/runs lists recorded runs; ring overlay only with labels shown; unknown names 404")
+
+
 def main() -> None:
     print("RiskMesh API HTTP checks\n")
     with tempfile.TemporaryDirectory() as td:
@@ -222,6 +241,7 @@ def main() -> None:
         test_09_hidden_mode_has_no_label_oracle(log)
         test_10_non_ascii_token_is_401(log)
         test_11_simple_cross_origin_post_refused(log)
+        test_12_live_runs(log)
     print(f"\n{PASS}/{PASS} checks passed")
 
 

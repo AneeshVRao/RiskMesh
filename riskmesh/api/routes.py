@@ -1,7 +1,8 @@
 """HTTP routing. Thin by design -- every body comes from `payloads`.
 
-The 8 endpoints named in the PRD. Six are pure reads of frozen artifacts, one
-derives a response from them, and exactly one writes.
+The 8 endpoints named in the PRD, plus two reads of recorded live runs
+(roadmap M6). Six are pure reads of frozen artifacts, one derives a response
+from them, and exactly one writes.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from typing import Literal
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from . import audit, payloads
+from . import audit, live_payloads, payloads
 from .settings import Settings
 
 router = APIRouter()
@@ -109,6 +110,20 @@ def get_metrics(request: Request):
 @router.get("/threshold-analysis")
 def get_threshold_analysis(request: Request):
     return payloads.threshold_analysis(_arts(request))
+
+
+@router.get("/live/runs")
+def get_live_runs(request: Request):
+    return live_payloads.live_runs(_settings(request).live_dir)
+
+
+@router.get("/live/runs/{name}")
+def get_live_run(request: Request, name: str):
+    st = _settings(request)
+    run = live_payloads.live_run(st.live_dir, name, show_labels=st.show_labels)
+    if run is None:
+        raise HTTPException(404, f"unknown live run {name!r}")
+    return run
 
 
 @router.get("/benchmark")

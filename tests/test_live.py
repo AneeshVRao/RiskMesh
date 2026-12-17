@@ -212,6 +212,41 @@ def test_08_cli_records_a_run() -> None:
     _ok("08 the CLI writes summary, events, ring overlay and page; reruns repeat exactly")
 
 
+def test_09_console_payloads() -> None:
+    import json
+    import tempfile
+    from riskmesh.api import live_payloads as lp
+    from riskmesh.live.__main__ import record
+    with tempfile.TemporaryDirectory() as t:
+        out = Path(t)
+        folder, summ = record("synthetic", 1, "normal", out, track=False)
+        (out / "not-a-run").mkdir()                      # no summary.json: not listed
+        (out / "stray.txt").write_text("x")
+        listing = lp.live_runs(out)
+        assert [r["name"] for r in listing["runs"]] == [folder.name], listing
+        row = listing["runs"][0]
+        assert row["rings_caught"] == summ["rings"]["caught"]
+        assert row["latency_p95_ms"] == summ["latency_ms"]["p95"]
+
+        hidden = lp.live_run(out, folder.name, show_labels=False)
+        assert hidden["rings"] is None and hidden["labels_shown"] is False
+        assert "per_ring" not in json.dumps(hidden["summary"])
+        assert len(hidden["events"]) == len(
+            (folder / "events.jsonl").read_text(encoding="utf-8").splitlines())
+        assert hidden["days"] == sorted({e["day"] for e in hidden["events"]})
+        for e in hidden["events"]:   # end-of-day reviews belong to the day they close
+            assert e["day"] == ((e["t"] - 1) // 1440 if e["type"] == "review" else e["t"] // 1440)
+        assert max(hidden["days"]) <= 29, hidden["days"]
+        shown = lp.live_run(out, folder.name, show_labels=True)
+        assert shown["rings"] and shown["labels_shown"] is True
+        assert shown["summary"]["time_to_detection_hours"]["per_ring"]
+
+        for bad in ("..", "../x", "not-a-run", "nope", "a/b", "", folder.name + "/"):
+            assert lp.live_run(out, bad, show_labels=True) is None, bad
+        assert lp.live_runs(out / "missing") == {"runs": []}
+    _ok("09 console payloads: runs listed, labels only on request, names checked against the listing")
+
+
 def main() -> int:
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

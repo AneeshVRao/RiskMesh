@@ -5,6 +5,7 @@ const LINKS = [
   { to: "/investigator", label: "Investigator" },
   { to: "/threshold", label: "Threshold & Cost" },
   { to: "/benchmark", label: "Benchmark" },
+  { to: "/live", label: "Live" },
 ];
 
 export function Nav() {
