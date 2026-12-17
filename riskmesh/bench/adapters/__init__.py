@@ -33,10 +33,12 @@ def data_dir(adapter: str, override: str | Path | None = None) -> Path:
 
 def names() -> list[str]:
     from .ibm_aml import DATASETS as IBM
-    return sorted(IBM) + [FIXTURE]
+    return sorted(IBM) + [FIXTURE, ELLIPTIC2, ELLIPTIC2_FIXTURE]
 
 
 FIXTURE = "ibm-aml-fixture"
+ELLIPTIC2 = "elliptic2"
+ELLIPTIC2_FIXTURE = "elliptic2-fixture"
 
 
 def load(name: str, seed: int, data_path: str | Path | None = None):
@@ -52,6 +54,15 @@ def load(name: str, seed: int, data_path: str | Path | None = None):
         if not (folder / "FIXTURE_Trans.csv").exists():
             write_fixture(folder)
         return ibm_aml.load_files(name, seed, folder, "FIXTURE")
+    if name in (ELLIPTIC2, ELLIPTIC2_FIXTURE):
+        from . import elliptic2
+        if name == ELLIPTIC2_FIXTURE:
+            from .elliptic2_fixture import write_fixture
+            folder = ROOT / "out" / "fixtures" / "elliptic2"
+            if not (folder / "connected_components.csv").exists():
+                write_fixture(folder)
+            return elliptic2.load(name, seed, folder)
+        return elliptic2.load(name, seed, data_dir("elliptic2", data_path))
     if name in ibm_aml.DATASETS:
         return ibm_aml.load(name, seed, data_dir("ibm_aml", data_path))
     raise ValueError(f"unknown dataset {name!r}; known: synthetic, {', '.join(names())}")

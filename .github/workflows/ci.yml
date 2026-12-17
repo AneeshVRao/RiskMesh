@@ -29,6 +29,7 @@ jobs:
         run: |
           python -m riskmesh.bench --seeds 3 --out /tmp/bench --frozen-dir /tmp/bench-frozen
           python -m riskmesh.bench --dataset ibm-aml-fixture --seeds 2 --out /tmp/bench --frozen-dir /tmp/bench-frozen
+          python -m riskmesh.bench --dataset elliptic2-fixture --seeds 2 --detectors random,xgboost,edge_sgc,subgraph_wl,graphsage --capacities normal --out /tmp/bench --frozen-dir /tmp/bench-frozen
           python -m riskmesh.bench --dataset synthetic-v2 --seeds 2 --detectors hand_weighted,xgboost,xgboost:no_ip_sharing --capacities normal --out /tmp/bench --frozen-dir /tmp/bench-frozen
       - name: Tests
         run: python -m pytest -q

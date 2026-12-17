@@ -24,6 +24,7 @@ from ..costmodel import (DESIGN_SPLITS, _dataset, dataset_difficulty_check, deri
                          reference_design)
 from ..evaluate import Candidate, build_candidates
 from ..score import score_all
+from .subgraphs import synthetic_subgraphs
 
 SCHEMA = "riskmesh-bench/dataset@1"
 
@@ -121,7 +122,8 @@ def synthetic_dataset(cfg: Config | None = None, check_difficulty: bool = True,
         split_days={"train": cfg.train_days, "validation": cfg.val_days,
                     "test": cfg.test_days},
         extras={"transaction_level": txn_level, "graph": graph,
-                "weights": dict(cfg.weights)},
+                "weights": dict(cfg.weights),
+                "subgraphs": synthetic_subgraphs(cfg, graph)},
         meta={"config_fingerprint": cfg.fingerprint(), "config": cfg,
               "generator": "riskmesh.generate", "scale": cfg.scale,
               "v2": cfg.v2_enabled, "drift_strength": cfg.drift_strength},

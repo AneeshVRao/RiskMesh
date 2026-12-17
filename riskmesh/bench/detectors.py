@@ -406,6 +406,131 @@ class GraphSAGE(Detector):
         return {c.component_id: float(c.score) for c in scored}
 
 
+class _SubgraphDetector(Detector):
+    """Shared plumbing for detectors that read `extras["subgraphs"]`."""
+
+    family = "graph"
+    complexity = 5
+
+    def supports(self, ds):
+        if "subgraphs" not in ds.extras:
+            return "needs per-candidate subgraphs (extras['subgraphs'])"
+        return None
+
+    def _key(self) -> tuple:
+        raise NotImplementedError
+
+    def _embed(self, sg):
+        raise NotImplementedError
+
+    def _matrix(self, ds, rows):
+        import numpy as np
+        cache = ds.extras.setdefault("_embeddings", {}).setdefault(self._key(), {})
+        sgs = ds.extras["subgraphs"]
+        out = []
+        for c in rows:
+            v = cache.get(c.component_id)
+            if v is None:
+                v = cache[c.component_id] = self._embed(sgs[c.component_id])
+            out.append(v)
+        return np.vstack(out)
+
+
+class EdgeSGC(_SubgraphDetector):
+    """Edge-aware simplified graph convolution with a logistic head.
+
+    Pre-registered: 2 hops, mean aggregation per edge type, mean incident
+    edge features appended to node features, mean+max pooling, standardised
+    on the fitting rows, L2 logistic regression (alpha=1.0, balanced
+    classes). `typed=False, edge_features=False` is the ablation that keeps
+    message passing but forgets what kind of link carried it; `hops=0`
+    (with neither) drops message passing too, leaving pooled node features
+    and subgraph size -- what a feature model could have had without a GNN.
+    """
+
+    def __init__(self, typed: bool = True, edge_features: bool = True, hops: int = 2) -> None:
+        self.typed, self.edge_features, self.hops = typed, edge_features, hops
+        if hops == 0:
+            self.name = "edge_sgc:pooled_only"
+        else:
+            self.name = "edge_sgc" if typed and edge_features else "edge_sgc:untyped"
+        self.model = None
+
+    @classmethod
+    def available(cls) -> bool:
+        return _has("sklearn") and _has("numpy")
+
+    def _key(self):
+        return ("sgc", self.typed, self.edge_features, self.hops)
+
+    def _embed(self, sg):
+        from .subgraphs import sgc_features
+        return sgc_features(sg, hops=self.hops, typed=self.typed,
+                            edge_features=self.edge_features)
+
+    def fit(self, ds, rows):
+        check_design(rows)
+        from sklearn.linear_model import LogisticRegression as LR
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
+        self.model = make_pipeline(StandardScaler(), LR(alpha=1.0, class_weight="balanced",
+                                                        max_iter=5000, random_state=ds.seed))
+        self.model.fit(self._matrix(ds, rows), [int(c.is_positive) for c in rows])
+
+    def score(self, ds, rows):
+        p = self.model.predict_proba(self._matrix(ds, rows))[:, 1]
+        return {c.component_id: float(v) for c, v in zip(rows, p)}
+
+    def describe(self):
+        return {**super().describe(), "typed": self.typed, "edge_features": self.edge_features,
+                "hops": self.hops}
+
+
+class SubgraphWL(_SubgraphDetector):
+    """Weisfeiler-Lehman subtree histogram (2 iterations, 256 buckets) with a
+    gradient-boosted head.
+
+    Pre-registered head: 200 trees, depth 4, learning rate 0.1, subsample
+    and column sample 0.8, positive class weighted by the negative/positive
+    ratio of the fitting rows, one thread. `node_labels=False` is the
+    structure-only ablation: start labels ignore node features.
+    """
+
+    def __init__(self, node_labels: bool = True) -> None:
+        self.node_labels = node_labels
+        self.name = "subgraph_wl" if node_labels else "subgraph_wl:structure_only"
+        self.model = None
+
+    @classmethod
+    def available(cls) -> bool:
+        return _has("xgboost") and _has("sklearn") and _has("numpy")
+
+    def _key(self):
+        return ("wl", self.node_labels)
+
+    def _embed(self, sg):
+        from .subgraphs import wl_histogram
+        return wl_histogram(sg, node_labels=self.node_labels)
+
+    def fit(self, ds, rows):
+        check_design(rows)
+        from xgboost import XGBClassifier
+        y = [int(c.is_positive) for c in rows]
+        pos = max(1, sum(y))
+        self.model = XGBClassifier(n_estimators=200, max_depth=4, learning_rate=0.1,
+                                   subsample=0.8, colsample_bytree=0.8,
+                                   scale_pos_weight=(len(y) - pos) / pos,
+                                   random_state=ds.seed, n_jobs=1, verbosity=0)
+        self.model.fit(self._matrix(ds, rows), y)
+
+    def score(self, ds, rows):
+        p = self.model.predict_proba(self._matrix(ds, rows))[:, 1]
+        return {c.component_id: float(v) for c, v in zip(rows, p)}
+
+    def describe(self):
+        return {**super().describe(), "node_labels": self.node_labels}
+
+
 def registry() -> dict[str, Any]:
     """Name -> factory for every built-in detector."""
     out: dict[str, Any] = {
@@ -420,6 +545,12 @@ def registry() -> dict[str, Any]:
         "hand_weighted:ip10": lambda: HandWeighted(ip_share=0.10),
         "hand_weighted:ip20": lambda: HandWeighted(ip_share=0.20),
         "xgboost:no_ip_sharing": lambda: Ablated(XGBoost(), ("ip_sharing",)),
+        # M4 graph model zoo and its ablations.
+        "edge_sgc": EdgeSGC,
+        "edge_sgc:untyped": lambda: EdgeSGC(typed=False, edge_features=False),
+        "edge_sgc:pooled_only": lambda: EdgeSGC(typed=False, edge_features=False, hops=0),
+        "subgraph_wl": SubgraphWL,
+        "subgraph_wl:structure_only": lambda: SubgraphWL(node_labels=False),
     }
     return out
 
