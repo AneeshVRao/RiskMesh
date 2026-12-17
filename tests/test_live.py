@@ -189,6 +189,29 @@ def test_07_drift_monitor() -> None:
     _ok("07 PSI basics; training-calibrated lines keep the plain world mostly quiet")
 
 
+def test_08_cli_records_a_run() -> None:
+    import json
+    import tempfile
+    from riskmesh.live.__main__ import record
+    with tempfile.TemporaryDirectory() as t:
+        out = Path(t)
+        folder, s1 = record("synthetic", 1, "normal", out / "a", track=False)
+        for f in ("summary.json", "events.jsonl", "rings.json", "LIVE.md"):
+            assert (folder / f).is_file(), f
+        page = (folder / "LIVE.md").read_text(encoding="utf-8")
+        assert "p95" in page and f"{s1['rings']['caught']} of {s1['rings']['in_test']}" in page
+        _, s2 = record("synthetic", 1, "normal", out / "b", track=False)
+        strip = lambda s: {k: v for k, v in s.items() if k != "latency_ms"}  # noqa: E731
+        assert strip(s1) == strip(s2)
+        assert (out / "a" / folder.name / "events.jsonl").read_text() == \
+            (out / "b" / folder.name / "events.jsonl").read_text()
+        rings = json.loads((folder / "rings.json").read_text(encoding="utf-8"))
+        assert sum(1 for r in rings.values() if r["caught_t"] is not None) == s1["rings"]["caught"]
+        events = (folder / "events.jsonl").read_text(encoding="utf-8")
+        assert "ring_id" not in events and "is_positive" not in events
+    _ok("08 the CLI writes summary, events, ring overlay and page; reruns repeat exactly")
+
+
 def main() -> int:
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

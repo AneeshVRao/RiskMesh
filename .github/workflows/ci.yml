@@ -31,7 +31,7 @@ jobs:
       - name: Standard-library tests
         run: |
           for t in test_riskmesh test_api test_freeze test_graph_caps test_guards \
-                   test_multiseed test_packaging test_rescore_cache test_scoring_context test_mlops; do
+                   test_multiseed test_packaging test_rescore_cache test_scoring_context test_mlops test_live; do
             echo "== $t"; python tests/$t.py || exit 1
           done
       - name: Registry and cards match the committed results (stdlib)

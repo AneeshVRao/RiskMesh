@@ -224,7 +224,9 @@ class LiveRun:
                                 + self.label_delay_days * MINUTES_PER_DAY})
             if decision == "confirmed":
                 for r in self._covered_rings(comp):
-                    self._caught.setdefault(r, minute)
+                    if r not in self._caught:
+                        self._caught[r] = minute
+                        self._caught_by[r] = cid
         n_rev = min(self.k, len(open_))
         self._budget_days.append((day, n_rev, len(open_)))
         confirmed = sum(1 for e in self.events[len(self.events) - n_rev:]
@@ -239,6 +241,7 @@ class LiveRun:
         self.reviews: list[tuple[int, str]] = []
         self._first_alert: dict[str, int] = {}
         self._caught: dict[str, int] = {}
+        self._caught_by: dict[str, str] = {}
         self._budget_days: list[tuple[int, int, int]] = []
         self._day_signals: dict[str, dict[str, float]] = {}
         ring_start: dict[str, int] = {}
@@ -296,7 +299,17 @@ class LiveRun:
             last = cfg.split_boundaries["test"][1] - 1
             for dd in range(day, max(day, last) + 1):
                 self._review(dd)
+        self._ring_start = ring_start
         return self._summary(ring_start, latencies)
+
+    def ring_overlay(self) -> dict[str, Any]:
+        """Ground truth for playback and evaluation; never read by the run."""
+        return {r: {"type": self.ring_types.get(r, ""), "members": len(m),
+                    "first_txn_t": self._ring_start.get(r),
+                    "first_alert_t": self._first_alert.get(r),
+                    "caught_t": self._caught.get(r),
+                    "caught_by": self._caught_by.get(r)}
+                for r, m in sorted(self.test_rings.items())}
 
     def _summary(self, ring_start: dict[str, int], latencies: list[float]) -> dict[str, Any]:
         rings = sorted(self.test_rings)
