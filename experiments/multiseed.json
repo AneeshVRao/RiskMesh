@@ -1,0 +1,638 @@
+{
+  "what": "robustness report across seeds; selects nothing",
+  "base_config_fingerprint": "53fe2d2eab0b9900",
+  "seeds": [
+    1,
+    30
+  ],
+  "summary": {
+    "n_seeds": 30,
+    "n_scored": 30,
+    "difficulty_failures": [],
+    "ring_score_f1": {
+      "mean": 0.84002,
+      "std": 0.049901,
+      "min": 0.7442,
+      "max": 0.9362
+    },
+    "transaction_level_f1": {
+      "mean": 0.77506,
+      "std": 0.049613,
+      "min": 0.6512,
+      "max": 0.8627
+    },
+    "ring_recovery_rate": {
+      "mean": 0.606667,
+      "std": 0.079582,
+      "min": 0.45,
+      "max": 0.8
+    },
+    "head_to_head": {
+      "ring_score_wins": 28,
+      "transaction_level_wins": 2,
+      "ties": 0
+    }
+  },
+  "rows": [
+    {
+      "seed": 1,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.24,
+        "f1": 0.8511,
+        "precision": 0.9091,
+        "recall": 0.8,
+        "false_positive_rate": 0.0267,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.533333,
+        "direction": ">=",
+        "f1": 0.7925,
+        "precision": 0.75,
+        "recall": 0.84
+      }
+    },
+    {
+      "seed": 2,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.28,
+        "f1": 0.8636,
+        "precision": 1.0,
+        "recall": 0.76,
+        "false_positive_rate": 0.0,
+        "rings_recovered": 9,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.803922,
+        "direction": ">=",
+        "f1": 0.7143,
+        "precision": 0.8824,
+        "recall": 0.6
+      }
+    },
+    {
+      "seed": 3,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.24,
+        "f1": 0.7727,
+        "precision": 0.7391,
+        "recall": 0.8095,
+        "false_positive_rate": 0.0741,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.588235,
+        "direction": ">=",
+        "f1": 0.7619,
+        "precision": 0.7619,
+        "recall": 0.7619
+      }
+    },
+    {
+      "seed": 4,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.85,
+        "precision": 0.9444,
+        "recall": 0.7727,
+        "false_positive_rate": 0.0119,
+        "rings_recovered": 10,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.75,
+        "direction": ">=",
+        "f1": 0.7568,
+        "precision": 0.9333,
+        "recall": 0.6364
+      }
+    },
+    {
+      "seed": 5,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.913,
+        "precision": 0.913,
+        "recall": 0.913,
+        "false_positive_rate": 0.0206,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.5,
+        "direction": ">=",
+        "f1": 0.7273,
+        "precision": 0.625,
+        "recall": 0.8696
+      }
+    },
+    {
+      "seed": 6,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.28,
+        "f1": 0.8182,
+        "precision": 0.9474,
+        "recall": 0.72,
+        "false_positive_rate": 0.011,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.390625,
+        "direction": ">=",
+        "f1": 0.7619,
+        "precision": 0.6316,
+        "recall": 0.96
+      }
+    },
+    {
+      "seed": 7,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.28,
+        "f1": 0.85,
+        "precision": 1.0,
+        "recall": 0.7391,
+        "false_positive_rate": 0.0,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.486486,
+        "direction": ">=",
+        "f1": 0.7636,
+        "precision": 0.6562,
+        "recall": 0.913
+      }
+    },
+    {
+      "seed": 8,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.9362,
+        "precision": 0.88,
+        "recall": 1.0,
+        "false_positive_rate": 0.0405,
+        "rings_recovered": 16,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.5625,
+        "direction": ">=",
+        "f1": 0.8182,
+        "precision": 0.8182,
+        "recall": 0.8182
+      }
+    },
+    {
+      "seed": 9,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.24,
+        "f1": 0.8636,
+        "precision": 0.95,
+        "recall": 0.7917,
+        "false_positive_rate": 0.0096,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.62069,
+        "direction": ">=",
+        "f1": 0.8,
+        "precision": 0.8571,
+        "recall": 0.75
+      }
+    },
+    {
+      "seed": 10,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.24,
+        "f1": 0.8444,
+        "precision": 0.9048,
+        "recall": 0.7917,
+        "false_positive_rate": 0.0267,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.526316,
+        "direction": ">=",
+        "f1": 0.6939,
+        "precision": 0.68,
+        "recall": 0.7083
+      }
+    },
+    {
+      "seed": 11,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.24,
+        "f1": 0.898,
+        "precision": 0.88,
+        "recall": 0.9167,
+        "false_positive_rate": 0.0349,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.571429,
+        "direction": ">=",
+        "f1": 0.8163,
+        "precision": 0.8,
+        "recall": 0.8333
+      }
+    },
+    {
+      "seed": 12,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.23,
+        "f1": 0.7547,
+        "precision": 0.7143,
+        "recall": 0.8,
+        "false_positive_rate": 0.0909,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.558824,
+        "direction": ">=",
+        "f1": 0.7407,
+        "precision": 0.6897,
+        "recall": 0.8
+      }
+    },
+    {
+      "seed": 13,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.7442,
+        "precision": 0.8,
+        "recall": 0.6957,
+        "false_positive_rate": 0.0465,
+        "rings_recovered": 10,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.422222,
+        "direction": ">=",
+        "f1": 0.7273,
+        "precision": 0.625,
+        "recall": 0.8696
+      }
+    },
+    {
+      "seed": 14,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.26,
+        "f1": 0.7442,
+        "precision": 0.8421,
+        "recall": 0.6667,
+        "false_positive_rate": 0.0375,
+        "rings_recovered": 10,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.617284,
+        "direction": ">=",
+        "f1": 0.6512,
+        "precision": 0.7368,
+        "recall": 0.5833
+      }
+    },
+    {
+      "seed": 15,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.23,
+        "f1": 0.8444,
+        "precision": 0.8636,
+        "recall": 0.8261,
+        "false_positive_rate": 0.0385,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.576923,
+        "direction": ">=",
+        "f1": 0.8,
+        "precision": 0.7407,
+        "recall": 0.8696
+      }
+    },
+    {
+      "seed": 16,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.7907,
+        "precision": 0.85,
+        "recall": 0.7391,
+        "false_positive_rate": 0.038,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.56,
+        "direction": ">=",
+        "f1": 0.766,
+        "precision": 0.75,
+        "recall": 0.7826
+      }
+    },
+    {
+      "seed": 17,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.27,
+        "f1": 0.8636,
+        "precision": 0.95,
+        "recall": 0.7917,
+        "false_positive_rate": 0.0118,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.349206,
+        "direction": ">=",
+        "f1": 0.7541,
+        "precision": 0.6216,
+        "recall": 0.9583
+      }
+    },
+    {
+      "seed": 18,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.24,
+        "f1": 0.8261,
+        "precision": 0.9048,
+        "recall": 0.76,
+        "false_positive_rate": 0.0235,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.555556,
+        "direction": ">=",
+        "f1": 0.75,
+        "precision": 0.7826,
+        "recall": 0.72
+      }
+    },
+    {
+      "seed": 19,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.23,
+        "f1": 0.7556,
+        "precision": 0.7391,
+        "recall": 0.7727,
+        "false_positive_rate": 0.0714,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.674419,
+        "direction": ">=",
+        "f1": 0.7143,
+        "precision": 0.75,
+        "recall": 0.6818
+      }
+    },
+    {
+      "seed": 20,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.8837,
+        "precision": 0.9048,
+        "recall": 0.8636,
+        "false_positive_rate": 0.0215,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.590909,
+        "direction": ">=",
+        "f1": 0.8182,
+        "precision": 0.8182,
+        "recall": 0.8182
+      }
+    },
+    {
+      "seed": 21,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.23,
+        "f1": 0.8261,
+        "precision": 0.8636,
+        "recall": 0.7917,
+        "false_positive_rate": 0.0375,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.594595,
+        "direction": ">=",
+        "f1": 0.766,
+        "precision": 0.7826,
+        "recall": 0.75
+      }
+    },
+    {
+      "seed": 22,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.22,
+        "f1": 0.8214,
+        "precision": 0.7667,
+        "recall": 0.8846,
+        "false_positive_rate": 0.0854,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.666667,
+        "direction": ">=",
+        "f1": 0.8627,
+        "precision": 0.88,
+        "recall": 0.8462
+      }
+    },
+    {
+      "seed": 23,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.23,
+        "f1": 0.8511,
+        "precision": 0.8,
+        "recall": 0.9091,
+        "false_positive_rate": 0.061,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.652174,
+        "direction": ">=",
+        "f1": 0.8,
+        "precision": 0.8889,
+        "recall": 0.7273
+      }
+    },
+    {
+      "seed": 24,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.27,
+        "f1": 0.8261,
+        "precision": 0.8636,
+        "recall": 0.7917,
+        "false_positive_rate": 0.0333,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.619048,
+        "direction": ">=",
+        "f1": 0.8,
+        "precision": 0.7692,
+        "recall": 0.8333
+      }
+    },
+    {
+      "seed": 25,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.875,
+        "precision": 0.875,
+        "recall": 0.875,
+        "false_positive_rate": 0.0341,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.5,
+        "direction": ">=",
+        "f1": 0.8519,
+        "precision": 0.7667,
+        "recall": 0.9583
+      }
+    },
+    {
+      "seed": 26,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.26,
+        "f1": 0.8182,
+        "precision": 0.9474,
+        "recall": 0.72,
+        "false_positive_rate": 0.0127,
+        "rings_recovered": 9,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.581081,
+        "direction": ">=",
+        "f1": 0.8571,
+        "precision": 0.875,
+        "recall": 0.84
+      }
+    },
+    {
+      "seed": 27,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.88,
+        "precision": 0.8462,
+        "recall": 0.9167,
+        "false_positive_rate": 0.0471,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.382353,
+        "direction": ">=",
+        "f1": 0.8364,
+        "precision": 0.7419,
+        "recall": 0.9583
+      }
+    },
+    {
+      "seed": 28,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.878,
+        "precision": 0.9474,
+        "recall": 0.8182,
+        "false_positive_rate": 0.0122,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.666667,
+        "direction": ">=",
+        "f1": 0.7907,
+        "precision": 0.8095,
+        "recall": 0.7727
+      }
+    },
+    {
+      "seed": 29,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.23,
+        "f1": 0.8519,
+        "precision": 0.8214,
+        "recall": 0.8846,
+        "false_positive_rate": 0.0532,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.588235,
+        "direction": ">=",
+        "f1": 0.75,
+        "precision": 0.7,
+        "recall": 0.8077
+      }
+    },
+    {
+      "seed": 30,
+      "dataset_difficulty": "PASS",
+      "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.9048,
+        "precision": 0.95,
+        "recall": 0.8636,
+        "false_positive_rate": 0.0115,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "transaction_level": {
+        "cutoff": 0.52381,
+        "direction": ">=",
+        "f1": 0.8085,
+        "precision": 0.76,
+        "recall": 0.8636
+      }
+    }
+  ]
+}
