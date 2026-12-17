@@ -554,10 +554,11 @@ function renderAudit(audit) {
   AUDIT = audit || [];
   // An action already on the server's record for this component cannot be
   // recorded twice; changing your mind to a different action still can be.
-  const done = new Set(AUDIT.map((a) => a.analyst_action));
+  // RM-L6: only the current decision (newest record) is disabled.
+  const current = AUDIT.length ? AUDIT[0].analyst_action : null;
   document.querySelectorAll(".act button[data-act]").forEach((b) => {
-    b.disabled = done.has(b.dataset.act);
-    b.title = b.disabled ? "already recorded for this component" : "";
+    b.disabled = b.dataset.act === current;
+    b.title = b.disabled ? "current decision for this component" : "";
   });
 
   const host = document.querySelector(".trail");
