@@ -1,6 +1,8 @@
 """Record a live run: `python -m riskmesh.live --world synthetic-v2-medium --seed 1`.
 
-Writes, under `<out>/<world>-seed<seed>-<capacity>/`:
+Writes, under `<out>/<world>-seed<seed>-<capacity>/` (with `-shipped` appended
+when `--model shipped` ranks the queue with the registry's shipped graph
+detector instead of the hand-weighted scorer):
 
   summary.json   latency, rings caught, time to alert and detection, budget, drift
   events.jsonl   alerts, reviews, merges, splits and hubs in stream order (no labels
@@ -9,7 +11,7 @@ Writes, under `<out>/<world>-seed<seed>-<capacity>/`:
                  transaction, first alert, the review that caught it
   LIVE.md        the same numbers as a page
 
-Standard library only.
+Standard library only, except `--model shipped` (numpy and scikit-learn).
 """
 
 from __future__ import annotations
@@ -101,14 +103,24 @@ def render(name: str, s: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def shipped_detector(world: str, capacity: str) -> str:
+    """The detector the model registry ships for this world and capacity;
+    edge_sgc when the registry has no entry for the world."""
+    from ..registry import build
+    entry = build().get("datasets", {}).get(world, {}).get(capacity) or {}
+    return entry.get("shipped") or "edge_sgc"
+
+
 def record(world: str, seed: int, capacity: str, out: Path, track: bool = True,
-           label_delay_days: int = 1) -> tuple[Path, dict[str, Any]]:
+           label_delay_days: int = 1, model: str = "hand_weighted") -> tuple[Path, dict[str, Any]]:
     cfg = scenario(world, seed=seed)
     txns, labels = generate(cfg)
     started = time.time()
-    run = LiveRun(cfg, txns, labels, capacity=capacity, label_delay_days=label_delay_days)
+    detector = shipped_detector(world, capacity) if model == "shipped" else None
+    run = LiveRun(cfg, txns, labels, capacity=capacity, label_delay_days=label_delay_days,
+                  detector=detector)
     summary = run.run()
-    name = f"{world}-seed{seed}-{capacity}"
+    name = f"{world}-seed{seed}-{capacity}" + ("-shipped" if model == "shipped" else "")
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     summary = {"name": name, "world_name": world, **summary}
@@ -138,9 +150,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--capacity", default="normal", choices=["tight", "normal", "generous"])
     ap.add_argument("--out", type=Path, default=ROOT / "experiments" / "live")
     ap.add_argument("--label-delay-days", type=int, default=1)
+    ap.add_argument("--model", default="hand_weighted", choices=["hand_weighted", "shipped"],
+                    help="shipped: the registry's shipped graph detector (needs numpy, scikit-learn)")
     ap.add_argument("--no-track", action="store_true")
     a = ap.parse_args(argv)
-    folder, s = record(a.world, a.seed, a.capacity, a.out, not a.no_track, a.label_delay_days)
+    folder, s = record(a.world, a.seed, a.capacity, a.out, not a.no_track, a.label_delay_days,
+                       a.model)
     r, lat, ttd = s["rings"], s["latency_ms"], s["time_to_detection_hours"]
     print(f"{s['name']}: caught {r['caught']}/{r['in_test']} rings, "
           f"time to detection median {ttd['median']} h, latency p95 {lat['p95']} ms "

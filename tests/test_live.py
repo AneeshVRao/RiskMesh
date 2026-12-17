@@ -247,6 +247,39 @@ def test_09_console_payloads() -> None:
     _ok("09 console payloads: runs listed, labels only on request, names checked against the listing")
 
 
+def test_10_shipped_model_scores_live() -> None:
+    try:
+        import numpy  # noqa: F401
+        import sklearn  # noqa: F401
+    except ImportError:
+        SKIPPED.append("10")
+        print("[skip] 10 shipped-model scorer needs numpy and scikit-learn (full CI job)")
+        return
+    import inspect
+    from riskmesh.graph import Component
+    from riskmesh.live.engine import LiveRun, ShippedScorer
+    assert list(inspect.signature(ShippedScorer.score).parameters) == ["self", "comp"]
+    cfg = Config()
+    txns, labels = _world(cfg)
+    run = LiveRun(cfg, txns, labels, detector="edge_sgc")
+    s = run.run()
+    assert s["scorer"] == "shipped:edge_sgc", s["scorer"]
+    assert s["budget"]["reviews"] <= s["budget"]["k_per_day"] * cfg.test_days
+    assert s["rings"]["caught"] >= 1, s["rings"]
+    assert s["drift"]["daily"], "the drift panel still reads the hand-weighted signals"
+    # Scores follow a component's contents, never its id (no cache by id).
+    big = max(run.graph.components(), key=lambda c: len(c.accounts))
+    twin = Component("someone_else", set(big.accounts), list(big.txns))
+    assert run.scorer.score(big)[0] == run.scorer.score(twin)[0]
+    smaller = Component(big.component_id, set(list(sorted(big.accounts))[:2]),
+                        [t for t in big.txns if t.account_id in sorted(big.accounts)[:2]])
+    assert run.scorer.score(smaller)[0] != run.scorer.score(big)[0]
+    hand = _run(cfg)[1]
+    print(f"     shipped edge_sgc caught {s['rings']['caught']}/{s['rings']['in_test']} rings "
+          f"(hand-weighted {hand['rings']['caught']}), p95 {s['latency_ms']['p95']} ms")
+    _ok("10 the shipped graph model scores live components by content, within the same budget")
+
+
 def main() -> int:
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

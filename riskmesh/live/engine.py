@@ -71,6 +71,42 @@ class HandWeightedScorer:
         return s.score, {k: v.normalized for k, v in s.signals.items()}
 
 
+class ShippedScorer:
+    """The registry's shipped graph detector (an `edge_sgc` variant) as the
+    live scorer.
+
+    Fitted once, before the stream, on the batch benchmark's design rows
+    (train and validation components of the same world) -- the rows the
+    benchmark fits it on. Live components are turned into subgraphs with the
+    benchmark's own builder and embedded afresh on every call, because a live
+    component keeps its id while it grows. Values cut as common infrastructure
+    (training caps, then live hubs) link nothing, as in the graph. The signal
+    dict comes from the hand-weighted scorer, so the drift panel watches the
+    same inputs whichever model ranks the queue.
+    """
+
+    def __init__(self, cfg: Config, graph: IncrementalGraph, hand: HandWeightedScorer,
+                 detector: str = "edge_sgc") -> None:
+        from ..bench.detectors import EdgeSGC, registry
+        from ..bench.task import synthetic_dataset
+        model = registry()[detector]()
+        if not isinstance(model, EdgeSGC):
+            raise ValueError(f"live scoring supports the edge_sgc family, not {detector!r}")
+        ds = synthetic_dataset(cfg, check_difficulty=False)
+        model.fit(ds.view(), ds.design())
+        self.cfg, self.graph, self.hand, self.model = cfg, graph, hand, model
+        self.name = f"shipped:{detector}"
+
+    def score(self, comp: Component) -> tuple[float, dict[str, float]]:
+        from types import SimpleNamespace
+
+        from ..bench.subgraphs import synthetic_subgraphs
+        capped = {attr: self.graph.caps[attr] | self.graph.hubs[attr] for attr in self.graph.caps}
+        stub = SimpleNamespace(capped=capped, components=[comp])
+        sg = synthetic_subgraphs(self.cfg, stub)[comp.component_id]
+        return self.model.score_subgraph(sg), self.hand.score(comp)[1]
+
+
 @dataclass
 class _State:
     score: float = 0.0
@@ -98,7 +134,8 @@ def _summ(xs: list[float]) -> dict[str, Any]:
 class LiveRun:
     def __init__(self, cfg: Config, txns: list[Txn], labels: list[Label],
                  capacity: str = "normal", scorer: Scorer | None = None,
-                 label_delay_days: int = 1, live_caps: bool = True) -> None:
+                 label_delay_days: int = 1, live_caps: bool = True,
+                 detector: str | None = None) -> None:
         self.cfg = cfg
         self.capacity = CAPACITIES[capacity]
         if self.capacity.max_review_rate is None:
@@ -114,7 +151,10 @@ class LiveRun:
         bad = sum(1 for t in train if t.is_refund or t.status == "failed")
         self.ctx = ScoringContext({v for vals in caps.values() for v in vals},
                                   bad / max(1, len(train)))
-        self.scorer = scorer or HandWeightedScorer(cfg, self.ctx)
+        hand = HandWeightedScorer(cfg, self.ctx)
+        if scorer is None and detector is not None:
+            scorer = ShippedScorer(cfg, self.graph, hand, detector)
+        self.scorer = scorer or hand
         self.events: list[dict[str, Any]] = []
         self.state: dict[str, _State] = {}
 
