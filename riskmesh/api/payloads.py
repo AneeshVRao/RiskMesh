@@ -8,9 +8,10 @@ route layer stays thin enough to be obviously correct.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
-from .artifacts import SIGNAL_ORDER, Artifacts
 from . import audit, bands
+from .artifacts import SIGNAL_ORDER, Artifacts
 
 DEFAULT_SPLIT = "test"
 
@@ -45,7 +46,7 @@ def _ranked(arts: Artifacts, split: str) -> list[dict]:
 
 # --- GET /rings -----------------------------------------------------------
 def rings(arts: Artifacts, split: str = DEFAULT_SPLIT,
-          action: str | None = None) -> dict:
+          action: str | None = None, show_labels: bool = True) -> dict:
     ranked = _ranked(arts, split)
     items = []
     for i, c in enumerate(ranked, start=1):
@@ -60,8 +61,8 @@ def rings(arts: Artifacts, split: str = DEFAULT_SPLIT,
             "size": c["size"],
             "n_txns": c["n_txns"],
             "exposure": c["exposure"],
-            "label": c["ring_id"] or (c["cluster_type"] or None),
-            "is_positive": c["is_positive"],
+            "label": (c["ring_id"] or (c["cluster_type"] or None)) if show_labels else None,
+            "is_positive": c["is_positive"] if show_labels else None,
             "has_family": c["has_family"],
         })
     return {**_envelope(arts), "split": split, "count": len(items),
@@ -69,7 +70,7 @@ def rings(arts: Artifacts, split: str = DEFAULT_SPLIT,
 
 
 # --- GET /rings/{id} ------------------------------------------------------
-def ring(arts: Artifacts, component_id: str) -> dict | None:
+def ring(arts: Artifacts, component_id: str, show_labels: bool = True) -> dict | None:
     c = arts.by_id.get(component_id)
     if c is None:
         return None
@@ -85,7 +86,8 @@ def ring(arts: Artifacts, component_id: str) -> dict | None:
         "rank": {"position": position, "of": len(ranked)},
         "summary": {
             "size": c["size"], "n_txns": c["n_txns"], "exposure": c["exposure"],
-            "ring_id": c["ring_id"], "is_positive": c["is_positive"],
+            "ring_id": c["ring_id"] if show_labels else None,
+            "is_positive": c["is_positive"] if show_labels else None,
             "has_family": c["has_family"],
         },
     }
@@ -95,7 +97,7 @@ def ring(arts: Artifacts, component_id: str) -> dict | None:
 _INT = re.compile(r"-?\d+")
 
 
-def _facts(comp: dict) -> dict:
+def _facts(comp: dict, show_labels: bool = True) -> dict:
     """Comparison-panel fields, read out of the frozen signal details.
 
     The detail strings are the scorer's own words; parsing them here beats
@@ -107,7 +109,7 @@ def _facts(comp: dict) -> dict:
     burst_of = int(m[1]) if len(m) > 1 else comp["size"]
     return {
         "component_id": comp["component_id"],
-        "label": comp["ring_id"] or (comp["cluster_type"] or None),
+        "label": (comp["ring_id"] or (comp["cluster_type"] or None)) if show_labels else None,
         "score": comp["score"],
         "accounts": comp["size"],
         "median_account_age_days": int(sig["account_newness"]["raw"]),
@@ -124,7 +126,8 @@ def _facts(comp: dict) -> dict:
 
 
 # --- GET /rings/{id}/evidence --------------------------------------------
-def evidence(arts: Artifacts, component_id: str) -> dict | None:
+def evidence(arts: Artifacts, component_id: str, show_labels: bool = True,
+             audit_path: Path | None = None) -> dict | None:
     c = arts.by_id.get(component_id)
     if c is None:
         return None
@@ -151,11 +154,11 @@ def evidence(arts: Artifacts, component_id: str) -> dict | None:
         signals.append(entry)
     signals.sort(key=lambda s: (-s["contribution"], s["name"]))
 
-    subject = _facts(c)
+    subject = _facts(c, show_labels)
     peer_row = bands.select_peer(c, arts.in_split(c["split"]))
     comparison = None
     if peer_row is not None:
-        peer = _facts(peer_row)
+        peer = _facts(peer_row, show_labels)
         peer["action"] = _action(arts, peer_row)
         subject["action"] = _action(arts, c)
         comparison = {
@@ -165,7 +168,7 @@ def evidence(arts: Artifacts, component_id: str) -> dict | None:
             "separating_fields": bands.separating_fields(subject, peer),
         }
 
-    base = ring(arts, component_id) or {}
+    base = ring(arts, component_id, show_labels) or {}
     return {
         **base,
         "decomposition": {
@@ -175,7 +178,7 @@ def evidence(arts: Artifacts, component_id: str) -> dict | None:
         },
         "graph": arts.graph(component_id) or {"accounts": [], "nodes": [], "edges": []},
         "comparison": comparison,
-        "audit": audit.tail(component_id),
+        "audit": audit.tail(component_id, path=audit_path or audit.LOG),
     }
 
 

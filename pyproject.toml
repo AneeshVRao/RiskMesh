@@ -16,7 +16,7 @@ dependencies = []
 api = ["fastapi==0.136.1", "uvicorn==0.47.0"]
 ml = ["numpy==2.4.5", "xgboost==3.4.1", "scikit-learn==1.10.0"]
 gnn = ["torch==2.13.0"]
-dev = ["pytest==9.2.0", "httpx==0.29.0", "ruff==0.17.8"]
+dev = ["pytest==9.2.0", "httpx2==2.18.1", "ruff==0.17.8"]
 
 [tool.setuptools.packages.find]
 include = ["riskmesh*"]

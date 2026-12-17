@@ -9,7 +9,8 @@
  * formatter. Repeating sections (queue, ledger, picker) are rendered in JS
  * because their length comes from the data.
  */
-const API = "http://127.0.0.1:8000";
+// RM-L5: a page can set window.RISKMESH_API before loading this script.
+const API = window.RISKMESH_API || "http://127.0.0.1:8000";
 
 async function j(path) {
   const r = await fetch(API + path);

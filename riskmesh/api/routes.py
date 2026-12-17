@@ -6,16 +6,34 @@ derives a response from them, and exactly one writes.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Request
+import hmac
+from typing import Literal
+
+from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from . import audit, payloads
+from .settings import Settings
 
 router = APIRouter()
+
+# RM-L3: typed so a typo is a 422, not an empty 200 that reads as "no rings".
+Split = Literal["train", "validation", "test"]
+Action = Literal["allow", "watch", "review", "escalate"]
+if set(Action.__args__) != set(audit.ACTIONS):
+    raise RuntimeError("routes.Action and audit.ACTIONS disagree")
+
+# Ground truth never goes into the audit trail (RM-N5): a review study using
+# the log would otherwise record the answer next to the analyst's decision.
+_LABEL_FIELDS = ("ring_id", "is_positive")
 
 
 def _arts(request: Request):
     return request.app.state.artifacts
+
+
+def _settings(request: Request) -> Settings:
+    return request.app.state.settings
 
 
 def _found(value, component_id: str):
@@ -25,48 +43,61 @@ def _found(value, component_id: str):
 
 
 @router.get("/rings")
-def get_rings(request: Request, split: str = payloads.DEFAULT_SPLIT,
-              action: str | None = None):
-    return payloads.rings(_arts(request), split=split, action=action)
+def get_rings(request: Request, split: Split = payloads.DEFAULT_SPLIT,
+              action: Action | None = None):
+    return payloads.rings(_arts(request), split=split, action=action,
+                          show_labels=_settings(request).show_labels)
 
 
 @router.get("/rings/{component_id}")
 def get_ring(request: Request, component_id: str):
-    return _found(payloads.ring(_arts(request), component_id), component_id)
+    return _found(payloads.ring(_arts(request), component_id,
+                                _settings(request).show_labels), component_id)
 
 
 @router.get("/rings/{component_id}/evidence")
 def get_evidence(request: Request, component_id: str):
-    return _found(payloads.evidence(_arts(request), component_id), component_id)
+    st = _settings(request)
+    return _found(payloads.evidence(_arts(request), component_id, st.show_labels,
+                                    st.audit_log), component_id)
 
 
 class ReviewIn(BaseModel):
-    action: str = Field(..., description="allow | watch | review | escalate")
-    analyst: str = "demo"
-    note: str | None = None
+    action: Action = Field(..., description="allow | watch | review | escalate")
+    # RM-L4: bounded so one request cannot grow every later evidence response.
+    analyst: str = Field("demo", min_length=1, max_length=64,
+                         pattern=r"^[A-Za-z0-9 ._@-]+$")
+    note: str | None = Field(None, max_length=2000)
 
 
 @router.post("/rings/{component_id}/review", status_code=201)
-def post_review(request: Request, component_id: str, body: ReviewIn):
+def post_review(request: Request, component_id: str, body: ReviewIn,
+                x_riskmesh_token: str | None = Header(default=None)):
     """Appends to the audit trail. Blocks nothing, changes no frozen artifact.
 
     The UI says "written to audit trail - no auto-block" under the action bar;
     this endpoint is what makes that literally true rather than aspirational.
     """
+    st = _settings(request)
+    if st.review_token is not None and not (
+            x_riskmesh_token
+            and hmac.compare_digest(x_riskmesh_token, st.review_token)):
+        raise HTTPException(401, "review token missing or wrong")
     arts = _arts(request)
-    ev = _found(payloads.evidence(arts, component_id), component_id)
+    ev = _found(payloads.evidence(arts, component_id, True, st.audit_log), component_id)
+    summary = {k: v for k, v in ev["summary"].items() if k not in _LABEL_FIELDS}
     try:
         rec = audit.record(
             component_id, body.action,
             score=ev["score"], band=arts.band,
             system_action=ev["action"], fingerprint=arts.fingerprint,
             snapshot={"signals": ev["decomposition"]["signals"],
-                      "summary": ev["summary"]},
+                      "summary": summary},
             analyst=body.analyst, note=body.note,
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    return audit.append(rec)
+    return audit.append(rec, st.audit_log)
 
 
 @router.get("/metrics")
