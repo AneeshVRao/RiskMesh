@@ -68,6 +68,12 @@ def test_01_better_separation_is_admitted(cfg: Config, design, costs) -> None:
     from riskmesh.costmodel import MAX_VALIDATION_FPR
 
     result = select_xgboost_model(cfg, design, costs)
+    # RM-N3: XGBClassifier is xgboost's scikit-learn wrapper, so the frozen
+    # record must name the scikit-learn version too.
+    import sklearn
+
+    assert result["scikit_learn_version"] == sklearn.__version__, result.get(
+        "scikit_learn_version")
     assert result["dataset_difficulty"]["verdict"] == "PASS"
     admitted = [r for r in result["candidates"] if r["feasible"]]
     assert admitted, f"no XGBoost candidate admitted: {result['candidates']}"

@@ -1,6 +1,7 @@
 {
   "protocol": "xgboost_protocol.md",
   "xgboost_version": "3.4.1",
+  "scikit_learn_version": "1.10.0",
   "admission_rule": {
     "dataset_difficulty": "checked once on the reference scorer (Config.weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
     "model_admission": "validation expected loss, over thresholds that flag >= 1 validation ring with validation FPR <= 0.2; refused if fewer than 2 distinct validation scores",

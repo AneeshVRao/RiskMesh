@@ -46,6 +46,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import sklearn
 import xgboost
 
 from .config import SIGNALS, Config
@@ -219,6 +220,7 @@ def select_xgboost_model(cfg: Config, design: list[Candidate],
     return {
         "protocol": "xgboost_protocol.md",
         "xgboost_version": xgboost.__version__,
+        "scikit_learn_version": sklearn.__version__,
         "admission_rule": ADMISSION_RULE,
         "dataset_difficulty": difficulty,
         "costs": costs,
