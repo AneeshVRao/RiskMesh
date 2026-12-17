@@ -11,17 +11,12 @@
     "difficulty_failures": [
       9
     ],
+    "admission_failures": [],
     "ring_score_f1": {
       "mean": 0.774586,
       "std": 0.073045,
       "min": 0.6032,
       "max": 0.913
-    },
-    "transaction_level_f1": {
-      "mean": 0.7742,
-      "std": 0.050263,
-      "min": 0.6512,
-      "max": 0.8627
     },
     "ring_recovery_rate": {
       "mean": 0.660345,
@@ -29,16 +24,91 @@
       "min": 0.5,
       "max": 0.8
     },
+    "ring_score_f1_rule_f1": {
+      "mean": 0.834134,
+      "std": 0.063643,
+      "min": 0.6957,
+      "max": 0.9362
+    },
+    "ring_recovery_rate_f1_rule": {
+      "mean": 0.613793,
+      "std": 0.07894,
+      "min": 0.45,
+      "max": 0.8
+    },
+    "transaction_level_f1": {
+      "mean": 0.7742,
+      "std": 0.050263,
+      "min": 0.6512,
+      "max": 0.8627
+    },
+    "shared_device_only_f1": {
+      "mean": 0.498521,
+      "std": 0.030535,
+      "min": 0.4478,
+      "max": 0.5714
+    },
     "head_to_head": {
-      "ring_score_wins": 11,
-      "transaction_level_wins": 15,
-      "ties": 3
-    }
+      "rule": "both sides at their validation-F1 cutoff",
+      "vs_transaction_level": {
+        "ring_score_wins": 23,
+        "rival_wins": 6,
+        "ties": 0
+      },
+      "vs_shared_device_only": {
+        "ring_score_wins": 29,
+        "rival_wins": 0,
+        "ties": 0
+      }
+    },
+    "per_ring_type_pooled": [
+      {
+        "ring_type": "device",
+        "n": 116,
+        "ring_score_recall": 0.8017,
+        "ring_score_f1_rule_recall": 0.6983,
+        "transaction_level_recall": 0.3621,
+        "shared_device_only_recall": 0.0
+      },
+      {
+        "ring_type": "hybrid",
+        "n": 116,
+        "ring_score_recall": 0.9483,
+        "ring_score_f1_rule_recall": 0.931,
+        "transaction_level_recall": 0.931,
+        "shared_device_only_recall": 0.0
+      },
+      {
+        "ring_type": "instrument",
+        "n": 224,
+        "ring_score_recall": 0.8571,
+        "ring_score_f1_rule_recall": 0.7768,
+        "transaction_level_recall": 0.8438,
+        "shared_device_only_recall": 1.0
+      },
+      {
+        "ring_type": "ip",
+        "n": 116,
+        "ring_score_recall": 0.8879,
+        "ring_score_f1_rule_recall": 0.8276,
+        "transaction_level_recall": 0.9224,
+        "shared_device_only_recall": 1.0
+      },
+      {
+        "ring_type": "refund",
+        "n": 112,
+        "ring_score_recall": 0.9464,
+        "ring_score_f1_rule_recall": 0.8571,
+        "transaction_level_recall": 0.9464,
+        "shared_device_only_recall": 1.0
+      }
+    ]
   },
   "rows": [
     {
       "seed": 1,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.19,
         "f1": 0.7458,
@@ -48,17 +118,98 @@
         "rings_recovered": 12,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.24,
+        "f1": 0.8511,
+        "precision": 0.9091,
+        "recall": 0.8,
+        "false_positive_rate": 0.0267,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.533333,
         "direction": ">=",
         "f1": 0.7925,
         "precision": 0.75,
-        "recall": 0.84
-      }
+        "recall": 0.84,
+        "false_positive_rate": 0.0933
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5231,
+        "precision": 0.425,
+        "recall": 0.68,
+        "false_positive_rate": 0.3067
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.0,
+          "transaction_level_caught": 0,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 9,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 9,
+          "ring_score_f1_rule_recall": 0.8889,
+          "ring_score_f1_rule_caught": 8,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 9,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 9
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 2,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.25,
         "f1": 0.8235,
@@ -68,17 +219,98 @@
         "rings_recovered": 10,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.28,
+        "f1": 0.8444,
+        "precision": 0.95,
+        "recall": 0.76,
+        "false_positive_rate": 0.0135,
+        "rings_recovered": 9,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.803922,
         "direction": ">=",
         "f1": 0.7143,
         "precision": 0.8824,
-        "recall": 0.6
-      }
+        "recall": 0.6,
+        "false_positive_rate": 0.027
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5312,
+        "precision": 0.4359,
+        "recall": 0.68,
+        "false_positive_rate": 0.2973
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 9,
+          "ring_score_recall": 0.8889,
+          "ring_score_caught": 8,
+          "ring_score_f1_rule_recall": 0.7778,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 0.6667,
+          "transaction_level_caught": 6,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 9
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 3,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.19,
         "f1": 0.6897,
@@ -88,17 +320,98 @@
         "rings_recovered": 14,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.24,
+        "f1": 0.7556,
+        "precision": 0.7083,
+        "recall": 0.8095,
+        "false_positive_rate": 0.0864,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.588235,
         "direction": ">=",
         "f1": 0.7619,
         "precision": 0.7619,
-        "recall": 0.7619
-      }
+        "recall": 0.7619,
+        "false_positive_rate": 0.0617
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4483,
+        "precision": 0.3514,
+        "recall": 0.619,
+        "false_positive_rate": 0.2963
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 5,
+          "ring_score_recall": 0.8,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.4,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.6,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 5
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 4,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.2,
         "f1": 0.7547,
@@ -108,18 +421,108 @@
         "rings_recovered": 13,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.25,
+        "f1": 0.8571,
+        "precision": 0.9,
+        "recall": 0.8182,
+        "false_positive_rate": 0.0238,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.75,
         "direction": ">=",
         "f1": 0.7568,
         "precision": 0.9333,
-        "recall": 0.6364
-      }
+        "recall": 0.6364,
+        "false_positive_rate": 0.0119
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5091,
+        "precision": 0.4242,
+        "recall": 0.6364,
+        "false_positive_rate": 0.2262
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.0,
+          "transaction_level_caught": 0,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 0.5714,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 3,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 3
+        }
+      ]
     },
     {
       "seed": 5,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.913,
+        "precision": 0.913,
+        "recall": 0.913,
+        "false_positive_rate": 0.0206,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
+      "ring_score_f1_rule": {
         "threshold": 0.25,
         "f1": 0.913,
         "precision": 0.913,
@@ -133,12 +536,84 @@
         "direction": ">=",
         "f1": 0.7273,
         "precision": 0.625,
-        "recall": 0.8696
-      }
+        "recall": 0.8696,
+        "false_positive_rate": 0.1237
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4478,
+        "precision": 0.3409,
+        "recall": 0.6522,
+        "false_positive_rate": 0.299
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 7,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 6,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.23,
         "f1": 0.8235,
@@ -148,17 +623,98 @@
         "rings_recovered": 13,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.28,
+        "f1": 0.8182,
+        "precision": 0.9474,
+        "recall": 0.72,
+        "false_positive_rate": 0.011,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.390625,
         "direction": ">=",
         "f1": 0.7619,
         "precision": 0.6316,
-        "recall": 0.96
-      }
+        "recall": 0.96,
+        "false_positive_rate": 0.1538
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5312,
+        "precision": 0.4359,
+        "recall": 0.68,
+        "false_positive_rate": 0.2418
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 9,
+          "ring_score_recall": 0.8889,
+          "ring_score_caught": 8,
+          "ring_score_f1_rule_recall": 0.7778,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 9,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 9
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.5,
+          "ring_score_caught": 2,
+          "ring_score_f1_rule_recall": 0.25,
+          "ring_score_f1_rule_caught": 1,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 7,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.2,
         "f1": 0.7,
@@ -168,17 +724,98 @@
         "rings_recovered": 16,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.28,
+        "f1": 0.85,
+        "precision": 1.0,
+        "recall": 0.7391,
+        "false_positive_rate": 0.0,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.486486,
         "direction": ">=",
         "f1": 0.7636,
         "precision": 0.6562,
-        "recall": 0.913
-      }
+        "recall": 0.913,
+        "false_positive_rate": 0.125
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4687,
+        "precision": 0.3659,
+        "recall": 0.6522,
+        "false_positive_rate": 0.2955
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 0.8571,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 0.8571,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 7,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 8,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.18,
         "f1": 0.6875,
@@ -188,13 +825,93 @@
         "rings_recovered": 16,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.25,
+        "f1": 0.9362,
+        "precision": 0.88,
+        "recall": 1.0,
+        "false_positive_rate": 0.0405,
+        "rings_recovered": 16,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.5625,
         "direction": ">=",
         "f1": 0.8182,
         "precision": 0.8182,
-        "recall": 0.8182
-      }
+        "recall": 0.8182,
+        "false_positive_rate": 0.0541
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5091,
+        "precision": 0.4242,
+        "recall": 0.6364,
+        "false_positive_rate": 0.2568
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.0,
+          "transaction_level_caught": 0,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 7,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 3,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 3
+        }
+      ]
     },
     {
       "seed": 9,
@@ -205,7 +922,17 @@
     {
       "seed": 10,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
+        "threshold": 0.22,
+        "f1": 0.8148,
+        "precision": 0.7333,
+        "recall": 0.9167,
+        "false_positive_rate": 0.1067,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
+      "ring_score_f1_rule": {
         "threshold": 0.22,
         "f1": 0.8148,
         "precision": 0.7333,
@@ -219,12 +946,84 @@
         "direction": ">=",
         "f1": 0.6939,
         "precision": 0.68,
-        "recall": 0.7083
-      }
+        "recall": 0.7083,
+        "false_positive_rate": 0.1067
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5424,
+        "precision": 0.4571,
+        "recall": 0.6667,
+        "false_positive_rate": 0.2533
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.0,
+          "transaction_level_caught": 0,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 8,
+          "ring_score_recall": 0.875,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 0.875,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 6,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 8
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 11,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.2,
         "f1": 0.7333,
@@ -234,18 +1033,108 @@
         "rings_recovered": 14,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.25,
+        "f1": 0.9362,
+        "precision": 0.9565,
+        "recall": 0.9167,
+        "false_positive_rate": 0.0116,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.571429,
         "direction": ">=",
         "f1": 0.8163,
         "precision": 0.8,
-        "recall": 0.8333
-      }
+        "recall": 0.8333,
+        "false_positive_rate": 0.0581
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4848,
+        "precision": 0.381,
+        "recall": 0.6667,
+        "false_positive_rate": 0.3023
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 8,
+          "ring_score_recall": 0.875,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 0.875,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 0.875,
+          "transaction_level_caught": 7,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 8
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 12,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
+        "threshold": 0.24,
+        "f1": 0.7843,
+        "precision": 0.7692,
+        "recall": 0.8,
+        "false_positive_rate": 0.0682,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
+      "ring_score_f1_rule": {
         "threshold": 0.24,
         "f1": 0.7843,
         "precision": 0.7692,
@@ -259,12 +1148,84 @@
         "direction": ">=",
         "f1": 0.7407,
         "precision": 0.6897,
-        "recall": 0.8
-      }
+        "recall": 0.8,
+        "false_positive_rate": 0.1023
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5075,
+        "precision": 0.4048,
+        "recall": 0.68,
+        "false_positive_rate": 0.2841
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.5,
+          "ring_score_caught": 2,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 9,
+          "ring_score_recall": 0.6667,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 0.6667,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 0.7778,
+          "transaction_level_caught": 7,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 9
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 13,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.21,
         "f1": 0.7037,
@@ -274,17 +1235,98 @@
         "rings_recovered": 13,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.24,
+        "f1": 0.766,
+        "precision": 0.75,
+        "recall": 0.7826,
+        "false_positive_rate": 0.0698,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.422222,
         "direction": ">=",
         "f1": 0.7273,
         "precision": 0.625,
-        "recall": 0.8696
-      }
+        "recall": 0.8696,
+        "false_positive_rate": 0.1395
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4918,
+        "precision": 0.3947,
+        "recall": 0.6522,
+        "false_positive_rate": 0.2674
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.25,
+          "ring_score_caught": 1,
+          "ring_score_f1_rule_recall": 0.25,
+          "ring_score_f1_rule_caught": 1,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 0.8571,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 0.7143,
+          "ring_score_f1_rule_caught": 5,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 7,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 14,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.17,
         "f1": 0.6032,
@@ -294,17 +1336,98 @@
         "rings_recovered": 12,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.25,
+        "f1": 0.6957,
+        "precision": 0.7273,
+        "recall": 0.6667,
+        "false_positive_rate": 0.075,
+        "rings_recovered": 10,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.617284,
         "direction": ">=",
         "f1": 0.6512,
         "precision": 0.7368,
-        "recall": 0.5833
-      }
+        "recall": 0.5833,
+        "false_positive_rate": 0.0625
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5,
+        "precision": 0.4,
+        "recall": 0.6667,
+        "false_positive_rate": 0.3
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.5,
+          "ring_score_caught": 2,
+          "ring_score_f1_rule_recall": 0.25,
+          "ring_score_f1_rule_caught": 1,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 8,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 0.625,
+          "ring_score_f1_rule_caught": 5,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 8
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 15,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.23,
         "f1": 0.8085,
@@ -314,17 +1437,98 @@
         "rings_recovered": 13,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.25,
+        "f1": 0.8837,
+        "precision": 0.95,
+        "recall": 0.8261,
+        "false_positive_rate": 0.0128,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.576923,
         "direction": ">=",
         "f1": 0.8,
         "precision": 0.7407,
-        "recall": 0.8696
-      }
+        "recall": 0.8696,
+        "false_positive_rate": 0.0897
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5,
+        "precision": 0.4054,
+        "recall": 0.6522,
+        "false_positive_rate": 0.2821
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 0.8571,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 0.8571,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 7,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 16,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.21,
         "f1": 0.6667,
@@ -334,18 +1538,108 @@
         "rings_recovered": 14,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.23,
+        "f1": 0.7826,
+        "precision": 0.7826,
+        "recall": 0.7826,
+        "false_positive_rate": 0.0633,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.56,
         "direction": ">=",
         "f1": 0.766,
         "precision": 0.75,
-        "recall": 0.7826
-      }
+        "recall": 0.7826,
+        "false_positive_rate": 0.0759
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5,
+        "precision": 0.4054,
+        "recall": 0.6522,
+        "false_positive_rate": 0.2785
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 0.5714,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.5714,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.7143,
+          "transaction_level_caught": 5,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 17,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
+        "threshold": 0.25,
+        "f1": 0.88,
+        "precision": 0.8462,
+        "recall": 0.9167,
+        "false_positive_rate": 0.0471,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
+      "ring_score_f1_rule": {
         "threshold": 0.25,
         "f1": 0.88,
         "precision": 0.8462,
@@ -359,12 +1653,84 @@
         "direction": ">=",
         "f1": 0.7541,
         "precision": 0.6216,
-        "recall": 0.9583
-      }
+        "recall": 0.9583,
+        "false_positive_rate": 0.1647
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4848,
+        "precision": 0.381,
+        "recall": 0.6667,
+        "false_positive_rate": 0.3059
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 8,
+          "ring_score_recall": 0.875,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 0.875,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 8,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 8
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 18,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.23,
         "f1": 0.7692,
@@ -374,18 +1740,108 @@
         "rings_recovered": 12,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.3,
+        "f1": 0.7179,
+        "precision": 1.0,
+        "recall": 0.56,
+        "false_positive_rate": 0.0,
+        "rings_recovered": 10,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.555556,
         "direction": ">=",
         "f1": 0.75,
         "precision": 0.7826,
-        "recall": 0.72
-      }
+        "recall": 0.72,
+        "false_positive_rate": 0.0588
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5231,
+        "precision": 0.425,
+        "recall": 0.68,
+        "false_positive_rate": 0.2706
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 9,
+          "ring_score_recall": 0.7778,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 0.3333,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.6667,
+          "transaction_level_caught": 6,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 9
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 19,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
+        "threshold": 0.22,
+        "f1": 0.7059,
+        "precision": 0.6207,
+        "recall": 0.8182,
+        "false_positive_rate": 0.131,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
+      "ring_score_f1_rule": {
         "threshold": 0.22,
         "f1": 0.7059,
         "precision": 0.6207,
@@ -399,12 +1855,84 @@
         "direction": ">=",
         "f1": 0.7143,
         "precision": 0.75,
-        "recall": 0.6818
-      }
+        "recall": 0.6818,
+        "false_positive_rate": 0.0595
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4746,
+        "precision": 0.3784,
+        "recall": 0.6364,
+        "false_positive_rate": 0.2738
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 6,
+          "ring_score_recall": 0.8333,
+          "ring_score_caught": 5,
+          "ring_score_f1_rule_recall": 0.8333,
+          "ring_score_f1_rule_caught": 5,
+          "transaction_level_recall": 0.6667,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 6
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 20,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.22,
         "f1": 0.8936,
@@ -414,17 +1942,98 @@
         "rings_recovered": 15,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.25,
+        "f1": 0.8636,
+        "precision": 0.8636,
+        "recall": 0.8636,
+        "false_positive_rate": 0.0323,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.590909,
         "direction": ">=",
         "f1": 0.8182,
         "precision": 0.8182,
-        "recall": 0.8182
-      }
+        "recall": 0.8182,
+        "false_positive_rate": 0.043
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4516,
+        "precision": 0.35,
+        "recall": 0.6364,
+        "false_positive_rate": 0.2796
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 6,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 6,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 6
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 21,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.21,
         "f1": 0.7636,
@@ -434,17 +2043,98 @@
         "rings_recovered": 12,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.24,
+        "f1": 0.8261,
+        "precision": 0.8636,
+        "recall": 0.7917,
+        "false_positive_rate": 0.0375,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.594595,
         "direction": ">=",
         "f1": 0.766,
         "precision": 0.7826,
-        "recall": 0.75
-      }
+        "recall": 0.75,
+        "false_positive_rate": 0.0625
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5333,
+        "precision": 0.4444,
+        "recall": 0.6667,
+        "false_positive_rate": 0.25
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 8,
+          "ring_score_recall": 0.875,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 6,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 8
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 22,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.23,
         "f1": 0.8364,
@@ -454,17 +2144,98 @@
         "rings_recovered": 12,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.27,
+        "f1": 0.8333,
+        "precision": 0.9091,
+        "recall": 0.7692,
+        "false_positive_rate": 0.0244,
+        "rings_recovered": 11,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.666667,
         "direction": ">=",
         "f1": 0.8627,
         "precision": 0.88,
-        "recall": 0.8462
-      }
+        "recall": 0.8462,
+        "false_positive_rate": 0.0366
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5714,
+        "precision": 0.4865,
+        "recall": 0.6923,
+        "false_positive_rate": 0.2317
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 10,
+          "ring_score_recall": 0.8,
+          "ring_score_caught": 8,
+          "ring_score_f1_rule_recall": 0.7,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 0.9,
+          "transaction_level_caught": 9,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 10
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 23,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.21,
         "f1": 0.8,
@@ -474,17 +2245,98 @@
         "rings_recovered": 14,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.23,
+        "f1": 0.8511,
+        "precision": 0.8,
+        "recall": 0.9091,
+        "false_positive_rate": 0.061,
+        "rings_recovered": 14,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.652174,
         "direction": ">=",
         "f1": 0.8,
         "precision": 0.8889,
-        "recall": 0.7273
-      }
+        "recall": 0.7273,
+        "false_positive_rate": 0.0244
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.459,
+        "precision": 0.359,
+        "recall": 0.6364,
+        "false_positive_rate": 0.3049
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 6,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 0.8333,
+          "transaction_level_caught": 5,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 6
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 24,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.22,
         "f1": 0.8,
@@ -494,17 +2346,98 @@
         "rings_recovered": 15,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.27,
+        "f1": 0.8261,
+        "precision": 0.8636,
+        "recall": 0.7917,
+        "false_positive_rate": 0.0333,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.619048,
         "direction": ">=",
         "f1": 0.8,
         "precision": 0.7692,
-        "recall": 0.8333
-      }
+        "recall": 0.8333,
+        "false_positive_rate": 0.0667
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4923,
+        "precision": 0.3902,
+        "recall": 0.6667,
+        "false_positive_rate": 0.2778
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 8,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 0.625,
+          "transaction_level_caught": 5,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 8
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 25,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.22,
         "f1": 0.8302,
@@ -514,17 +2447,98 @@
         "rings_recovered": 12,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.27,
+        "f1": 0.8696,
+        "precision": 0.9091,
+        "recall": 0.8333,
+        "false_positive_rate": 0.0227,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.5,
         "direction": ">=",
         "f1": 0.8519,
         "precision": 0.7667,
-        "recall": 0.9583
-      }
+        "recall": 0.9583,
+        "false_positive_rate": 0.0795
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4923,
+        "precision": 0.3902,
+        "recall": 0.6667,
+        "false_positive_rate": 0.2841
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 8,
+          "ring_score_recall": 0.875,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 0.875,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 8,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 8
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 26,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.2,
         "f1": 0.7241,
@@ -534,17 +2548,98 @@
         "rings_recovered": 12,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.26,
+        "f1": 0.8444,
+        "precision": 0.95,
+        "recall": 0.76,
+        "false_positive_rate": 0.0127,
+        "rings_recovered": 10,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.581081,
         "direction": ">=",
         "f1": 0.8571,
         "precision": 0.875,
-        "recall": 0.84
-      }
+        "recall": 0.84,
+        "false_positive_rate": 0.038
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5312,
+        "precision": 0.4359,
+        "recall": 0.68,
+        "false_positive_rate": 0.2785
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.0,
+          "transaction_level_caught": 0,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 9,
+          "ring_score_recall": 0.7778,
+          "ring_score_caught": 7,
+          "ring_score_f1_rule_recall": 0.7778,
+          "ring_score_f1_rule_caught": 7,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 9,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 9
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 27,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.25,
         "f1": 0.88,
@@ -554,17 +2649,98 @@
         "rings_recovered": 14,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.3,
+        "f1": 0.8182,
+        "precision": 0.9,
+        "recall": 0.75,
+        "false_positive_rate": 0.0235,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.382353,
         "direction": ">=",
         "f1": 0.8364,
         "precision": 0.7419,
-        "recall": 0.9583
-      }
+        "recall": 0.9583,
+        "false_positive_rate": 0.0941
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4776,
+        "precision": 0.3721,
+        "recall": 0.6667,
+        "false_positive_rate": 0.3176
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 9,
+          "ring_score_recall": 0.8889,
+          "ring_score_caught": 8,
+          "ring_score_f1_rule_recall": 0.4444,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 9,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 9
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 3,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 3
+        }
+      ]
     },
     {
       "seed": 28,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.22,
         "f1": 0.8,
@@ -574,17 +2750,98 @@
         "rings_recovered": 14,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.26,
+        "f1": 0.85,
+        "precision": 0.9444,
+        "recall": 0.7727,
+        "false_positive_rate": 0.0122,
+        "rings_recovered": 12,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.666667,
         "direction": ">=",
         "f1": 0.7907,
         "precision": 0.8095,
-        "recall": 0.7727
-      }
+        "recall": 0.7727,
+        "false_positive_rate": 0.0488
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4746,
+        "precision": 0.3784,
+        "recall": 0.6364,
+        "false_positive_rate": 0.2805
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 7,
+          "ring_score_recall": 0.7143,
+          "ring_score_caught": 5,
+          "ring_score_f1_rule_recall": 0.7143,
+          "ring_score_f1_rule_caught": 5,
+          "transaction_level_recall": 0.7143,
+          "transaction_level_caught": 5,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 7
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 3,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.6667,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 3
+        }
+      ]
     },
     {
       "seed": 29,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.19,
         "f1": 0.75,
@@ -594,17 +2851,98 @@
         "rings_recovered": 13,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.24,
+        "f1": 0.8846,
+        "precision": 0.8846,
+        "recall": 0.8846,
+        "false_positive_rate": 0.0319,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.588235,
         "direction": ">=",
         "f1": 0.75,
         "precision": 0.7,
-        "recall": 0.8077
-      }
+        "recall": 0.8077,
+        "false_positive_rate": 0.0957
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.5217,
+        "precision": 0.4186,
+        "recall": 0.6923,
+        "false_positive_rate": 0.266
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 0.5,
+          "transaction_level_caught": 2,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 10,
+          "ring_score_recall": 0.9,
+          "ring_score_caught": 9,
+          "ring_score_f1_rule_recall": 0.8,
+          "ring_score_f1_rule_caught": 8,
+          "transaction_level_recall": 0.8,
+          "transaction_level_caught": 8,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 10
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.75,
+          "ring_score_f1_rule_caught": 3,
+          "transaction_level_recall": 0.75,
+          "transaction_level_caught": 3,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     },
     {
       "seed": 30,
       "dataset_difficulty": "PASS",
+      "admission": "PASS",
       "ring_score": {
         "threshold": 0.21,
         "f1": 0.7778,
@@ -614,13 +2952,93 @@
         "rings_recovered": 14,
         "rings_in_test": 20
       },
+      "ring_score_f1_rule": {
+        "threshold": 0.25,
+        "f1": 0.9302,
+        "precision": 0.9524,
+        "recall": 0.9091,
+        "false_positive_rate": 0.0115,
+        "rings_recovered": 13,
+        "rings_in_test": 20
+      },
       "transaction_level": {
         "cutoff": 0.52381,
         "direction": ">=",
         "f1": 0.8085,
         "precision": 0.76,
-        "recall": 0.8636
-      }
+        "recall": 0.8636,
+        "false_positive_rate": 0.069
+      },
+      "shared_device_only": {
+        "cutoff": 1.0,
+        "direction": "<=",
+        "f1": 0.4746,
+        "precision": 0.3784,
+        "recall": 0.6364,
+        "false_positive_rate": 0.2644
+      },
+      "per_ring_type": [
+        {
+          "ring_type": "device",
+          "n": 4,
+          "ring_score_recall": 0.75,
+          "ring_score_caught": 3,
+          "ring_score_f1_rule_recall": 0.5,
+          "ring_score_f1_rule_caught": 2,
+          "transaction_level_recall": 0.25,
+          "transaction_level_caught": 1,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "hybrid",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 0.0,
+          "shared_device_only_caught": 0
+        },
+        {
+          "ring_type": "instrument",
+          "n": 6,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 6,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 6,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 6,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 6
+        },
+        {
+          "ring_type": "ip",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        },
+        {
+          "ring_type": "refund",
+          "n": 4,
+          "ring_score_recall": 1.0,
+          "ring_score_caught": 4,
+          "ring_score_f1_rule_recall": 1.0,
+          "ring_score_f1_rule_caught": 4,
+          "transaction_level_recall": 1.0,
+          "transaction_level_caught": 4,
+          "shared_device_only_recall": 1.0,
+          "shared_device_only_caught": 4
+        }
+      ]
     }
   ]
 }
