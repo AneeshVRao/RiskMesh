@@ -62,7 +62,7 @@ export function graphCaption(ev: { graph: RingGraphData }): string {
   if (m) out.push(`Busiest merchant ${m.id} takes ${m.degree}.`);
   out.push(
     "Only attributes shared by two or more accounts are drawn, capped infrastructure " +
-      "(ip_nat*) included. The ip_sharing signal skips capped IPs, so the node count " +
+      "(shared NAT IPs) included. The ip_sharing signal skips capped IPs, so the node count " +
       "here is not the signal.",
   );
   return out.join(" ");

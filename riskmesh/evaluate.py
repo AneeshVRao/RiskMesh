@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import SIGNALS, Config
+from .errors import DesignSplitViolation, InvariantViolation
 from .generate import Label
 from .graph import Graph
 from .score import ComponentScore
@@ -207,17 +208,83 @@ def best_f1_over_thresholds(values: list[float], actual: list[bool]) -> float:
 # --------------------------------------------------------------------------
 
 
-def select_threshold(cfg: Config, validation: list[Candidate]) -> tuple[float, dict]:
+FPR_CAP_SENSITIVITY = (0.10, 0.20, 0.30)
+
+
+def select_threshold(cfg: Config, validation: list[Candidate],
+                     costs: dict) -> tuple[float, dict]:
     """Pick the operating threshold on VALIDATION candidates only.
+
+    D4 / PRD Must-have "Threshold optimization": the threshold minimises
+    expected validation loss under the documented cost model (`costs`, from
+    `costmodel.derive_costs()` on design rows), behind the same admission
+    guard every model is held to -- at least one ring flagged and validation
+    FPR <= MAX_VALIDATION_FPR. It does NOT maximise F1; the F1 at the chosen
+    point is recorded for reference only.
 
     Takes validation candidates as its whole input. There is no parameter
     through which test data could reach it -- the protocol is enforced by the
     signature, not by remembering to be careful.
     """
-    assert all(c.split == "validation" for c in validation), (
-        "select_threshold received non-validation candidates -- "
-        "this would be threshold fitting on held-out data"
-    )
+    from .costmodel import MAX_VALIDATION_FPR, ModelAdmissionFailure, admit_and_select
+
+    if not all(c.split == "validation" for c in validation):
+        raise DesignSplitViolation(
+            "select_threshold received non-validation candidates -- "
+            "this would be threshold fitting on held-out data")
+    row = admit_and_select(validation, costs)
+    best_t = float(row["threshold"])
+    # Review finding: with these costs (one missed ring ~70x one false
+    # positive) the unconstrained loss minimum usually sits at a high FPR, so
+    # the FPR cap -- not the loss alone -- often decides the threshold. Record
+    # that plainly, with a validation-only sensitivity to the cap.
+    free = admit_and_select(validation, costs, max_fpr=None)
+    sensitivity = []
+    for cap in FPR_CAP_SENSITIVITY:
+        try:
+            r = admit_and_select(validation, costs, max_fpr=cap)
+            sensitivity.append({"fpr_cap": cap, "threshold": float(r["threshold"]),
+                                "validation_expected_loss": r["expected_loss"],
+                                "validation_false_positive_rate": r["false_positive_rate"]})
+        except ModelAdmissionFailure:
+            sensitivity.append({"fpr_cap": cap, "threshold": None,
+                                "validation_expected_loss": None,
+                                "validation_false_positive_rate": None})
+    meta = {
+        "threshold": best_t,
+        "selection_metric": "expected_loss",
+        "selection_rule": (f"lowest validation expected loss subject to validation "
+                           f"FPR <= {MAX_VALIDATION_FPR} and >= 1 ring flagged"),
+        "selected_on": "validation",
+        "validation_components": len(validation),
+        "validation_expected_loss": row["expected_loss"],
+        "validation_false_positive_rate": row["false_positive_rate"],
+        "admission_guard": f"tp >= 1 and validation FPR <= {MAX_VALIDATION_FPR}",
+        "fpr_cap": MAX_VALIDATION_FPR,
+        "fpr_cap_binding": float(free["threshold"]) != best_t,
+        "unconstrained": {"threshold": float(free["threshold"]),
+                          "expected_loss": free["expected_loss"],
+                          "false_positive_rate": free["false_positive_rate"]},
+        "fpr_cap_sensitivity": sensitivity,
+        "validation_f1_at_threshold": round(float(score_at(validation, best_t)["f1"]), 4),
+        "costs": {k: costs[k] for k in ("manual_review", "false_negative", "false_positive")},
+        "seed": cfg.seed,
+        "config_fingerprint": cfg.fingerprint(),
+        "python_version": sys.version.split()[0],
+    }
+    return best_t, meta
+
+
+def select_threshold_by_f1(cfg: Config, validation: list[Candidate]) -> tuple[float, dict]:
+    """The pre-D4 rule: maximise validation F1 over the 0.01 grid.
+
+    Kept only for `experiment.py`, whose frozen E1-E6 records were produced
+    with it and must stay reproducible. Nothing shipped uses it.
+    """
+    if not all(c.split == "validation" for c in validation):
+        raise DesignSplitViolation(
+            "select_threshold_by_f1 received non-validation candidates -- "
+            "this would be threshold fitting on held-out data")
     best_t, best_f1 = 0.5, -1.0
     for i in range(101):
         t = i / 100.0
@@ -303,8 +370,8 @@ def evaluate(cfg: Config, test: list[Candidate], labels: list[Label],
         raise TestSplitViolation("evaluate() got non-test candidates")
 
     primary = score_at(test, threshold)
-    assert (primary["tp"] + primary["fp"] + primary["tn"] + primary["fn"]
-            == len(test)), "confusion matrix does not account for every component"
+    if primary["tp"] + primary["fp"] + primary["tn"] + primary["fn"] != len(test):
+        raise InvariantViolation("confusion matrix does not account for every component")
 
     # Secondary unit: every account inherits its component's score. Accounts in
     # no component (graph singletons) are out of scope -- they were never
@@ -315,12 +382,26 @@ def evaluate(cfg: Config, test: list[Candidate], labels: list[Label],
     ]
     acct_conf = confusion(acct_flags)
 
+    comp = {"unit": "component", **primary,
+            **ring_recovery(cfg, test, labels, threshold)}
+    acct = {"unit": "account", "scored_accounts": len(acct_flags),
+            **acct_conf, **prf(acct_conf),
+            "note": "accounts in no candidate component are excluded"}
     return {
-        "primary": {"unit": "component", **primary,
-                    **ring_recovery(cfg, test, labels, threshold)},
-        "secondary": {"unit": "account", "scored_accounts": len(acct_flags),
-                      **acct_conf, **prf(acct_conf),
-                      "note": "accounts in no candidate component are excluded"},
+        # RM-M3: what an analyst asks first is "how many rings did we catch",
+        # then "how many abusive accounts". Component F1 is kept, but last:
+        # a ring split over two components can score two component hits and
+        # still be one ring.
+        "headline": {"order": [
+            {"metric": "ring_recovery_rate", "value": comp["ring_recovery_rate"],
+             "detail": f"{comp['rings_recovered']}/{comp['rings_in_test']} test rings"},
+            {"metric": "account_f1", "value": acct["f1"],
+             "detail": f"{acct['scored_accounts']} scored accounts"},
+            {"metric": "component_f1", "value": comp["f1"],
+             "detail": f"{comp['tp'] + comp['fn']} positive components"},
+        ]},
+        "primary": comp,
+        "secondary": acct,
         "threshold": threshold,
         "threshold_selected_on": "validation",
         "ground_truth_rule": GROUND_TRUTH_RULE,

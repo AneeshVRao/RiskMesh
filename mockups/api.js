@@ -9,7 +9,11 @@
  * formatter. Repeating sections (queue, ledger, picker) are rendered in JS
  * because their length comes from the data.
  */
-const API = "http://127.0.0.1:8000";
+// RM-L5: a page can set window.RISKMESH_API before loading this script.
+const API = window.RISKMESH_API || "http://127.0.0.1:8000";
+// Set window.RISKMESH_TOKEN when the API runs with RISKMESH_REVIEW_TOKEN.
+const JSON_HEADERS = Object.assign({ "Content-Type": "application/json" },
+  window.RISKMESH_TOKEN ? { "X-RiskMesh-Token": window.RISKMESH_TOKEN } : {});
 
 async function j(path) {
   const r = await fetch(API + path);
@@ -269,7 +273,7 @@ function graphCaption(ev) {
   // Said plainly because the two panels genuinely count different things: a
   // household can show nine IP boxes here and still score 6 on ip_sharing.
   out.push("Only attributes shared by two or more accounts are drawn, capped "
-    + "infrastructure (<b>ip_nat*</b>) included. The ip_sharing signal skips "
+    + "infrastructure (shared NAT IPs) included. The ip_sharing signal skips "
     + "capped IPs, so the node count here is not the signal.");
   return out.join(" ");
 }
@@ -346,7 +350,7 @@ function renderExplain(id) {
   src.textContent = "reading frozen evidence";
   fetch(API + "/explain", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: JSON_HEADERS,
     body: JSON.stringify({ component_id: id }),
   })
     .then((r) => {
@@ -436,7 +440,7 @@ function wireActions() {
       const path = `/rings/${encodeURIComponent(CURRENT)}/review`;
       const r = await fetch(API + path, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: JSON_HEADERS,
         body: JSON.stringify({ action: act, analyst: "demo" }),
       });
       if (!r.ok) throw new Error(`${path} -> ${r.status}`);
@@ -553,10 +557,11 @@ function renderAudit(audit) {
   AUDIT = audit || [];
   // An action already on the server's record for this component cannot be
   // recorded twice; changing your mind to a different action still can be.
-  const done = new Set(AUDIT.map((a) => a.analyst_action));
+  // RM-L6: only the current decision (newest record) is disabled.
+  const current = AUDIT.length ? AUDIT[0].analyst_action : null;
   document.querySelectorAll(".act button[data-act]").forEach((b) => {
-    b.disabled = done.has(b.dataset.act);
-    b.title = b.disabled ? "already recorded for this component" : "";
+    b.disabled = b.dataset.act === current;
+    b.title = b.disabled ? "current decision for this component" : "";
   });
 
   const host = document.querySelector(".trail");

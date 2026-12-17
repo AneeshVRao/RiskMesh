@@ -34,7 +34,10 @@ export function ActionBar({
     kind: "idle",
   });
 
-  const alreadyRecorded = new Set(audit.map((a) => a.analyst_action));
+  // RM-L6: only the CURRENT decision (the newest record; the tail is newest
+  // first) is disabled. An analyst can change their mind, and an older action
+  // no longer re-enables just because 20 newer records pushed it off the tail.
+  const current: AnalystAction | undefined = audit[0]?.analyst_action;
 
   async function act(action: AnalystAction) {
     setPosting(action);
@@ -65,14 +68,14 @@ export function ActionBar({
   return (
     <div className="flex flex-wrap items-center gap-1.5 bg-fill p-2">
       {BUTTONS.map(({ action, label, icon: Icon, go }) => {
-        const disabled = posting !== null || alreadyRecorded.has(action);
+        const disabled = posting !== null || current === action;
         return (
           <button
             key={action}
             type="button"
             disabled={disabled}
             onClick={() => act(action)}
-            title={alreadyRecorded.has(action) ? "already recorded for this component" : ""}
+            title={current === action ? "current decision for this component" : ""}
             className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
               go
                 ? "border-red bg-red text-white hover:bg-red-dark disabled:border-line-2 disabled:bg-fill-2 disabled:text-ink-2"

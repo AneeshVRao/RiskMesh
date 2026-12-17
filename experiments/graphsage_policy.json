@@ -1,12 +1,21 @@
 {
   "protocol": "graphsage_protocol.md",
-  "torch_version": "2.13.0+cpu",
-  "gates": {
-    "panel_verdict": "PASS",
-    "hard_negatives_inside_positive_range": ">= 4",
-    "positives_below_max_negative": ">= 0.45",
-    "declared": "Reused UNCHANGED from costmodel.py / weight_search_protocol.md / xgboost_protocol.md. Not redeclared for GraphSAGE -- the whole point of this phase is that GraphSAGE's candidates are held to the identical bar the weight vectors and XGBoost's candidates were.",
-    "enforcement": "gated_expected_loss() raises PanelGateFailure or DifficultyGateFailure instead of returning a number. An infeasible candidate has no expected loss at all."
+  "torch_version": "2.13.0+cu130",
+  "admission_rule": {
+    "dataset_difficulty": "checked once on the fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS, not the candidate's weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
+    "model_admission": "validation expected loss, over thresholds that flag >= 1 validation ring with validation FPR <= 0.2; refused if fewer than 2 distinct validation scores",
+    "why": "Audit RM-H2: the previous rule applied the dataset-difficulty bounds to each candidate's own scores, so a candidate that separated the classes better was refused. A model's scores cannot make the dataset easier, so difficulty is now a property of the data and admission is a property of the model."
+  },
+  "dataset_difficulty": {
+    "verdict": "PASS",
+    "measured_with": "fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS), train+validation",
+    "positives_below_max_negative": 0.6458,
+    "hard_negatives_inside_positive_range": 52,
+    "bounds": {
+      "panel_verdict": "PASS",
+      "hard_negatives_inside_positive_range": ">= 4",
+      "positives_below_max_negative": ">= 0.45"
+    }
   },
   "node_features": "one-hot node type (account/device/ip/instrument) + degree within the component graph, normalised by the matching global cap from config.py -- structural only, deliberately not the linear scorer's 8 signals. See graphsage_protocol.md \u00a72.1.",
   "costs": {
@@ -26,7 +35,7 @@
       "n_negative": 176
     }
   },
-  "fit_on": "train only (selection); gates and threshold sweep both computed on validation predictions only, out-of-sample for every candidate -- train's in-sample scores are never mixed in",
+  "fit_on": "train only (selection); admission and threshold computed on validation predictions only, out-of-sample for every candidate; dataset difficulty checked once on the reference scorer",
   "candidates": [
     {
       "policy": "G1_single_layer",
@@ -43,15 +52,16 @@
       "hard_negatives_inside_positive_range": 41,
       "n_unique_validation_predictions": 47,
       "feasible": true,
-      "expected_loss": 64187.2,
-      "loss_per_component": 641.87,
-      "review_cost": 35500.0,
-      "review_rate": 0.71,
-      "tp": 23,
-      "fp": 48,
-      "fn": 0,
-      "tn": 29,
-      "threshold": 0.12
+      "expected_loss": 521844.9,
+      "loss_per_component": 5218.45,
+      "review_cost": 12500.0,
+      "review_rate": 0.25,
+      "tp": 11,
+      "fp": 14,
+      "fn": 12,
+      "tn": 63,
+      "threshold": 0.37,
+      "false_positive_rate": 0.1818
     },
     {
       "policy": "G2_two_layer",
@@ -68,15 +78,16 @@
       "hard_negatives_inside_positive_range": 34,
       "n_unique_validation_predictions": 52,
       "feasible": true,
-      "expected_loss": 51015.4,
-      "loss_per_component": 510.15,
-      "review_cost": 29500.0,
-      "review_rate": 0.59,
-      "tp": 23,
-      "fp": 36,
-      "fn": 0,
-      "tn": 41,
-      "threshold": 0.03
+      "expected_loss": 229814.9,
+      "loss_per_component": 2298.15,
+      "review_cost": 14500.0,
+      "review_rate": 0.29,
+      "tp": 18,
+      "fp": 11,
+      "fn": 5,
+      "tn": 66,
+      "threshold": 0.35,
+      "false_positive_rate": 0.1429
     },
     {
       "policy": "G3_unregularised",
@@ -90,18 +101,19 @@
       "panel_verdict": "PASS",
       "panel_failing_checks": [],
       "positives_below_max_negative": 0.913,
-      "hard_negatives_inside_positive_range": 23,
-      "n_unique_validation_predictions": 32,
+      "hard_negatives_inside_positive_range": 21,
+      "n_unique_validation_predictions": 31,
       "feasible": true,
-      "expected_loss": 96019.05,
-      "loss_per_component": 960.19,
-      "review_cost": 50000.0,
-      "review_rate": 1.0,
-      "tp": 23,
-      "fp": 77,
-      "fn": 0,
-      "tn": 0,
-      "threshold": 0.0
+      "expected_loss": 393709.85,
+      "loss_per_component": 3937.1,
+      "review_cost": 12000.0,
+      "review_rate": 0.24,
+      "tp": 14,
+      "fp": 10,
+      "fn": 9,
+      "tn": 67,
+      "threshold": 0.43,
+      "false_positive_rate": 0.1299
     }
   ],
   "feasible": [
@@ -118,38 +130,38 @@
     "epochs": 100,
     "lr": 0.02
   },
-  "winner_threshold": 0.03,
-  "winner_expected_loss": 51015.4,
+  "winner_threshold": 0.35,
+  "winner_expected_loss": 229814.9,
   "seed": 20260824,
-  "config_fingerprint": "fdf4fc217347d36b",
-  "python_version": "3.12.10",
+  "config_fingerprint": "db6aae8bc88d56fd",
+  "python_version": "3.13.18",
   "held_out": {
     "note": "The single permitted read, taken after the policy was frozen.",
     "n_components": 112,
-    "threshold": 0.03,
-    "precision": 0.371,
-    "recall": 1.0,
-    "f1": 0.5412,
-    "false_positive_rate": 0.4382,
-    "tp": 23,
-    "fp": 39,
-    "tn": 50,
-    "fn": 0,
-    "rings_recovered": 17,
+    "threshold": 0.35,
+    "precision": 0.6296,
+    "recall": 0.7391,
+    "f1": 0.68,
+    "false_positive_rate": 0.1124,
+    "tp": 17,
+    "fp": 10,
+    "tn": 79,
+    "fn": 6,
+    "rings_recovered": 15,
     "rings_in_test": 20,
-    "expected_loss": 54308.35,
-    "review_rate": 0.5536,
-    "review_cost": 31000.0,
+    "expected_loss": 269965.4,
+    "review_rate": 0.2411,
+    "review_cost": 13500.0,
     "flag_everything_expected_loss": 109190.85,
-    "false_positives_family": 30,
-    "false_positives_background": 9,
+    "false_positives_family": 9,
+    "false_positives_background": 1,
     "account_level": {
-      "precision": 0.4189,
-      "recall": 1.0,
-      "f1": 0.5904,
-      "false_positive_rate": 0.4968
+      "precision": 0.6917,
+      "recall": 0.8288,
+      "f1": 0.7541,
+      "false_positive_rate": 0.1323
     },
     "design_panel_verdict_at_selection": "PASS",
-    "design_positives_below_max_negative": 0.6458
+    "design_positives_below_max_negative": 0.2708
   }
 }

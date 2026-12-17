@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "riskmesh"
+version = "0.2.0"
+description = "Synthetic coordinated-abuse-ring benchmark with a graph-based ring scorer."
+readme = "README.md"
+requires-python = ">=3.10"
+# Tier 0 (`python -m riskmesh`) needs nothing outside the standard library.
+dependencies = []
+
+# Same pins as requirements.txt (tests/test_packaging.py keeps them in step).
+[project.optional-dependencies]
+api = ["fastapi==0.136.1", "uvicorn==0.47.0"]
+ml = ["numpy==2.4.5", "xgboost==3.4.1", "scikit-learn==1.10.0"]
+gnn = ["torch==2.13.0"]
+dev = ["pytest==9.2.0", "httpx2==2.18.1", "ruff==0.17.8"]
+
+[tool.setuptools.packages.find]
+include = ["riskmesh*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The test files are runnable scripts (python tests/test_x.py). conftest.py
+# runs each file's main() as one pytest test, so no function is collected
+# directly -- their arguments are built by main(), not by pytest fixtures.
+python_functions = []

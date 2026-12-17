@@ -21,6 +21,7 @@ be simultaneously long-lived and confined to a single chronological period.
 
 from __future__ import annotations
 
+import hashlib
 import random
 from dataclasses import dataclass, field
 from typing import NamedTuple
@@ -122,6 +123,54 @@ def _build_merchants(cfg: Config, rng: random.Random) -> list[Merchant]:
         Merchant(f"m{i:03d}", rng.choice(cats), 1.0 / (i + 1) ** 1.1)
         for i in range(cfg.n_merchants)
     ]
+
+
+# RM-H1: the generator builds readable internal names (d_ring07, ip_nat03,
+# a01300 ...) because they make the injection code easy to follow. Those
+# names carried the answer -- ring membership, household, NAT -- so every
+# account/device/IP/instrument ID is replaced by an opaque hash before the
+# stream leaves generate(). Prefixes only say what KIND of entity an ID is.
+_ID_PREFIX = {"account_id": "a_", "device_id": "d_", "ip_id": "ip_",
+              "instrument_id": "pi_"}
+
+
+def opaque_id(cfg: Config, kind: str, raw: str) -> str:
+    """Stable, label-free public ID for one internal entity name."""
+    digest = hashlib.sha256(f"{cfg.seed}|{kind}|{raw}".encode()).hexdigest()
+    return _ID_PREFIX[kind] + digest[:10]
+
+
+def nat_ip_ids(cfg: Config) -> list[str]:
+    """Public IDs of the carrier-grade NAT IPs, for hygiene checks.
+
+    The only sanctioned way to find them now that IDs are opaque -- the
+    scorer and graph never call this; graph.py caps NAT by degree alone.
+    """
+    return [opaque_id(cfg, "ip_id", raw) for raw in _build_nat_ips(cfg)]
+
+
+def _anonymise(cfg: Config, txns: list[Txn],
+               labels_src: list) -> tuple[list[Txn], dict[str, str]]:
+    """Rename every entity in `txns`; return the new txns and the account map."""
+    maps: dict[str, dict[str, str]] = {k: {} for k in _ID_PREFIX}
+
+    def pub(kind: str, raw: str) -> str:
+        m = maps[kind]
+        if raw not in m:
+            m[raw] = opaque_id(cfg, kind, raw)
+        return m[raw]
+
+    out = [t._replace(account_id=pub("account_id", t.account_id),
+                      device_id=pub("device_id", t.device_id),
+                      ip_id=pub("ip_id", t.ip_id),
+                      instrument_id=pub("instrument_id", t.instrument_id))
+           for t in txns]
+    for acct in labels_src:  # accounts with no transactions still get an ID
+        pub("account_id", acct.account_id)
+    for kind, m in maps.items():
+        if len(set(m.values())) != len(m):
+            raise RuntimeError(f"opaque ID collision among {kind} values")
+    return out, maps["account_id"]
 
 
 def _build_nat_ips(cfg: Config) -> list[str]:
@@ -939,14 +988,18 @@ def generate(cfg: Config) -> tuple[list[Txn], list[Label]]:
                        cfg.retail_burst_participation, by_id, nat_ips, txns,
                        shared_merchant=True)
 
+    # Rename BEFORE sorting, so the tie-break on account_id (and therefore
+    # txn_id order) cannot leak the old contiguous ring numbering either.
+    txns, account_map = _anonymise(cfg, txns, accounts)
     txns.sort(key=lambda t: (t.ts_minute, t.account_id))
     txns = [t._replace(txn_id=f"t{i:06d}") for i, t in enumerate(txns)]
 
     labels = [
-        Label(a.account_id, a.ring_id, a.cluster_id, a.active_period, a.ring_type,
-              a.cluster_type)
+        Label(account_map[a.account_id], a.ring_id, a.cluster_id, a.active_period,
+              a.ring_type, a.cluster_type)
         for a in accounts
     ]
+    labels.sort(key=lambda lb: lb.account_id)
     return txns, labels
 
 
@@ -975,7 +1028,8 @@ if __name__ == "__main__":
 
     per_device = accounts_per_attribute(txns, "device_id")
     per_ip = accounts_per_attribute(txns, "ip_id")
-    nat_counts = [c for ip, c in per_ip.items() if ip.startswith("ip_nat")]
+    nat = set(nat_ip_ids(cfg))
+    nat_counts = [c for ip, c in per_ip.items() if ip in nat]
     floor = cfg.max_ip_degree * cfg.nat_common_infra_margin
 
     assert 0.9 * cfg.target_txns <= len(txns) <= 1.1 * cfg.target_txns, len(txns)

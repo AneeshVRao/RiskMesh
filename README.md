@@ -31,16 +31,26 @@ python -m http.server 8080 -d mockups
 ```
 
 ```bash
-python tests/test_riskmesh.py       # 33 checks — pipeline, protocol, reproducibility
+python -m pytest -q                 # all eleven files below, one item each (~80 s)
+
+python tests/test_riskmesh.py       # 37 checks — pipeline, protocol, reproducibility
 python tests/test_api.py            # 10 checks — payloads, bands, audit log
-python tests/test_ml.py             #  4 checks — XGBoost gate, freeze guard, determinism
-python tests/test_gnn.py            #  4 checks — GraphSAGE gate, freeze guard, determinism
+python tests/test_api_http.py       # 11 checks — CORS, review token, input limits, labels
+python tests/test_ml.py             #  4 checks — XGBoost admission, freeze guard, determinism
+python tests/test_gnn.py            #  4 checks — GraphSAGE admission, freeze guard, determinism
+python tests/test_multiseed.py      #  5 checks — 30-seed robustness report
+python tests/test_packaging.py      #  3 checks — requirements / pyproject agree
+python tests/test_rescore_cache.py  #  3 checks — dataset built once per config
+python tests/test_scoring_context.py #  2 checks — train-only base rate, config horizon
+python tests/test_guards.py         #  1 check  — protocol guards hold under python -O
 python tests/test_freeze.py         #  1 check  — riskmesh/freeze.py regenerates the
-                                     #             committed weight-search record
-                                     #             (~12 min — ten full weight searches
-                                     #             over a 9-cell sensitivity grid; the
-                                     #             other four suites run in seconds)
+                                     #             committed records (~40 s)
 ```
+
+CI (`.github/workflows/ci.yml`) runs the pipeline, `pytest` and the frontend
+build on every push. Install with
+`pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu`
+plus `pip install pytest httpx2` for the tests.
 
 The pipeline and `test_riskmesh.py`/`test_freeze.py` need **CPython 3.10+ and
 nothing else** — no numpy, no pandas, no networkx. `requirements.txt` carries
@@ -79,6 +89,10 @@ Four screens, all reading the same frozen artifacts:
 ---
 
 ## Read this before the numbers
+
+> These findings were written before the audit remediation and quote its
+> old figures (F1 0.75, 13/20 rings). Current figures are under
+> "Current figures" below.
 
 Three findings, reported exactly as measured, unflattering or not.
 
@@ -163,10 +177,10 @@ is a separate question this run answers less comfortably than the last.
 | `components.csv` | Every candidate: split, score, and each signal's raw / normalised / detail. |
 | `graph_edges.json` | Typed nodes, degrees and edges per component — what the UI draws. |
 | `integrity_report.json` | Cardinalities, reuse histograms, class balance, non-triviality panel. |
-| `threshold.json` | The binary threshold, F1-selected on validation, frozen before test is read. |
+| `threshold.json` | The binary threshold, selected on validation by lowest expected loss, frozen before test is read. |
 | `weight_policy.json` | The weight search: five candidates, its own cost-selected threshold and held-out read. |
 | `abstention_policy.json` | The Allow / Review / Escalate band, and its held-out read. |
-| `xgboost_policy.json` | The Tier 2 XGBoost search: four candidates, refusal reasons, no held-out read (no winner). |
+| `xgboost_policy.json` | The Tier 2 XGBoost search: four candidates, the admitted winner, and its one held-out read. |
 | `graphsage_policy.json` | The Tier 3 GraphSAGE search: three candidates, the winner, and its held-out read. |
 | `eval_report.json` | Held-out metrics at the frozen `threshold.json` operating point (component + account level). |
 | `baselines.json` | The five PRD baselines plus the Tier 2/3 rows, each with its own frozen cutoff or threshold. |
@@ -335,8 +349,11 @@ threshold was chosen.** Two selection procedures run on this benchmark, at
 two different operating points, and they must never be mixed (see the next
 section):
 
-- `select_threshold()` picks the threshold that **maximises F1** on
-  validation. Frozen to `out/threshold.json`, read back by the runner and
+- `select_threshold()` picks the threshold with the **lowest expected
+  loss** on validation, under the documented costs and the admission guard
+  (flags at least one ring, validation FPR <= 0.20). Until the audit
+  remediation it maximised F1; that rule survives only as
+  `select_threshold_by_f1()` for `experiment.py`'s historical records. Frozen to `out/threshold.json`, read back by the runner and
   served by the API.
 - `select_weights()` picks the threshold that **minimises expected financial
   loss** on validation, as one output of the weight search. Frozen inside
@@ -367,7 +384,99 @@ direction, and a one-directional sweep would understate them badly.
 
 ---
 
-## Current figures
+## Current figures (after the audit remediation, branch `fix/audit-remediation`)
+
+After `python -m riskmesh`, config fingerprint `db6aae8bc88d56fd`. These replace the
+figures in the history section below, which predate the fixes.
+
+**Shipped scorer, held-out test split, threshold 0.23** (lowest validation
+expected loss among thresholds with validation FPR at most 0.20; equal
+weights on device sharing, instrument-pool concentration, failure/refund rate
+and account newness):
+
+- **Ring recovery: 16 of 20 test rings (80%).** This is the headline: how many
+  rings were caught.
+- **Account level:** precision 0.857, recall 0.973, F1 0.911, FPR 0.058
+  (421 scored accounts).
+- **Component level:** precision 0.815, recall 0.957, F1 0.880, FPR 0.056
+  (TP 22, FP 5, TN 84, FN 1). 95% bootstrap CI for F1: 0.769 to 0.962.
+
+**The FPR cap, not the loss alone, picks this threshold.** Under the derived
+costs one missed ring costs about 70 false positives, so the lowest validation
+loss with no cap is at 0.12, where validation FPR is 0.30. `threshold.json`
+records this (`fpr_cap_binding: true`, the unconstrained minimum, and the
+choice at caps 0.10 / 0.20 / 0.30: 0.23 / 0.23 / 0.12). The 0.20 cap is a
+chosen policy limit, so treat the operating point as "cheapest point at an
+FPR an analyst team can absorb", not as a pure cost result.
+
+**One seed is one draw.** Across 30 seeds (`experiments/multiseed.json`,
+`python -m riskmesh.multiseed`; seed 9 fails the dataset-difficulty check and
+is not scored, so 29 are scored):
+
+| Across 29 seeds | Mean F1 (sd) | Mean ring recovery |
+|---|---|---|
+| Scorer at the shipped loss rule | 0.775 (0.073) | 0.660 (min 0.50, max 0.80) |
+| Scorer at its best validation-F1 threshold | 0.834 (0.064) | 0.614 |
+| `transaction_level` (best validation-F1 cutoff) | 0.774 (0.050) | — |
+| `shared_device_only` (best validation-F1 cutoff) | 0.499 (0.031) | — |
+
+Compared on F1 with both sides at their best validation-F1 cutoff, the scorer
+beats `transaction_level` on 23 seeds and loses on 6, and beats
+`shared_device_only` on all 29. (At the shipped loss rule it beats
+`transaction_level` on F1 only 11 times, but that compares two selection rules,
+not two detectors: the loss rule gives up F1 for ring recovery, as the PRD asks.)
+
+Recall per ring type, pooled over the 29 seeds, at the shipped threshold:
+
+| Ring type | Rings | Scorer | `transaction_level` |
+|---|---|---|---|
+| device | 116 | **0.80** | 0.36 |
+| hybrid | 116 | 0.95 | 0.93 |
+| instrument | 224 | 0.86 | 0.84 |
+| ip | 116 | 0.89 | 0.92 |
+| refund | 112 | 0.95 | 0.95 |
+
+The scorer's real advantage is device-sharing rings, which have no
+per-transaction signature. On the other types it is level with the simple
+rule. (`shared_device_only` at its best-F1 cutoff points the inverted way,
+flagging components with no shared device, so it catches every non-device
+ring and no device ring; its F1 of 0.50 is the honest summary.)
+
+**Baselines (held-out, each at its own frozen cutoff):**
+
+| Baseline | Cutoff | F1 | FPR | Rings |
+|---|---|---|---|---|
+| `random` | 0.709 | 0.2745 | 0.7303 | — |
+| `shared_device_only` | 1 | 0.4839 | 0.2697 | — |
+| `shared_ip_only` | 9 | 0.3407 | 1.0000 | — |
+| `transaction_level` | 0.697 | 0.7727 | 0.0449 | — |
+| `ring_score` (shipped) | 0.23 | **0.8800** | 0.0562 | 16/20 |
+| `xgboost_scorer` (Tier 2, X2_moderate) | 0.24 | **0.9583** | 0.0225 | 17/20 |
+| `gnn_scorer` (Tier 3, G2_two_layer) | 0.35 | 0.6800 | 0.1124 | 15/20 |
+
+Tier 2 is now **admitted**: the old gate refused any model that separated the
+classes "too well". Dataset difficulty is now checked once with a fixed
+reference scorer, and models are admitted on validation expected loss. XGBoost
+over the same eight signals beats the shipped scorer; that is a finding about
+how learnable this synthetic data is, not a bug.
+
+**Ablations (each re-selects its own threshold):** removing the
+behavioural/refund group drops F1 to 0.2308 and rings to 3/20; removing the
+device group drops F1 to 0.6866 (rings 17/20); instrument 0.8302; the IP and
+temporal groups carry zero weight, so removing them changes nothing.
+
+**Review band:** the three-way Allow / Review / Escalate policy (band 0.12 to
+0.23) costs more on the test split than the binary threshold (expected loss
+70,236.40 vs 58,236.40): all 24 reviewed components were negatives.
+
+**Still open:** RISK-005 and D5 (`ip_sharing` stays at weight 0) in
+`bugs.md` / `deferred_decisions.md`; degree caps for common infrastructure
+are still computed over the whole stream; no real-data run.
+
+## Figures before the audit remediation (history)
+
+The rest of this section is the pre-remediation record, kept so the change
+is traceable. Its numbers are superseded by the section above.
 
 After `rm -rf out && python -m riskmesh`. Config fingerprint
 `fdf4fc217347d36b`, seed 20260824, Python 3.12.10.
@@ -570,6 +679,18 @@ so a caller of `/benchmark` cannot accidentally pair the two.
 FastAPI over the frozen artifacts. Six of the eight endpoints are pure file
 reads; the API computes almost nothing, so the screen cannot disagree with the
 benchmark.
+
+Settings (environment variables, read at startup; see `riskmesh/api/settings.py`):
+
+| Variable | Default | Effect |
+|---|---|---|
+| `RISKMESH_ALLOWED_ORIGINS` | localhost:5173 and :8080 | Origins allowed by CORS. `*` is refused. |
+| `RISKMESH_REVIEW_TOKEN` | unset | When set, `POST /rings/{id}/review` needs header `X-RiskMesh-Token` (else 401). The console sends `VITE_REVIEW_TOKEN`, the mockups send `window.RISKMESH_TOKEN`. Both end up in the browser, so the token stops other sites and stray scripts, not someone who can open the console. Set it whenever the API is reachable from anything but this machine: there is no Host check. |
+| `RISKMESH_SHOW_LABELS` | unset | `1` serves ground truth (benchmark explainer mode). Hidden by default: no ring label, no `is_positive`, no `has_family` (it comes from the cluster ground truth), no "ring vs hard negative" comparison panel (its peer is chosen by opposite label), and label fields are stripped from old audit records. |
+| `RISKMESH_AUDIT_LOG` | `out/audit_log.jsonl` | Where reviews are appended. Snapshots never store labels. |
+
+The console's API address comes from `VITE_API_BASE` (default
+`http://127.0.0.1:8000`); the mockups read `window.RISKMESH_API`.
 
 ```
 GET  /rings                    ranked queue, filterable by action

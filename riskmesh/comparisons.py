@@ -25,7 +25,8 @@ import sys
 from pathlib import Path
 
 from .config import SIGNALS, Config
-from .costmodel import _renormalised, rescore
+from .costmodel import _renormalised, derive_costs, rescore
+from .errors import DesignSplitViolation, InvariantViolation
 from .evaluate import (
     Candidate,
     TestSplitViolation,
@@ -115,10 +116,10 @@ def _freeze_cutoff(validation: list[Candidate],
     shared-IP baseline as far weaker than it honestly is, which flatters the
     system it is meant to challenge.
     """
-    assert all(c.split == "validation" for c in validation), (
-        "_freeze_cutoff received non-validation candidates -- "
-        "this would be cutoff fitting on held-out data"
-    )
+    if not all(c.split == "validation" for c in validation):
+        raise DesignSplitViolation(
+            "_freeze_cutoff received non-validation candidates -- "
+            "this would be cutoff fitting on held-out data")
     f1, direction, cut = best_f1_with_direction(
         [values[c.component_id] for c in validation],
         [c.is_positive for c in validation],
@@ -247,37 +248,56 @@ def _read_frozen(name: str) -> dict:
 def _tier2_xgboost_row() -> dict:
     """PRD baseline 6: 'XGBoost scorer, if Tier 2 is completed'.
 
-    Tier 2 has NO feasible candidate: all four configurations
-    (xgboost_protocol.md) were refused by the panel or difficulty gate before
-    any held-out read was permitted. G5 requires this row render as an
-    explicit refusal -- not be silently dropped, and not be given a fabricated
-    metric to fill the gap left by a read that never happened.
+    Sourced verbatim from `xgboost_policy.json`. Before the RM-H2 fix the old
+    combined gate refused every XGBoost candidate for separating the classes
+    TOO well, so this row rendered as an explicit refusal. The dataset check
+    and the model-admission rule are now separate (see costmodel.py), so a
+    winner can exist; when it does, its own frozen held-out block is reported
+    here exactly like the Tier 3 row. When none is admitted the row still
+    renders as an explicit refusal (G5) -- never dropped, never given a
+    fabricated metric.
     """
     xg = _read_frozen("xgboost_policy.json")
-    assert xg["winner"] is None, (
-        "xgboost_policy.json now records a winner -- this row was written "
-        "for the no-feasible-candidate case and must be updated to report "
-        "it, not silently reused"
-    )
-    return {
+    base = {
         "baseline": "xgboost_scorer",
         "tier": 2,
         "protocol": "xgboost_protocol.md",
         "source": "experiments/xgboost_policy.json",
         "uses_graph": "no (tabular signals only)",
-        "description": "XGBoost over the same eight signals, gated by the "
-                       "identical non-triviality panel and difficulty bar the "
-                       "weight search was held to.",
-        "feasible": False,
-        "status": "refused -- no feasible candidate, no held-out read taken",
+        "description": "XGBoost over the same eight signals, held to the same "
+                       "model-admission rule as the weight search.",
         "candidates_tried": len(xg["candidates"]),
         "infeasible": xg["infeasible"],
         "refusal_reasons": {
             c["policy"]: {"refused_by": c["refused_by"], "reason": c["reason"]}
-            for c in xg["candidates"]
+            for c in xg["candidates"] if not c.get("feasible")
         },
-        "held_out": None,
         "held_out_hard_negatives_only": None,
+    }
+    if xg["winner"] is None:
+        return {
+            **base,
+            "feasible": False,
+            "status": "refused -- no feasible candidate, no held-out read taken",
+            "held_out": None,
+        }
+    ho = xg["held_out"]
+    return {
+        **base,
+        "feasible": True,
+        "status": "admitted -- frozen winner read once on the test split",
+        "winner": xg["winner"],
+        "threshold": xg["winner_threshold"],
+        "held_out": {
+            "threshold": xg["winner_threshold"],
+            "precision": ho["precision"], "recall": ho["recall"], "f1": ho["f1"],
+            "false_positive_rate": ho["false_positive_rate"],
+            "tp": ho["tp"], "fp": ho["fp"], "tn": ho["tn"], "fn": ho["fn"],
+            "expected_loss": ho["expected_loss"],
+            "review_rate": ho["review_rate"],
+            "rings_recovered": ho["rings_recovered"],
+            "rings_in_test": ho["rings_in_test"],
+        },
     }
 
 
@@ -302,10 +322,10 @@ def _tier3_graphsage_row() -> dict:
     mistake cannot happen silently again.
     """
     gs = _read_frozen("graphsage_policy.json")
-    assert gs["winner"] is not None, (
-        "graphsage_policy.json now has no winner -- this row assumes a "
-        "feasible Tier 3 candidate exists and must be updated if that changes"
-    )
+    if gs["winner"] is None:
+        raise InvariantViolation(
+            "graphsage_policy.json now has no winner -- this row assumes a "
+            "feasible Tier 3 candidate exists and must be updated if that changes")
     ho = gs["held_out"]
     wp_ho = _read_frozen("weight_policy.json")["held_out"]
     return {
@@ -390,8 +410,8 @@ def _per_ring_type_recall(
 
 def baseline_report(cfg: Config, txns: list[Txn], graph: Graph,
                     cands: list[Candidate], labels: list[Label]) -> dict:
-    """The seven PRD row-63 baselines, each frozen then read once (or, for
-    Tier 2, explicitly refused with no read at all -- see G5)."""
+    """The seven PRD row-63 baselines, each frozen then read once (Tier 2 is
+    an explicit refusal row only if no XGBoost candidate is admitted -- G5)."""
     validation = [c for c in cands if c.split == "validation"]
     test = [c for c in cands if c.split == "test"]
     design_ids = {c.component_id for c in cands if c.split in DESIGN_SPLITS}
@@ -447,7 +467,8 @@ def baseline_report(cfg: Config, txns: list[Txn], graph: Graph,
     # the incumbent -- the safe direction for a check whose whole job is to catch
     # this system flattering itself. On this data it costs the shipped row
     # 0.8421 -> 0.8000, and the conclusion does not depend on it either way.
-    shipped_threshold, shipped_meta = select_threshold(cfg, validation)
+    shipped_threshold, shipped_meta = select_threshold(
+        cfg, validation, derive_costs([c for c in cands if c.split in ("train", "validation")]))
     scores = {c.component_id: c.score for c in cands}
     rows.append({
         "baseline": "ring_score",
@@ -458,8 +479,9 @@ def baseline_report(cfg: Config, txns: list[Txn], graph: Graph,
         "direction": ">=",
         "validation_f1": shipped_meta["validation_f1_at_threshold"],
         "validation_components": len(validation),
-        "cutoff_protocol": "select_threshold() 0.01 grid, as shipped -- not the "
-                           "finer value sweep the four challengers get",
+        "cutoff_protocol": "select_threshold() 0.01 grid, lowest validation "
+                           "expected loss, as shipped -- not the finer F1 "
+                           "value sweep the four challengers get",
         "held_out": _read_once(test, scores, shipped_threshold, ">="),
         "held_out_hard_negatives_only": _read_once(
             _hard_negative_view(test), scores, shipped_threshold, ">="),
@@ -533,7 +555,8 @@ def _one_configuration(cfg: Config, name: str, removed: tuple[str, ...],
     validation = [c for c in cands if c.split == "validation"]
     test = [c for c in cands if c.split == "test"]
 
-    threshold, meta = select_threshold(cfg, validation)
+    costs = derive_costs([c for c in cands if c.split in ("train", "validation")])
+    threshold, meta = select_threshold(cfg, validation, costs)
     held = score_at(test, threshold)
     hard = score_at(_hard_negative_view(test), threshold)
 

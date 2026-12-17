@@ -14,8 +14,8 @@ export interface RingRow {
   n_txns: number;
   exposure: number;
   label: string | null;
-  is_positive: boolean;
-  has_family: boolean;
+  is_positive: boolean | null;
+  has_family: boolean | null;
 }
 
 export interface RingsResponse {
@@ -107,8 +107,8 @@ export interface EvidenceResponse {
     n_txns: number;
     exposure: number;
     ring_id: string | null;
-    is_positive: boolean;
-    has_family: boolean;
+    is_positive: boolean | null;
+    has_family: boolean | null;
   };
   decomposition: { score: number; headroom: number; signals: Signal[] };
   graph: RingGraphData;
@@ -289,7 +289,13 @@ export interface BenchmarkResponse {
   per_ring_type_recall: PerRingTypeRecallRow[];
   ablations: { configurations: AblationRow[] };
   bootstrap_ci: Record<string, unknown>;
-  weight_search: { gates: Record<string, unknown>; candidates: WeightCandidate[] };
+  weight_search: {
+    admission_rule: Record<string, unknown>;
+    dataset_difficulty: Record<string, unknown>;
+    winner: string | null;
+    winner_threshold: number | null;
+    candidates: WeightCandidate[];
+  };
   reproducibility: Record<string, unknown>;
 }
 

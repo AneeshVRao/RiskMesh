@@ -6,10 +6,10 @@ import type { BaselineRow, PerRingTypeRecallRow } from "../api/types";
 
 // Functional reference view (PRD: do not over-invest here). Reads /benchmark
 // once and renders it verbatim -- integrity panel, all seven baseline rows,
-// the ablation table, bootstrap CIs. The XGBoost row's held_out is null (the
-// panel refused every candidate before any held-out read) and MUST render as
-// a visible "Refused" state with its reason rather than crash or blank --
-// this is the exact regression Task 7 had to fix in the JS mockup.
+// the ablation table, bootstrap CIs. A baseline row whose held_out is null
+// (no candidate admitted, so no held-out read) MUST render as a visible
+// "Refused" state with its reason rather than crash or blank -- the
+// regression Task 7 had to fix in the JS mockup.
 
 export function Benchmark() {
   const { data: b, loading, error, reload } = useFetch(getBenchmark, []);
@@ -313,7 +313,7 @@ export function Benchmark() {
                         c.feasible ? "bg-good text-white" : "bg-fill-2 text-ink-2"
                       }`}
                     >
-                      {c.feasible ? (c.policy === "A_baseline" ? "Kept" : "Tied") : "Refused"}
+                      {c.feasible ? (c.policy === b.weight_search.winner ? "Kept" : "Admitted") : "Refused"}
                     </span>
                   </td>
                 </tr>

@@ -19,7 +19,9 @@ import { chromium } from "playwright";
 
 const UI = "http://127.0.0.1:8080";
 const API = "http://127.0.0.1:8000";
-const CMP = "c_a00533";
+// IDs are opaque hashes since the RM-H1 fix, so pick the subject from the
+// live API (top-ranked test component) instead of hard-coding one.
+const CMP = (await (await fetch(API + "/rings?split=test")).json()).rings[0].component_id;
 
 let fail = 0;
 const ok = (label, cond, detail = "") => {

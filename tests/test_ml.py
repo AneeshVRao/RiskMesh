@@ -1,10 +1,9 @@
 """riskmesh.ml checks. Plain asserts, no framework:  python tests/test_ml.py
 
-Four checks, per `xgboost_protocol.md` and `task_today.md`:
+Four checks, per `xgboost_protocol.md`:
 
-  01  the deliberately-overfit X4 candidate is refused by the gate -- proves
-      the gate fires against XGBoost, not just against hand-picked weight
-      vectors.
+  01  candidates that discriminate are admitted on validation expected loss
+      (audit RM-H2); refusals come only from the degenerate-output guard.
   02  select_xgboost_model() asserts it received design-only candidates and
       raises on a test row, mirroring select_weights()'s own assertion.
   03  evaluate_frozen_ml_policy() raises MLPolicyNotFrozen before the freeze
@@ -59,22 +58,33 @@ def build(cfg: Config):
     return build_candidates(cfg, graph, scores, splits, labels)
 
 
-def test_01_gate_fires_against_x4(cfg: Config, design, costs) -> None:
-    """bugs.md L2, sharper here: a gradient-boosted model has far more
-    capacity than a linear score to make the benchmark look easier. The
-    deliberately-overfit X4_unregularised candidate exists to prove the same
-    three gates (reused UNCHANGED from the weight search) still refuse a
-    genuinely bad candidate when the model family changes.
+def test_01_better_separation_is_admitted(cfg: Config, design, costs) -> None:
+    """Audit RM-H2 / RM-N4: the old version of this check asserted that the
+    gate REFUSED X4 for separating the classes too well. That was the bug.
+    Admission is now validation expected loss behind a degenerate-output
+    guard, so XGBoost candidates that discriminate are admitted, a winner is
+    chosen, and every admitted candidate respects the FPR cap.
     """
+    from riskmesh.costmodel import MAX_VALIDATION_FPR
+
     result = select_xgboost_model(cfg, design, costs)
-    row = next(r for r in result["candidates"] if r["policy"] == "X4_unregularised")
-    assert not row["feasible"], (
-        "X4_unregularised (deliberately overfit) was NOT refused -- the gate "
-        "has stopped firing against a genuinely bad XGBoost candidate"
-    )
-    assert row["refused_by"] in ("PanelGateFailure", "DifficultyGateFailure")
-    check(f"01 X4_unregularised refused by the gate ({row['refused_by']}) -- "
-          "the gate fires against XGBoost, not only against weight vectors")
+    # RM-N3: XGBClassifier is xgboost's scikit-learn wrapper, so the frozen
+    # record must name the scikit-learn version too.
+    import sklearn
+
+    assert result["scikit_learn_version"] == sklearn.__version__, result.get(
+        "scikit_learn_version")
+    assert result["dataset_difficulty"]["verdict"] == "PASS"
+    admitted = [r for r in result["candidates"] if r["feasible"]]
+    assert admitted, f"no XGBoost candidate admitted: {result['candidates']}"
+    assert result["winner"] is not None
+    for r in admitted:
+        assert r["false_positive_rate"] <= MAX_VALIDATION_FPR, r
+    for r in result["candidates"]:
+        if not r["feasible"]:
+            assert r["refused_by"] == "ModelAdmissionFailure", r
+    check(f"01 XGBoost admitted on validation loss: {[r['policy'] for r in admitted]}, "
+          f"winner {result['winner']} @ {result['winner_threshold']}")
 
 
 def test_02_select_asserts_design_only(cfg: Config, cands, costs) -> None:
@@ -155,7 +165,7 @@ def main() -> int:
     try:
         print(f"\nriskmesh.ml checks  (seed {cfg.seed}, config {cfg.fingerprint()}, "
               f"xgboost {xgboost.__version__})\n")
-        test_01_gate_fires_against_x4(cfg, design, costs)
+        test_01_better_separation_is_admitted(cfg, design, costs)
         test_02_select_asserts_design_only(cfg, cands, costs)
         test_03_frozen_guard(cfg, cands, tmp)
         test_04_determinism(cfg, cands)

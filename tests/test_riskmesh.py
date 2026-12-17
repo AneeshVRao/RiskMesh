@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from riskmesh.config import SIGNALS, Config
 from riskmesh.evaluate import (
-    build_candidates,
     best_f1_with_direction,
+    build_candidates,
     confusion,
     prf,
     select_threshold,
@@ -237,6 +237,43 @@ def test_04_split_assignment_agrees(splits) -> None:
     check(f"04 split assignment: active_period == median period for all {len(labelled)}")
 
 
+def test_02b_ids_carry_no_label_information(txns, labels) -> None:
+    """RM-H1: entity IDs must not spell out the answer.
+
+    Before the fix, ring devices were named d_ring07, ring IPs ip_ring03,
+    ring instruments pi_ring05_*, households d_fam*/ip_fam*, NAT IPs
+    ip_nat*, and ring accounts were numbered in one contiguous block per
+    ring -- so any model that could read an ID string could find the rings
+    without looking at behaviour. Every account/device/IP/instrument ID is
+    now an opaque hash of (seed, internal name).
+    """
+    import re
+
+    pattern = {
+        "account_id": re.compile(r"^a_[0-9a-f]{10}$"),
+        "device_id": re.compile(r"^d_[0-9a-f]{10}$"),
+        "ip_id": re.compile(r"^ip_[0-9a-f]{10}$"),
+        "instrument_id": re.compile(r"^pi_[0-9a-f]{10}$"),
+    }
+    for attr, rx in pattern.items():
+        values = {getattr(t, attr) for t in txns}
+        bad = sorted(v for v in values if not rx.match(v))[:5]
+        assert not bad, f"{attr} not opaque: {bad}"
+    assert all(pattern["account_id"].match(lb.account_id) for lb in labels)
+
+    # No ring occupies a contiguous block of the sorted account list.
+    order = {a: i for i, a in enumerate(sorted({t.account_id for t in txns}))}
+    by_ring: dict[str, list[int]] = defaultdict(list)
+    for lb in labels:
+        if lb.ring_id and lb.account_id in order:
+            by_ring[lb.ring_id].append(order[lb.account_id])
+    contiguous = [r for r, pos in by_ring.items()
+                  if len(pos) > 2 and max(pos) - min(pos) == len(pos) - 1]
+    assert not contiguous, f"rings still numbered in a contiguous block: {contiguous}"
+    check(f"02b IDs are opaque hashes; no ring's accounts form a contiguous "
+          f"block ({len(by_ring)} rings checked)")
+
+
 def test_05_hygiene(cfg: Config, txns, graph) -> None:
     n_accounts = len({t.account_id for t in txns})
     largest = max((c.size for c in graph.components), default=0)
@@ -244,7 +281,10 @@ def test_05_hygiene(cfg: Config, txns, graph) -> None:
     assert share < cfg.max_largest_component_share, f"giant component: {share:.1%}"
 
     per_ip = accounts_per_attribute(txns, "ip_id")
-    nat = {ip for ip in per_ip if ip.startswith("ip_nat")}
+    from riskmesh.generate import nat_ip_ids
+
+    nat = set(nat_ip_ids(cfg)) & set(per_ip)
+    assert nat, "no NAT IPs found in the transaction stream"
     capped = set(graph.capped["ip_id"])
     assert nat <= capped, f"NAT IPs not capped: {sorted(nat - capped)}"
     check(f"05 hygiene: largest component {share:.1%} < {cfg.max_largest_component_share:.0%}, "
@@ -398,9 +438,42 @@ def test_12_to_17_pipeline(cfg: Config, run_a: dict, cands, labels) -> None:
     check(f"12 threshold persisted to threshold.json ({frozen['threshold']:.2f}, "
           f"on {frozen['validation_components']} validation components)")
 
+    # D4 (PRD Must-have): the shipped threshold minimises expected
+    # validation loss under the documented costs -- not F1 -- behind the same
+    # admission guard every model is held to.
+    assert frozen["selection_metric"] == "expected_loss", frozen["selection_metric"]
+    assert frozen["validation_false_positive_rate"] <= 0.20, frozen
+    wp = json.loads(Path("experiments/weight_policy.json").read_text(encoding="utf-8"))
+    assert frozen["threshold"] == wp["winner_threshold"], (
+        "the shipped scorer IS the weight-search winner, so its loss-selected "
+        f"threshold must match: {frozen['threshold']} vs {wp['winner_threshold']}")
+    check(f"12b threshold selected by validation expected loss "
+          f"({frozen['validation_expected_loss']:,.2f}), FPR "
+          f"{frozen['validation_false_positive_rate']} within the guard")
+
+    # Review finding: the FPR cap, not the loss alone, sets the threshold on
+    # most seeds. The record must say whether the cap bound, what the
+    # unconstrained loss minimum was, and how the choice moves with the cap.
+    assert frozen["selection_metric"] == "expected_loss", frozen
+    assert frozen["fpr_cap"] == 0.20, frozen
+    unc = frozen["unconstrained"]
+    assert set(unc) >= {"threshold", "expected_loss", "false_positive_rate"}, unc
+    assert unc["expected_loss"] <= frozen["validation_expected_loss"], unc
+    assert frozen["fpr_cap_binding"] == (unc["threshold"] != frozen["threshold"]), frozen
+    caps = [row["fpr_cap"] for row in frozen["fpr_cap_sensitivity"]]
+    assert caps == [0.10, 0.20, 0.30], caps
+    at_020 = next(r for r in frozen["fpr_cap_sensitivity"] if r["fpr_cap"] == 0.20)
+    assert at_020["threshold"] == frozen["threshold"], at_020
+    check(f"12c FPR cap recorded: binding={frozen['fpr_cap_binding']}, "
+          f"unconstrained minimum at {unc['threshold']} "
+          f"(validation FPR {unc['false_positive_rate']})")
+
     # Recompute the validation choice independently; it must match the file.
+    from riskmesh.costmodel import derive_costs
+
     validation = [c for c in cands if c.split == "validation"]
-    recomputed, _ = select_threshold(cfg, validation)
+    costs = derive_costs([c for c in cands if c.split in ("train", "validation")])
+    recomputed, _ = select_threshold(cfg, validation, costs)
     assert abs(recomputed - frozen["threshold"]) < 1e-9, (
         f"frozen threshold {frozen['threshold']} != validation choice {recomputed}"
     )
@@ -410,6 +483,16 @@ def test_12_to_17_pipeline(cfg: Config, run_a: dict, cands, labels) -> None:
     assert abs(report["threshold"] - frozen["threshold"]) < 1e-9
     assert report["threshold_selected_on"] == "validation"
     check("14 threshold in eval_report.json equals the validation threshold")
+
+    # RM-M3: the benchmark's question is "how many rings were caught", so the
+    # report leads with ring recovery, then account-level, then component F1.
+    head = report["headline"]
+    assert [m["metric"] for m in head["order"]] == [
+        "ring_recovery_rate", "account_f1", "component_f1"], head
+    assert head["order"][0]["value"] == report["primary"]["ring_recovery_rate"]
+    assert head["order"][1]["value"] == report["secondary"]["f1"]
+    assert head["order"][2]["value"] == report["primary"]["f1"]
+    check("14b eval report leads with ring recovery, then account-level F1")
 
     test = [c for c in cands if c.split == "test"]
     p = report["primary"]
@@ -446,85 +529,95 @@ def test_18_reproducible_outputs(run_a: dict, run_b: dict) -> None:
     check(f"18 all {len(files)} output files reproduce byte-for-byte at the same seed")
 
 
-def test_19_panel_gate_refuses_a_failing_weight_vector(cfg, cands) -> None:
-    """The weight-search gates must REFUSE, not just report.
+def test_19_dataset_check_is_separate_from_model_admission(cfg, cands) -> None:
+    """RM-H2: difficulty belongs to the DATA, admission belongs to the MODEL.
 
-    bugs.md L2: held-out F1 rose to 0.8889 twice while the panel failed both
-    times, so an infeasible weight vector must be structurally unable to receive
-    an expected-loss figure. Three gates, all hard: panel PASS, hard negatives in
-    the positive range >= 4, positives below the top negative >= 0.45. Panel PASS
-    alone is necessary and not sufficient -- B_equal clears the panel and is
-    still refused. This test fails if anyone relaxes any of them into a warning.
+    The dataset-difficulty check (panel PASS plus the two absolute difficulty
+    bounds) runs once, on the fixed reference scorer, and refuses a benchmark
+    that is too easy. Model admission is decided on validation expected loss
+    alone, behind a guard that refuses degenerate output (a constant score)
+    and flag-everything solutions (no threshold keeps validation FPR within
+    MAX_VALIDATION_FPR while catching at least one ring). A candidate that
+    separates the classes better is therefore admitted, not refused.
     """
-    from riskmesh.costmodel import (CANDIDATES, MIN_HARD_NEGATIVES_IN_RANGE,
-                                    MIN_POSITIVES_BELOW_MAX_NEGATIVE,
-                                    PanelGateFailure, derive_costs,
-                                    gated_expected_loss, panel_verdict, rescore)
+    from dataclasses import replace
+
+    from riskmesh.costmodel import (
+        MAX_VALIDATION_FPR,
+        DatasetDifficultyFailure,
+        ModelAdmissionFailure,
+        admit_and_select,
+        dataset_difficulty_check,
+        derive_costs,
+        select_weights,
+    )
 
     design = [c for c in cands if c.split in ("train", "validation")]
+    validation = [c for c in design if c.split == "validation"]
     costs = derive_costs(design)
-    # Phase 10 (D3): C_fp dropped its own embedded review term -- it is
-    # friction-only now, since the generic (tp+fp)*C_review term already
-    # prices one review per flagged component. That removes any structural
-    # guarantee that C_fp > C_review (the old C_fp = review + friction made
-    # that trivially true); what a fraud cost model still requires is that a
-    # missed ring costs more than either a false-positive's friction or a
-    # single review.
-    assert costs["false_negative"] > costs["false_positive"], (
-        "derived costs are not ordered as a fraud cost model requires"
-    )
-    assert costs["false_negative"] > costs["manual_review"], (
-        "derived costs are not ordered as a fraud cost model requires"
-    )
+    assert costs["false_negative"] > costs["false_positive"]
+    assert costs["false_negative"] > costs["manual_review"]
 
-    def feasible(v: dict) -> bool:
-        return (v["verdict"] == "PASS"
-                and v["hard_negatives_inside_positive_range"]
-                >= MIN_HARD_NEGATIVES_IN_RANGE
-                and v["positives_below_max_negative"]
-                >= MIN_POSITIVES_BELOW_MAX_NEGATIVE)
+    # 1. the shipped dataset, scored by the FIXED reference scorer, is hard
+    #    enough -- and that yardstick does not move when the shipped weights
+    #    improve (otherwise a better model would make the data look "too
+    #    easy", which is the same inversion RM-H2 removed).
+    from riskmesh.costmodel import DIFFICULTY_REFERENCE_WEIGHTS, reference_design
+    ref = reference_design(cfg)
+    assert all(c.split in ("train", "validation") for c in ref)
+    check_ = dataset_difficulty_check(cfg, ref)
+    assert check_["verdict"] == "PASS", check_
+    other = replace(cfg, weights={s: (0.25 if w > 0 else 0.0)
+                                  for s, w in cfg.weights.items()})
+    ref_other = reference_design(other)
+    assert [c.score for c in ref_other] == [c.score for c in ref], \
+        "dataset difficulty must be measured with DIFFICULTY_REFERENCE_WEIGHTS, not cfg.weights"
+    assert abs(sum(DIFFICULTY_REFERENCE_WEIGHTS.values()) - 1.0) < 1e-9
 
-    refused, scored = [], []
-    for name, policy in CANDIDATES.items():
-        view = [c for c in rescore(cfg, policy(cfg, design))
-                if c.split in ("train", "validation")]
-        v = panel_verdict(cfg, view)
-        try:
-            gated_expected_loss(cfg, view, 0.25, costs)
-            scored.append(name)
-            assert feasible(v), f"{name} was scored despite failing a gate: {v}"
-        except PanelGateFailure:
-            refused.append(name)
-            assert not feasible(v), f"{name} was refused despite passing every gate"
+    # 2. a too-easy dataset (reference scores separate perfectly) is refused
+    oracle_design = [replace(c, score=1.0 if c.is_positive else 0.0) for c in design]
+    try:
+        dataset_difficulty_check(cfg, oracle_design)
+    except DatasetDifficultyFailure:
+        pass
+    else:
+        raise AssertionError("dataset check accepted a perfectly separable reference")
 
-    assert refused, (
-        "no candidate was refused -- a gate that never fires has not been shown "
-        "to work, and B_equal is on the candidate list precisely to fire it"
-    )
-    # Phase 10: D_drop_flagged zeros instrument_sharing and
-    # merchant_concentration (RISK-004, RISK-002), but leaves the new
-    # instrument_pool_concentration signal active -- unlike instrument_sharing,
-    # it is not a filed defect, so dropping only the flagged pair no longer
-    # removes all instrument-dimension signal from the scorer. Renormalising
-    # onto the remaining (working) signals now clears both difficulty gates
-    # (hard_negatives_inside_positive_range 6, positives_below_max_negative
-    # 0.625 on train+validation). This is the intended effect of fixing
-    # RISK-004's instrument dimension, not a gate regression -- the gate still
-    # fires on B_equal below.
-    assert "D_drop_flagged" in scored, (
-        "D_drop_flagged should now be feasible: it only zeros the flagged "
-        "instrument_sharing/merchant_concentration pair, and the new "
-        "instrument_pool_concentration signal (not a filed defect) still "
-        "carries the instrument dimension"
-    )
-    assert "B_equal" in refused, (
-        "B_equal passes the non-triviality panel but takes "
-        "positives_below_max_negative below the 0.45 difficulty gate -- the "
-        "gate exists to refuse it, and if it no longer does, panel PASS has "
-        "silently become sufficient"
-    )
-    assert "A_baseline" in scored, "the incumbent must remain feasible"
-    check(f"19 weight gates refuse {sorted(refused)}, score {sorted(scored)}")
+    # 3. a perfect model is ADMITTED (the old gate refused exactly this)
+    oracle = [replace(c, score=1.0 if c.is_positive else 0.0) for c in validation]
+    row = admit_and_select(oracle, costs)
+    assert row["fn"] == 0 and row["fp"] == 0, row
+
+    # 4. a constant model is refused
+    constant = [replace(c, score=0.5) for c in validation]
+    try:
+        admit_and_select(constant, costs)
+    except ModelAdmissionFailure:
+        pass
+    else:
+        raise AssertionError("a constant score vector was admitted")
+
+    # 5. a model that can only flag rings by flagging (almost) everything is refused
+    inverted = [replace(c, score=0.2 if c.is_positive else 0.2 + 0.7 * (i % 7) / 6)
+                for i, c in enumerate(validation)]
+    try:
+        admit_and_select(inverted, costs)
+    except ModelAdmissionFailure:
+        pass
+    else:
+        raise AssertionError(
+            f"a flag-everything solution was admitted (FPR cap {MAX_VALIDATION_FPR})")
+
+    # 6. the weight search records the dataset check once and admits the incumbent
+    result = select_weights(cfg, design, costs)
+    assert result["dataset_difficulty"]["verdict"] == "PASS"
+    admitted = {r["policy"] for r in result["candidates"] if r["feasible"]}
+    assert "A_baseline" in admitted, result["candidates"]
+    for r in result["candidates"]:
+        if r["feasible"]:
+            assert r["false_positive_rate"] <= MAX_VALIDATION_FPR, r
+    check(f"19 dataset check runs once on the reference scorer; admission is "
+          f"validation loss + guard; admitted {sorted(admitted)}")
 
 
 def test_20_abstention_binary_collapse(cfg, cands) -> None:
@@ -536,7 +629,7 @@ def test_20_abstention_binary_collapse(cfg, cands) -> None:
     is a permanent test, not a design-doc claim, because a future edit to
     either formula that breaks the equivalence would silently make the two
     cost models inconsistent with each other. The frozen number itself --
-    107,168.10 at threshold 0.18 (re-derived in Task 3: first for the
+    67,017.60 at threshold 0.18 (re-derived in Task 3: first for the
     population raise and four new ring types, 4,000.00 -> 257,592.45; then
     again for the review fix that gave refund-abuse rings a structural edge
     so they survive as candidates, 257,592.45 -> 203,290.09; re-derived twice
@@ -549,7 +642,9 @@ def test_20_abstention_binary_collapse(cfg, cands) -> None:
     when weight_search_protocol.md's fold-back rule changed
     Config()._default_weights() itself -- E_drop_temporal beat the old
     incumbent and was folded in, 145,123.30 -> 107,168.10 -- see
-    weight_search_protocol.md SS8 and task-6-report.md) -- is asserted
+    weight_search_protocol.md SS8 and task-6-report.md; re-derived again in
+    the audit remediation (RM-H2) when the separated admission rule let
+    B_equal win and it was folded in, 107,168.10 -> 67,017.60) -- is asserted
     directly, not just the equality of the two formulas, so a regression in
     the pipeline upstream of the formulas is caught too. The number itself is
     not otherwise load-bearing; it is a regression anchor, and it is expected
@@ -572,12 +667,12 @@ def test_20_abstention_binary_collapse(cfg, cands) -> None:
         f"binary costmodel.expected_loss() gives {binary['expected_loss']} -- "
         "the collapse abstention_protocol.md relies on is broken"
     )
-    assert three_way["expected_loss"] == 107168.1, (
-        f"got {three_way['expected_loss']}, expected the frozen 107,168.10 -- "
+    assert three_way["expected_loss"] == 67017.6, (
+        f"got {three_way['expected_loss']}, expected the frozen 67,017.60 -- "
         "either the formula or something upstream of it has changed"
     )
     check("20 abstention three_way_stats(t_lo=t_hi=0.18) reproduces the frozen "
-          "binary expected loss 107,168.10 exactly")
+          "binary expected loss 67,017.60 exactly")
 
 
 def test_21_ablation_full_row_reproduces_the_shipped_eval(run_a: dict) -> None:
@@ -683,8 +778,8 @@ def test_23_baselines_cover_the_five_the_prd_names(run_a: dict) -> None:
             "_freeze_cutoff accepted test candidates -- a baseline could be "
             "fitted on held-out data without anything complaining"
         )
-    check(f"23 all five value-swept PRD baselines present and read once; "
-          f"_freeze_cutoff refuses test rows")
+    check("23 all five value-swept PRD baselines present and read once; "
+          "_freeze_cutoff refuses test rows")
 
 
 def test_24_shipped_scorer_is_not_re_swept_in_the_baseline_table(run_a: dict) -> None:
@@ -712,21 +807,20 @@ def test_24_shipped_scorer_is_not_re_swept_in_the_baseline_table(run_a: dict) ->
           f"threshold ({ring['cutoff']}, F1 {ring['held_out']['f1']:.4f})")
 
 
-def test_25_baseline_table_has_seven_rows_tier2_refused_tier3_present(run_a: dict) -> None:
-    """PRD baselines 6 and 7 (Task 7a): both tiers are complete, so both rows
-    must be present -- Tier 2 (no feasible candidate) as an explicit refusal
-    with no fabricated metric (G5), Tier 3 (a winner) with its real held-out
-    read, sourced from experiments/xgboost_policy.json and
-    experiments/graphsage_policy.json verbatim, never refit or re-scored.
+def test_25_baseline_table_has_seven_rows_tier2_and_tier3_reported(run_a: dict) -> None:
+    """PRD baselines 6 and 7: both rows present, each sourced verbatim from
+    its own frozen record (never refit or re-scored here).
 
-    Coordinator correction: `tier1_reference` must be weight_policy.json's OWN
-    held_out block (Tier 1 at ITS cost-selected threshold 0.10, F1 0.5432,
-    loss 92,263.55) -- NOT baselines.json's `ring_score` row (Tier 1 at a
-    DIFFERENT, independently validation-swept cutoff 0.22, F1 0.75). An
-    earlier version of this check asserted the latter, which is exactly the
-    mixed-operating-point pairing the coordinator flagged as wrong; every
-    metric asserted below carries the threshold it was measured at so that
-    mistake cannot silently recur.
+    RM-H2: before the admission fix every XGBoost candidate was refused for
+    separating the classes too well, so Tier 2 rendered as a refusal row.
+    With the dataset check split from model admission, Tier 2 now has a
+    winner and must report that winner's own held-out read. If a future run
+    admits none, the explicit refusal row (G5) is still required.
+
+    `tier1_reference` must be weight_policy.json's OWN held_out block, read
+    at its own cost-selected threshold. Since the weight-search winner is now
+    folded into the shipped scorer, that threshold and the shipped cutoff
+    coincide, and when they do the two F1s must agree exactly.
     """
     import json
 
@@ -739,12 +833,18 @@ def test_25_baseline_table_has_seven_rows_tier2_refused_tier3_present(run_a: dic
     wp = json.loads(Path("experiments/weight_policy.json").read_text(encoding="utf-8"))
 
     tier2 = next(b for b in base["baselines"] if b["baseline"] == "xgboost_scorer")
-    assert xg["winner"] is None, "xgboost_policy.json now has a winner -- update the fixture"
-    assert tier2["feasible"] is False
-    assert tier2["held_out"] is None, "no feasible candidate means no held-out read"
-    assert "refused" in tier2["status"] and "no held-out read" in tier2["status"]
     assert tier2["candidates_tried"] == len(xg["candidates"]) == 4
     assert set(tier2["refusal_reasons"]) == set(xg["infeasible"])
+    if xg["winner"] is None:
+        assert tier2["feasible"] is False
+        assert tier2["held_out"] is None, "no feasible candidate means no held-out read"
+        assert "refused" in tier2["status"] and "no held-out read" in tier2["status"]
+    else:
+        assert tier2["feasible"] is True
+        assert tier2["winner"] == xg["winner"]
+        assert tier2["held_out"]["threshold"] == xg["winner_threshold"]
+        assert tier2["held_out"]["f1"] == xg["held_out"]["f1"]
+        assert tier2["held_out"]["expected_loss"] == xg["held_out"]["expected_loss"]
 
     tier3 = next(b for b in base["baselines"] if b["baseline"] == "gnn_scorer")
     assert tier3["feasible"] is True
@@ -754,19 +854,16 @@ def test_25_baseline_table_has_seven_rows_tier2_refused_tier3_present(run_a: dic
     assert tier3["held_out"]["expected_loss"] == gs["held_out"]["expected_loss"]
 
     ref = tier3["tier1_reference"]
-    assert ref["threshold"] == wp["held_out"]["threshold"] == 0.1, ref
+    assert ref["threshold"] == wp["held_out"]["threshold"] == wp["winner_threshold"], ref
     assert ref["f1"] == wp["held_out"]["f1"], ref
     assert ref["expected_loss"] == wp["held_out"]["expected_loss"], ref
     ring = next(b for b in base["baselines"] if b["baseline"] == "ring_score")
-    assert ref["f1"] != ring["held_out"]["f1"], (
-        "tier1_reference must be weight_policy.json's own cost-selected read, "
-        "not ring_score's independently-swept F1 at a different cutoff -- "
-        "these two happen to differ in this benchmark, which is exactly what "
-        "makes mixing them detectable"
-    )
+    if ref["threshold"] == ring["cutoff"]:
+        assert ref["f1"] == ring["held_out"]["f1"], (ref, ring["held_out"])
 
-    check(f"25 baseline table carries all seven PRD baselines; Tier 2 refused "
-          f"explicitly ({tier2['candidates_tried']} candidates, no held-out read); "
+    t2 = (f"Tier 2 winner {tier2['winner']} F1 {tier2['held_out']['f1']}"
+          if tier2["feasible"] else "Tier 2 refused explicitly")
+    check(f"25 baseline table carries all seven PRD baselines; {t2}; "
           f"Tier 3 winner {tier3['winner']} held-out F1 {tier3['held_out']['f1']} "
           f"@ {tier3['held_out']['threshold']} vs Tier 1 F1 {ref['f1']} @ "
           f"{ref['threshold']} (same-operating-point pair, loss "
@@ -782,8 +879,8 @@ def test_26_threshold_sweep_has_six_columns_on_validation_only(run_a: dict) -> N
     import sys as _sys
 
     _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from riskmesh.api.artifacts import Artifacts
     from riskmesh.api import payloads
+    from riskmesh.api.artifacts import Artifacts
 
     a = Artifacts(run_a["dir"])
     sweep = payloads.threshold_analysis(a)["sweep"]
@@ -872,6 +969,7 @@ def main() -> int:
         test_01_determinism(cfg, run_a, run_b)
         test_01b_population_scale(cfg, txns)
         test_02_no_label_leakage(cfg, run_a)
+        test_02b_ids_carry_no_label_information(txns, labels)
         test_03_split_isolation(cands)
         test_03b_five_ring_types_present_and_split_isolated(labels)
         test_03c_every_ring_type_yields_a_positive_candidate(cands, labels)
@@ -890,7 +988,7 @@ def main() -> int:
         test_18_reproducible_outputs(run_a, run_b)
 
         print("\nweight-search protocol (frozen, run, A_baseline retained)")
-        test_19_panel_gate_refuses_a_failing_weight_vector(cfg, cands)
+        test_19_dataset_check_is_separate_from_model_admission(cfg, cands)
 
         print("\nabstention protocol (binary-collapse invariant at t_lo=t_hi=0.18 -- "
               "a fixed regression-anchor threshold, independent of whatever band "
@@ -904,11 +1002,11 @@ def main() -> int:
         test_24_shipped_scorer_is_not_re_swept_in_the_baseline_table(run_a)
 
         print("\nTask 7: XGBoost/GraphSAGE baseline rows, threshold sweep, bootstrap CI")
-        test_25_baseline_table_has_seven_rows_tier2_refused_tier3_present(run_a)
+        test_25_baseline_table_has_seven_rows_tier2_and_tier3_reported(run_a)
         test_26_threshold_sweep_has_six_columns_on_validation_only(run_a)
         test_27_bootstrap_ci_reproducible_and_reported_honestly(run_a, run_b)
 
-        print(f"\n{len(PASSED)}/33 checks passed")
+        print(f"\n{len(PASSED)}/{len(PASSED)} checks passed")
         return 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

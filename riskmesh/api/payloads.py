@@ -8,9 +8,10 @@ route layer stays thin enough to be obviously correct.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
-from .artifacts import SIGNAL_ORDER, Artifacts
 from . import audit, bands
+from .artifacts import SIGNAL_ORDER, Artifacts
 
 DEFAULT_SPLIT = "test"
 
@@ -45,7 +46,7 @@ def _ranked(arts: Artifacts, split: str) -> list[dict]:
 
 # --- GET /rings -----------------------------------------------------------
 def rings(arts: Artifacts, split: str = DEFAULT_SPLIT,
-          action: str | None = None) -> dict:
+          action: str | None = None, show_labels: bool = True) -> dict:
     ranked = _ranked(arts, split)
     items = []
     for i, c in enumerate(ranked, start=1):
@@ -60,16 +61,17 @@ def rings(arts: Artifacts, split: str = DEFAULT_SPLIT,
             "size": c["size"],
             "n_txns": c["n_txns"],
             "exposure": c["exposure"],
-            "label": c["ring_id"] or (c["cluster_type"] or None),
-            "is_positive": c["is_positive"],
-            "has_family": c["has_family"],
+            "label": (c["ring_id"] or (c["cluster_type"] or None)) if show_labels else None,
+            "is_positive": c["is_positive"] if show_labels else None,
+            # has_family comes from the cluster ground truth, so it is a label.
+            "has_family": c["has_family"] if show_labels else None,
         })
     return {**_envelope(arts), "split": split, "count": len(items),
             "total_in_split": len(ranked), "rings": items}
 
 
 # --- GET /rings/{id} ------------------------------------------------------
-def ring(arts: Artifacts, component_id: str) -> dict | None:
+def ring(arts: Artifacts, component_id: str, show_labels: bool = True) -> dict | None:
     c = arts.by_id.get(component_id)
     if c is None:
         return None
@@ -85,8 +87,9 @@ def ring(arts: Artifacts, component_id: str) -> dict | None:
         "rank": {"position": position, "of": len(ranked)},
         "summary": {
             "size": c["size"], "n_txns": c["n_txns"], "exposure": c["exposure"],
-            "ring_id": c["ring_id"], "is_positive": c["is_positive"],
-            "has_family": c["has_family"],
+            "ring_id": c["ring_id"] if show_labels else None,
+            "is_positive": c["is_positive"] if show_labels else None,
+            "has_family": c["has_family"] if show_labels else None,
         },
     }
 
@@ -95,7 +98,7 @@ def ring(arts: Artifacts, component_id: str) -> dict | None:
 _INT = re.compile(r"-?\d+")
 
 
-def _facts(comp: dict) -> dict:
+def _facts(comp: dict, show_labels: bool = True) -> dict:
     """Comparison-panel fields, read out of the frozen signal details.
 
     The detail strings are the scorer's own words; parsing them here beats
@@ -107,7 +110,7 @@ def _facts(comp: dict) -> dict:
     burst_of = int(m[1]) if len(m) > 1 else comp["size"]
     return {
         "component_id": comp["component_id"],
-        "label": comp["ring_id"] or (comp["cluster_type"] or None),
+        "label": (comp["ring_id"] or (comp["cluster_type"] or None)) if show_labels else None,
         "score": comp["score"],
         "accounts": comp["size"],
         "median_account_age_days": int(sig["account_newness"]["raw"]),
@@ -124,7 +127,28 @@ def _facts(comp: dict) -> dict:
 
 
 # --- GET /rings/{id}/evidence --------------------------------------------
-def evidence(arts: Artifacts, component_id: str) -> dict | None:
+LABEL_FIELDS = ("ring_id", "is_positive", "has_family")
+
+
+def _audit_view(records: list[dict], show_labels: bool) -> list[dict]:
+    """Audit records as served. Records written before the RM-N5 fix may still
+    hold labels in their snapshot; label-hidden mode strips them on the way out
+    (the log itself is append-only and is not rewritten)."""
+    if show_labels:
+        return records
+    out = []
+    for rec in records:
+        snap = rec.get("evidence_snapshot") or {}
+        summ = snap.get("summary")
+        if isinstance(summ, dict) and any(k in summ for k in LABEL_FIELDS):
+            rec = {**rec, "evidence_snapshot": {
+                **snap, "summary": {k: v for k, v in summ.items()
+                                    if k not in LABEL_FIELDS}}}
+        out.append(rec)
+    return out
+
+def evidence(arts: Artifacts, component_id: str, show_labels: bool = True,
+             audit_path: Path | None = None) -> dict | None:
     c = arts.by_id.get(component_id)
     if c is None:
         return None
@@ -151,11 +175,14 @@ def evidence(arts: Artifacts, component_id: str) -> dict | None:
         signals.append(entry)
     signals.sort(key=lambda s: (-s["contribution"], s["name"]))
 
-    subject = _facts(c)
-    peer_row = bands.select_peer(c, arts.in_split(c["split"]))
+    subject = _facts(c, show_labels)
+    # The peer is chosen by opposite ground-truth label (bands.select_peer), so
+    # showing it at all tells the analyst the subject's label. Label-hidden mode
+    # therefore serves no comparison.
+    peer_row = bands.select_peer(c, arts.in_split(c["split"])) if show_labels else None
     comparison = None
     if peer_row is not None:
-        peer = _facts(peer_row)
+        peer = _facts(peer_row, show_labels)
         peer["action"] = _action(arts, peer_row)
         subject["action"] = _action(arts, c)
         comparison = {
@@ -165,7 +192,7 @@ def evidence(arts: Artifacts, component_id: str) -> dict | None:
             "separating_fields": bands.separating_fields(subject, peer),
         }
 
-    base = ring(arts, component_id) or {}
+    base = ring(arts, component_id, show_labels) or {}
     return {
         **base,
         "decomposition": {
@@ -175,7 +202,8 @@ def evidence(arts: Artifacts, component_id: str) -> dict | None:
         },
         "graph": arts.graph(component_id) or {"accounts": [], "nodes": [], "edges": []},
         "comparison": comparison,
-        "audit": audit.tail(component_id),
+        "audit": _audit_view(audit.tail(component_id, path=audit_path or audit.LOG),
+                             show_labels),
     }
 
 
@@ -373,7 +401,13 @@ def benchmark(arts: Artifacts) -> dict:
         # test split at its already-frozen threshold selects nothing.
         "bootstrap_ci": arts.json["bootstrap_ci.json"],
         "weight_search": {
-            "gates": wp["gates"],
+            # RM-H2: the dataset-difficulty check and the model-admission rule
+            # are two separate things now; serve both, plus the frozen winner
+            # so the UI never has to assume which policy won.
+            "admission_rule": wp["admission_rule"],
+            "dataset_difficulty": wp["dataset_difficulty"],
+            "winner": wp["winner"],
+            "winner_threshold": wp["winner_threshold"],
             "candidates": [
                 {"policy": c["policy"],
                  "panel_verdict": c["panel_verdict"],

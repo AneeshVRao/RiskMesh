@@ -32,6 +32,10 @@ uvicorn==0.47.0
 # alongside sys.version, for the same reason.
 numpy==2.4.5
 xgboost==3.4.1
+# xgboost.XGBClassifier (used by riskmesh/ml.py) is xgboost's scikit-learn
+# wrapper and raises ImportError without it (audit RM-N1). Its version is
+# recorded in xgboost_policy.json next to xgboost's own.
+scikit-learn==1.10.0
 
 # --- GraphSAGE-style GNN scorer only (Tier 3, stretch) ----------------------
 # Decision recorded in implementation_plan.md, "Tier 3 -- GraphSAGE scorer",
@@ -53,7 +57,9 @@ xgboost==3.4.1
 # general. Every frozen record gnn.py produces carries the installed
 # torch.__version__ alongside sys.version, for the same reason.
 #
-# The +cpu local version below only resolves from PyTorch's own CPU wheel
-# index, not PyPI: install with
-#   pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu
-torch==2.13.0+cpu
+# Pinned to the plain PyPI release so `pip install -r requirements.txt` works
+# on a clean machine (audit RM-M6: the old `+cpu` pin only resolved from
+# PyTorch's own index). On Linux the PyPI wheel bundles CUDA libraries; to get
+# the smaller CPU-only build of the same version, add PyTorch's CPU index:
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.13.0

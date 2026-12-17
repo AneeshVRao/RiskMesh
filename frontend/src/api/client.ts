@@ -13,7 +13,12 @@ import type {
   ThresholdAnalysisResponse,
 } from "./types";
 
-export const API_BASE = "http://127.0.0.1:8000";
+// RM-L5: set VITE_API_BASE to point the console at another host.
+export const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000";
+
+// RM-M4: when the API runs with RISKMESH_REVIEW_TOKEN, the console sends it
+// from VITE_REVIEW_TOKEN. Unset, no header is sent (local demo mode).
+const REVIEW_TOKEN: string | undefined = import.meta.env.VITE_REVIEW_TOKEN;
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(API_BASE + path);
@@ -24,7 +29,10 @@ async function get<T>(path: string): Promise<T> {
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(API_BASE + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(REVIEW_TOKEN ? { "X-RiskMesh-Token": REVIEW_TOKEN } : {}),
+    },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`${path} -> ${res.status}`);

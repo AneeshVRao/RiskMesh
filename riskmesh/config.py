@@ -88,15 +88,22 @@ def _default_weights() -> dict[str, float]:
     -- fixed point reached in one extra iteration, the same shape Phase 11
     needed -- see `weight_search_protocol.md` Section 8.
 
-    The remaining four keep their Tier 0 baseline ratios, renormalised to
-    1.00, so dropping `temporal_burst` does not silently re-rank the other
-    four.
+    RM-H2 (audit remediation): the four remaining signals now carry EQUAL
+    weight (0.25 each). The old combined gate refused any candidate whose
+    classes separated "too well", which is what kept `B_equal` out. With the
+    dataset-difficulty check split from model admission (costmodel.py),
+    `B_equal` wins on validation expected loss (53,845.80 vs 68,115.25 for the
+    old 0.22/0.12/0.12/0.10 vector) in every cell of the FN_ABSORBED_FRACTION
+    x FP_FRICTION_RATE grid. Per the same "the one subtlety" clause above it
+    is folded in here; re-running the search with this vector as A_baseline
+    reproduces it as the winner (A_baseline and B_equal tie, and the tiebreak
+    keeps the incumbent).
     """
     active = {
-        "device_sharing": 0.22,
-        "instrument_pool_concentration": 0.12,
-        "failure_refund_rate": 0.12,
-        "account_newness": 0.10,
+        "device_sharing": 0.25,
+        "instrument_pool_concentration": 0.25,
+        "failure_refund_rate": 0.25,
+        "account_newness": 0.25,
     }
     total = sum(active.values())
     weights = {name: value / total for name, value in active.items()}
@@ -353,6 +360,10 @@ class Config:
     # huge margin at this population size -- see task-3-report.md.
     max_ip_degree: int = 12
     max_device_degree: int = 12
+    # RM-L2: the account-newness signal scores a component's median account
+    # age against this horizon (1 - age / horizon, clipped). It was a literal
+    # in score.py, outside the fingerprint; same value, now traceable.
+    account_newness_horizon_days: int = 180
     # RISK-004 option 1, experiment E5. False keeps the original definition of
     # instrument_sharing -- max accounts on one instrument, normalised by the
     # global cap below -- which rewards raw group size and is why a household
@@ -375,7 +386,7 @@ class Config:
     # ring; restricted to a majority-but-not-all fraction of rings (see
     # `p_ring_instrument_funded` above) it is the intended restart point. Pool
     # size 4 was chosen alongside that fraction, tuned against the
-    # non-triviality panel per task_today.md Step 1.
+    # non-triviality panel.
     ring_instrument_pool_size: int = 4
     # The matching feature: accounts per distinct instrument in the component,
     # normalised by the same global cap every other signal uses -- measures how

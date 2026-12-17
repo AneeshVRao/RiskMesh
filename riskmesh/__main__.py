@@ -20,6 +20,7 @@ from pathlib import Path
 
 from .comparisons import ablation_report, baseline_report
 from .config import SIGNALS, Config
+from .costmodel import derive_costs
 from .evaluate import (
     bootstrap_ci,
     build_candidates,
@@ -189,7 +190,8 @@ def main(cfg: Config | None = None, out: Path = OUT) -> dict:
 
     # --- threshold: validation only, frozen to disk, then read back ---------
     validation = [c for c in candidates if c.split == "validation"]
-    threshold, meta = select_threshold(cfg, validation)
+    costs = derive_costs([c for c in candidates if c.split in ("train", "validation")])
+    _, meta = select_threshold(cfg, validation, costs)
     freeze_threshold(out / "threshold.json", meta)
 
     frozen = load_threshold(out / "threshold.json")
@@ -225,15 +227,21 @@ def main(cfg: Config | None = None, out: Path = OUT) -> dict:
 
     p, s = result["primary"], result["secondary"]
     print(f"\nheld-out evaluation @ threshold {frozen:.2f} "
-          f"(selected on validation, {meta['validation_components']} components)")
-    print(f"  component-level  P {p['precision']:.3f}  R {p['recall']:.3f}  "
-          f"F1 {p['f1']:.3f}  FPR {p['false_positive_rate']:.3f}   "
-          f"[TP {p['tp']} FP {p['fp']} TN {p['tn']} FN {p['fn']}]")
+          f"(lowest validation expected loss with validation FPR <= {meta['fpr_cap']}, "
+          f"{meta['validation_components']} components)")
+    if meta["fpr_cap_binding"]:
+        u = meta["unconstrained"]
+        print(f"  note: the FPR cap decided this threshold; without it the loss "
+              f"minimum is {u['threshold']:.2f} at validation FPR "
+              f"{u['false_positive_rate']:.3f}")
     print(f"  ring recovery    {p['rings_recovered']}/{p['rings_in_test']} "
           f"({p['ring_recovery_rate']:.1%})")
     print(f"  account-level    P {s['precision']:.3f}  R {s['recall']:.3f}  "
           f"F1 {s['f1']:.3f}  FPR {s['false_positive_rate']:.3f}   "
           f"[{s['scored_accounts']} accounts]")
+    print(f"  component-level  P {p['precision']:.3f}  R {p['recall']:.3f}  "
+          f"F1 {p['f1']:.3f}  FPR {p['false_positive_rate']:.3f}   "
+          f"[TP {p['tp']} FP {p['fp']} TN {p['tn']} FN {p['fn']}]")
     print(f"\nwrote 14 files to {out}")
 
     return {"integrity": report, "eval": result, "threshold": frozen}
