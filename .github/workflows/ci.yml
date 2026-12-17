@@ -66,9 +66,13 @@ jobs:
           python -m riskmesh.bench --dataset synthetic-v2 --seeds 2 --detectors hand_weighted,xgboost,xgboost:no_ip_sharing --capacities normal --out /tmp/bench --frozen-dir /tmp/bench-frozen
       - name: Tests
         run: python -m pytest -q
+      # These two run even when the tests above fail, so a change that hurts
+      # the model always gets the gate's own verdict in the log.
       - name: Registry and cards match the committed results
+        if: ${{ !cancelled() }}
         run: python -m riskmesh.registry --cards docs/cards --check
       - name: Benchmark gate (fails if the shipped model got worse)
+        if: ${{ !cancelled() }}
         run: python -m riskmesh.bench.gate
 
   frontend:
