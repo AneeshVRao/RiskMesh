@@ -5,11 +5,13 @@
   3. score validation rows with labels stripped   detector.score()
   4. pick the threshold on validation by analyst capacity
   5. FREEZE that choice (to disk when record_dir is given)
-  6. refit on train+validation if the detector asks for it
+  6. refit on train+validation, legacy capacity only (see capacity.py)
   7. read the test split ONCE at the frozen threshold
 
-Labels never reach `score()`: the protocol hands detectors copies with the
-label fields blanked. Nothing after step 5 can change the choice.
+Detectors get a `DetectorView` (no candidates, no test rings), design rows to
+fit on, and label-blanked copies to score. Nothing after step 5 can change the
+choice. A detector that crashes is recorded as status "error" and the grid
+carries on.
 """
 
 from __future__ import annotations
@@ -44,11 +46,11 @@ def unlabelled(rows: list[Candidate]) -> list[Candidate]:
 
 
 def _apply_scores(ds, detector: Detector, rows: list[Candidate]) -> list[Candidate]:
-    scores = detector.score(ds, unlabelled(rows))
+    scores = detector.score(ds.view(), unlabelled(rows))
     missing = [c.component_id for c in rows if c.component_id not in scores]
     if missing:
         raise ScoreRangeError(f"{detector.name} gave no score for {len(missing)} row(s)")
-    bad = [v for v in scores.values() if not (0.0 <= v <= 1.0)]
+    bad = [v for c in rows for v in [scores[c.component_id]] if not (0.0 <= v <= 1.0)]
     if bad:
         raise ScoreRangeError(f"{detector.name} returned scores outside [0, 1], e.g. {bad[0]}")
     return [replace(c, score=round(float(scores[c.component_id]), 6)) for c in rows]
@@ -126,13 +128,16 @@ def run(ds, detector: Detector, capacity: Capacity,
     design = ds.design()
     train = [c for c in design if c.split == "train"]
     val = [c for c in design if c.split == "validation"]
+    view = ds.view()
     try:
-        rec["selection"] = detector.select(ds, design)
-        detector.fit(ds, train)
+        rec["selection"] = detector.select(view, design, capacity=capacity)
+        detector.fit(view, train)
         choice = select_on_validation(ds, detector, val, capacity)
     except (ModelAdmissionFailure, ScoreRangeError) as exc:
         return {**rec, "status": "refused", "admitted": False, "test": None,
                 "refused_by": type(exc).__name__, "refused_reason": str(exc)}
+    except Exception as exc:  # noqa: BLE001 -- one broken detector must not stop the grid
+        return _error(rec, "design", exc)
 
     days = ds.split_days.get("validation") or 0
     frozen = {**rec, "frozen": True, "threshold": choice["threshold"],
@@ -147,18 +152,28 @@ def run(ds, detector: Detector, capacity: Capacity,
         path.write_text(json.dumps(frozen, indent=2, default=str) + "\n", encoding="utf-8")
         rec["frozen_choice_path"] = str(path)
 
-    if detector.refit_on_design:
-        detector.fit(ds, design)
-    test = read_test(ds, detector, frozen)
+    try:
+        if detector.refit_on_design and capacity.refit:
+            detector.fit(view, design)
+        test = read_test(ds, detector, frozen)
+    except Exception as exc:  # noqa: BLE001
+        return {**_error(rec, "test", exc), "validation": frozen["validation"]}
     return {**rec, "status": "ok", "admitted": True,
             "validation": frozen["validation"], "test": test,
             "detector_detail": frozen["detector_detail"],
             "frozen_choice_path": rec.get("frozen_choice_path")}
 
 
+def _error(rec: dict[str, Any], stage: str, exc: Exception) -> dict[str, Any]:
+    return {**rec, "status": "error", "admitted": False, "test": None,
+            "error_stage": stage, "error": f"{type(exc).__name__}: {exc}"}
+
+
 def skipped(name: str, seed: int, detector: Detector, capacity: Capacity,
-            exc: DatasetDifficultyFailure) -> dict[str, Any]:
+            exc: Exception) -> dict[str, Any]:
+    status = ("dataset_difficulty_failed" if isinstance(exc, DatasetDifficultyFailure)
+              else "dataset_failed")
     return {"schema": SCHEMA, "dataset": name, "seed": seed, "detector": detector.name,
             "family": detector.family, "complexity": detector.complexity,
-            "capacity": capacity.name, "status": "dataset_difficulty_failed",
-            "admitted": False, "test": None, "refused_reason": str(exc)}
+            "capacity": capacity.name, "status": status,
+            "admitted": False, "test": None, "refused_reason": f"{type(exc).__name__}: {exc}"}

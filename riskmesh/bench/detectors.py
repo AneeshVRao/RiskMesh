@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import importlib.util
 import random
+import zlib
+from dataclasses import replace
 from typing import Any
 
 from ..config import SIGNALS
@@ -36,14 +38,20 @@ class Detector:
     name = "detector"
     family = "baseline"          # baseline | feature | graph
     complexity = 0               # tie-break: lower ships first
-    refit_on_design = False      # refit on train+validation before the test read
+    refit_on_design = False      # refit on train+validation (legacy capacity only)
 
     @classmethod
     def available(cls) -> bool:
         return True
 
-    def select(self, ds, design: list[Candidate]) -> dict[str, Any] | None:
-        """Optional model choice on design rows (fit on train, judge on validation)."""
+    def select(self, ds, design: list[Candidate], capacity=None) -> dict[str, Any] | None:
+        """Optional model choice on design rows.
+
+        Under the legacy capacity it reruns the published protocol (fit on
+        train, judge on validation). Under a capacity setting it must judge on
+        an inner split of TRAIN (`inner_design`), so validation stays unspent
+        for the threshold and the shipped-model pick.
+        """
         return None
 
     def fit(self, ds, rows: list[Candidate]) -> None:
@@ -54,6 +62,31 @@ class Detector:
 
     def describe(self) -> dict[str, Any]:
         return {"name": self.name, "family": self.family, "complexity": self.complexity}
+
+
+INNER_SHARE = 3  # one train component in three judges configs under a capacity setting
+
+
+def _legacy(capacity) -> bool:
+    return capacity is None or getattr(capacity, "refit", False)
+
+
+def inner_design(seed: int, design: list[Candidate]) -> list[Candidate]:
+    """Train rows only, a deterministic third relabelled "validation".
+
+    Model choice under a capacity setting runs on this, so the real
+    validation split is used once (threshold) and its loss is not optimistic
+    for detectors that tune against it. Train components are already
+    time-separated from validation and test; within train the split is by a
+    hash of the component id, stable across runs.
+    """
+    out = []
+    for c in design:
+        if c.split != "train":
+            continue
+        inner = zlib.crc32(f"{seed}:{c.component_id}".encode()) % INNER_SHARE == 0
+        out.append(replace(c, split="validation") if inner else c)
+    return out
 
 
 class RandomScores(Detector):
@@ -176,32 +209,41 @@ class XGBoost(Detector):
         self.model = None
         self.selection: dict[str, Any] | None = None
 
-    def select(self, ds, design):
+    def select(self, ds, design, capacity=None):
         check_design(design)
         if self.hyperparameters is not None:
             return {"winner": "fixed", "hyperparameters": self.hyperparameters}
         from ..ml import CANDIDATES
         from .capacity import CAPACITIES
         from .protocol import select_on_validation
-        train = [c for c in design if c.split == "train"]
-        val = [c for c in design if c.split == "validation"]
+        legacy = _legacy(capacity)
+        rows_in = design if legacy else inner_design(ds.seed, design)
+        judge = CAPACITIES["legacy_fpr_0.20"] if legacy else capacity
+        train = [c for c in rows_in if c.split == "train"]
+        val = [c for c in rows_in if c.split == "validation"]
+        order = list(CANDIDATES)
         rows = []
         for name, hp in CANDIDATES.items():
             self.hyperparameters = hp
             self.fit(ds, train)
             try:
-                choice = select_on_validation(ds, self, val, CAPACITIES["legacy_fpr_0.20"])
+                choice = select_on_validation(ds, self, val, judge)
                 rows.append((choice["expected_loss"], name))
             except ModelAdmissionFailure:
                 continue
-        if not rows:
+        if not rows and legacy:
             raise ModelAdmissionFailure("no XGBoost configuration admitted")
-        order = list(CANDIDATES)
-        loss, winner = min(rows, key=lambda r: (r[0], order.index(r[1])))
+        if rows:
+            loss, winner = min(rows, key=lambda r: (r[0], order.index(r[1])))
+        else:  # inner split too small to admit any config: take the simplest
+            loss, winner = None, order[0]
         self.hyperparameters = dict(CANDIDATES[winner])
-        self.selection = {"winner": winner, "winner_validation_expected_loss": loss,
-                          "candidates": [{"policy": n, "expected_loss": l} for l, n in rows],
-                          "selection_capacity": "legacy_fpr_0.20 (xgboost_protocol.md)"}
+        self.selection = {
+            "winner": winner, "winner_selection_expected_loss": loss,
+            "candidates": [{"policy": n, "expected_loss": l} for l, n in rows],
+            "selection_rows": ("train fit, validation judged (published protocol)" if legacy
+                               else f"inner split of train (1 in {INNER_SHARE} components)"),
+            "selection_capacity": judge.name}
         return self.selection
 
     def fit(self, ds, rows):
@@ -256,15 +298,19 @@ class GraphSAGE(Detector):
                 ds.meta["config"], ds.extras["graph"])
         return ds.extras["component_graphs"]
 
-    def select(self, ds, design):
+    def select(self, ds, design, capacity=None):
         check_design(design)
         from ..gnn import select_gnn_model
-        rec = select_gnn_model(ds.meta["config"], design, ds.extras["graph"], ds.costs)
+        legacy = _legacy(capacity)
+        rows_in = design if legacy else inner_design(ds.seed, design)
+        rec = select_gnn_model(ds.meta["config"], rows_in, ds.extras["graph"], ds.costs)
         if rec["winner"] is None:
             raise ModelAdmissionFailure("no GraphSAGE configuration admitted")
         self.hyperparameters = rec["winner_hyperparameters"]
         self.selection = {"winner": rec["winner"],
-                          "winner_validation_expected_loss": rec["winner_expected_loss"]}
+                          "winner_selection_expected_loss": rec["winner_expected_loss"],
+                          "selection_rows": ("published protocol" if legacy
+                                             else f"inner split of train (1 in {INNER_SHARE})")}
         return self.selection
 
     def fit(self, ds, rows):

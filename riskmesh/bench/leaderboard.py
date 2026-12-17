@@ -35,7 +35,9 @@ def aggregate(records: list[dict[str, Any]], reference: str = "hand_weighted") -
             "dataset": dataset, "capacity": capacity, "detector": detector,
             "family": recs[0].get("family"), "complexity": recs[0].get("complexity"),
             "n_seeds": len(recs), "n_scored": len(ok),
-            "n_skipped_dataset": sum(1 for r in recs if r.get("status") == "dataset_difficulty_failed"),
+            "n_skipped_dataset": sum(1 for r in recs if r.get("status") in
+                                     ("dataset_difficulty_failed", "dataset_failed")),
+            "n_error": sum(1 for r in recs if r.get("status") == "error"),
             "n_refused": sum(1 for r in recs if r.get("status") == "refused"),
             "n_unavailable": sum(1 for r in recs if r.get("status") == "unavailable"),
             "metrics": {m: summary([r["test"].get(m) for r in ok]) for m in TEST_METRICS},
@@ -76,7 +78,13 @@ def shipped_model(records: list[dict[str, Any]], capacity: str,
             table.append({"detector": det, "eligible": False,
                           "reason": "not admitted on every dataset/seed"})
             continue
-        rel = [rs[k]["validation"]["expected_loss"] / ref[k] if ref[k] else 1.0 for k in ref]
+        # A seed where the reference's validation loss is 0 cannot form a
+        # ratio; it is left out rather than scored as a tie.
+        rel = [rs[k]["validation"]["expected_loss"] / ref[k] for k in ref if ref[k]]
+        if not rel:
+            table.append({"detector": det, "eligible": False,
+                          "reason": "reference validation loss is 0 on every seed"})
+            continue
         table.append({"detector": det, "eligible": True,
                       "complexity": next(iter(rs.values())).get("complexity", 0),
                       "mean_relative_validation_loss": round(statistics.fmean(rel), 9),
@@ -121,8 +129,9 @@ def to_markdown(agg: dict[str, Any], shipped: dict[str, dict[str, Any]] | None =
             w = r.get(f"vs_{ref}", {}).get("ring_recovery_rate")
             ws = f"{w['wins']}-{w['losses']}-{w['ties']}" if w else "reference"
             seeds = f"{r['n_scored']}/{r['n_seeds']}"
-            if r["n_refused"] or r["n_unavailable"]:
-                seeds += f" ({r['n_refused']} refused, {r['n_unavailable']} unavailable)"
+            if r["n_refused"] or r["n_unavailable"] or r.get("n_error"):
+                seeds += f" ({r['n_refused']} refused, {r['n_unavailable']} unavailable"
+                seeds += f", {r['n_error']} errors)" if r.get("n_error") else ")"
             out.append(f"| {r['detector']} | {seeds} | {_ci(m['ring_recovery_rate'], True)} | "
                        f"{_ci(m['f1'])} | {_ci(m['pr_auc'])} | {_ci(m['false_positive_rate'])} | "
                        f"{_ci(m['review_rate'], True)} | {ws} |")

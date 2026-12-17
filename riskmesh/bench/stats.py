@@ -15,7 +15,12 @@ _T95 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
 def t95(df: int) -> float:
     if df < 1:
         return float("nan")
-    return _T95[df - 1] if df <= len(_T95) else 1.96
+    if df <= len(_T95):
+        return _T95[df - 1]
+    # Cornish-Fisher expansion of the t quantile around z; within 0.001 of the
+    # exact value from df 30 up (df 40 -> 2.021, df 100 -> 1.984).
+    z = 1.959964
+    return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df ** 2)
 
 
 def summary(values: list[float]) -> dict[str, float | int | None]:
@@ -63,5 +68,7 @@ def average_precision(scores: list[float], actual: list[bool]) -> float:
 def wins(ours: list[float], theirs: list[float]) -> dict[str, int]:
     out = {"wins": 0, "losses": 0, "ties": 0}
     for a, b in zip(ours, theirs):
+        if a is None or b is None:  # e.g. a seed with no rings in test
+            continue
         out["wins" if a > b else "losses" if b > a else "ties"] += 1
     return out

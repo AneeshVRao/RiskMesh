@@ -15,6 +15,15 @@
   09  average precision matches the textbook step-wise definition.
   10  shipped-model rule: lowest mean relative validation loss, ties to the
       simpler detector, never a test number.
+  11  refit on train+validation happens under the legacy capacity only; under
+      a capacity setting the model that chose the threshold reads test.
+  12  detectors get a label-free view: no candidates, no test rings.
+  13  a crashing detector, a NaN score on test, or no validation rows gives a
+      recorded status instead of stopping the grid; wins skip missing values.
+  14  under a capacity setting XGBoost picks its config on an inner split of
+      train and never fits or judges on real validation rows while choosing.
+  15  t quantile beyond the table (df 40 -> 2.021); a zero reference loss is
+      left out of the shipped-model ratio.
 """
 
 from __future__ import annotations
@@ -229,6 +238,116 @@ def test_10_shipped_rule() -> None:
     check("10 shipped-model rule: validation loss only, ties to the simpler model")
 
 
+class _Refit(det.HandWeighted):
+    name = "refit_spy"
+    refit_on_design = True
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.fits: list[set[str]] = []
+        self.views: list[type] = []
+
+    def select(self, ds, design, capacity=None):
+        self.views.append(type(ds))
+        return None
+
+    def fit(self, ds, rows):
+        self.views.append(type(ds))
+        self.fits.append({c.split for c in rows})
+
+    def score(self, ds, rows):
+        self.views.append(type(ds))
+        return super().score(ds, rows)
+
+
+def test_11_12_refit_and_view(ds) -> None:
+    spy = _Refit()
+    protocol.run(ds, spy, cap_mod.CAPACITIES["normal"])
+    assert spy.fits == [{"train"}], spy.fits
+    spy = _Refit()
+    protocol.run(ds, spy, cap_mod.CAPACITIES["legacy_fpr_0.20"])
+    assert spy.fits == [{"train"}, {"train", "validation"}], spy.fits
+    check("11 refit on train+validation under the legacy capacity only")
+    assert spy.views and all(v.__name__ == "DetectorView" for v in spy.views), spy.views
+    view = ds.view()
+    assert not hasattr(view, "candidates") and not hasattr(view, "test_rings")
+    check("12 detectors get a label-free view of the dataset")
+
+
+class _Crash(det.HandWeighted):
+    name = "crash"
+
+    def fit(self, ds, rows):
+        raise RuntimeError("boom")
+
+
+class _NanOnTest(det.HandWeighted):
+    name = "nan_on_test"
+
+    def score(self, ds, rows):
+        out = super().score(ds, rows)
+        if any(c.component_id in self.test_ids for c in rows):
+            out = {k: float("nan") for k in out}
+        return out
+
+
+def test_13_robustness(ds) -> None:
+    normal = cap_mod.CAPACITIES["normal"]
+    rec = protocol.run(ds, _Crash(), normal)
+    assert rec["status"] == "error" and "boom" in rec["error"], rec
+    nan = _NanOnTest()
+    nan.test_ids = {c.component_id for c in ds.rows("test")}
+    rec = protocol.run(ds, nan, normal)
+    assert rec["status"] == "error" and rec["error_stage"] == "test", rec
+    assert rec["test"] is None
+    try:
+        cap_mod.select_threshold_by_capacity([], ds.costs, normal)
+    except ModelAdmissionFailure:
+        pass
+    else:
+        raise AssertionError("empty validation should be refused")
+    assert stats.wins([0.5, None, 0.7], [0.4, 0.3, None]) == {"wins": 1, "losses": 0, "ties": 0}
+    check("13 crashes, NaN scores and empty validation are recorded, not fatal")
+
+
+def test_14_xgboost_inner_split(ds) -> None:
+    if not det.XGBoost.available():
+        check("14 skipped (xgboost not installed)")
+        return
+    seen: list[set[str]] = []
+    xgb = det.XGBoost()
+    real_fit = xgb.fit
+
+    def fit(view, rows):
+        seen.append({c.split for c in rows})
+        return real_fit(view, rows)
+
+    xgb.fit = fit
+    val_ids = {c.component_id for c in ds.rows("validation")}
+    sel = xgb.select(ds.view(), ds.design(), capacity=cap_mod.CAPACITIES["normal"])
+    assert "inner split" in sel["selection_rows"], sel
+    assert all(s == {"train"} for s in seen), seen
+    inner = det.inner_design(ds.seed, ds.design())
+    assert not ({c.component_id for c in inner} & val_ids)
+    assert 0.2 < sum(c.split == "validation" for c in inner) / len(inner) < 0.45
+    check(f"14 XGBoost picks {sel['winner']} on an inner split of train under a capacity")
+
+
+def test_15_t_and_zero_reference() -> None:
+    assert abs(stats.t95(40) - 2.021) < 0.002, stats.t95(40)
+    assert abs(stats.t95(100) - 1.984) < 0.002, stats.t95(100)
+
+    def r(det_name, seed, loss):
+        return {"dataset": "d", "capacity": "normal", "seed": seed, "detector": det_name,
+                "status": "ok", "complexity": 1, "validation": {"expected_loss": loss}}
+    recs = [r("hand_weighted", 1, 0), r("hand_weighted", 2, 100),
+            r("worse", 1, 50), r("worse", 2, 150)]
+    pick = leaderboard.shipped_model(recs, "normal")
+    row = next(t for t in pick["table"] if t["detector"] == "worse")
+    assert row["mean_relative_validation_loss"] == 1.5 and row["n"] == 1, row
+    check("15 t quantile past the table; zero reference loss left out of the ratio")
+
+
 def main() -> int:
     cfg = Config()
     ds = synthetic_dataset(cfg)
@@ -242,7 +361,11 @@ def main() -> int:
     test_08_summary()
     test_09_average_precision()
     test_10_shipped_rule()
-    print(f"\n{len(PASSED)}/10 checks passed")
+    test_11_12_refit_and_view(ds)
+    test_13_robustness(ds)
+    test_14_xgboost_inner_split(ds)
+    test_15_t_and_zero_reference()
+    print(f"\n{len(PASSED)}/15 checks passed")
     return 0
 
 

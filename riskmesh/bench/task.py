@@ -41,6 +41,11 @@ class BenchDataset:
     extras: dict[str, Any] = field(default_factory=dict)
     meta: dict[str, Any] = field(default_factory=dict)
 
+    def view(self) -> "DetectorView":
+        """What a detector may see: no candidates, no labels, no test rings."""
+        return DetectorView(self.name, self.seed, self.costs, self.split_days,
+                            self.extras, self.meta)
+
     def rows(self, *splits: str) -> list[Candidate]:
         return [c for c in self.candidates if c.split in splits]
 
@@ -56,6 +61,26 @@ class BenchDataset:
         out["test_rings"] = len(self.test_rings)
         out.update({k: v for k, v in self.meta.items() if k != "config"})
         return out
+
+
+@dataclass(frozen=True)
+class DetectorView:
+    """The label-free slice of a BenchDataset handed to detectors.
+
+    Rows reach a detector only through the protocol (design rows to fit(),
+    label-stripped rows to score()); this view carries the rest a detector may
+    legitimately use: costs, unlabelled extras (graph, weights, transaction-level
+    scores) and the generator config.
+    """
+    name: str
+    seed: int
+    costs: dict[str, Any]
+    split_days: dict[str, int]
+    extras: dict[str, Any]
+    meta: dict[str, Any]
+
+    def view(self) -> "DetectorView":
+        return self
 
 
 def synthetic_dataset(cfg: Config | None = None, check_difficulty: bool = True) -> BenchDataset:

@@ -73,9 +73,15 @@ The threshold follows an **analyst capacity**: the largest share of validation c
 `legacy_fpr_0.20` keeps the old fixed 0.20 false-positive cap for reproducing older figures.
 
 At `normal` capacity over 29 scored seeds (one seed is refused by the dataset-difficulty check), XGBoost recovers
-69.1% of test rings [95% interval 66.8-71.5] against 64.1% for the hand-weighted scorer, with F1 0.900 against 0.819.
-The ship rule (lowest mean validation expected loss, ties to the simpler model) picks XGBoost at all three capacities;
-the hand-weighted scorer stays as the explainable baseline.
+66.6% of test rings [95% interval 63.3-69.8] against 64.1% for the hand-weighted scorer, with F1 0.860 against 0.819,
+and does better on 14 seeds, worse on 6, the same on 9. The ship rule (lowest mean validation expected loss, ties to
+the simpler model) picks XGBoost at all three capacities; the hand-weighted scorer stays as the explainable baseline.
+
+Two protocol rules keep that comparison fair. Under a capacity setting no detector is refit on train+validation
+after its threshold is frozen, so the model that chose the threshold is the one that reads test (a refit had pushed
+XGBoost past the tight review limit on 17 of 29 seeds). And a detector that tunes its own settings does so on an
+inner split of the training components, so its validation loss is not flattered when the ship rule compares it
+with untuned detectors. `legacy_fpr_0.20` keeps the published protocol, refit included, for reproduction.
 
 Options: `--detectors xgboost,hand_weighted`, `--capacities normal`, `--start 1`, `--out DIR`.
 Roadmap and status: [docs/roadmap/BACKLOG.md](docs/roadmap/BACKLOG.md).

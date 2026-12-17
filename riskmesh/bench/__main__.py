@@ -33,11 +33,12 @@ def run_grid(dataset: str, seeds: list[int], detectors: list[str], capacities: l
         t0 = time.time()
         try:
             ds = load_dataset(dataset, seed)
-        except DatasetDifficultyFailure as exc:
+        except (DatasetDifficultyFailure, ValueError) as exc:
+            # ValueError: e.g. derive_costs on a design split with one class.
             for d in detectors:
                 for c in capacities:
                     records.append(protocol.skipped(dataset, seed, reg[d](), CAPACITIES[c], exc))
-            log(f"seed {seed}: dataset difficulty check failed -- skipped")
+            log(f"seed {seed}: dataset refused ({type(exc).__name__}) -- skipped")
             continue
         for d in detectors:
             for c in capacities:
