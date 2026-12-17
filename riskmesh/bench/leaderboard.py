@@ -42,6 +42,7 @@ def aggregate(records: list[dict[str, Any]], reference: str = "hand_weighted") -
             "n_unavailable": sum(1 for r in recs if r.get("status") == "unavailable"),
             "metrics": {m: summary([r["test"].get(m) for r in ok]) for m in TEST_METRICS},
             "validation_expected_loss": summary([r["validation"]["expected_loss"] for r in ok]),
+            "per_ring_type": _pooled_types(ok),
         }
         if detector != reference:
             pairs = [(r, ref_by[(dataset, capacity, r["seed"])]) for r in ok
@@ -51,6 +52,17 @@ def aggregate(records: list[dict[str, Any]], reference: str = "hand_weighted") -
                 for m in ("ring_recovery_rate", "f1", "pr_auc")}
         rows.append(row)
     return {"reference": reference, "rows": rows}
+
+
+def _pooled_types(ok: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Test ring recovery per ring type, pooled over scored seeds."""
+    pooled: dict[str, dict[str, int]] = defaultdict(lambda: {"rings": 0, "recovered": 0})
+    for r in ok:
+        for t, v in (r["test"].get("per_ring_type") or {}).items():
+            pooled[t]["rings"] += v["rings"]
+            pooled[t]["recovered"] += v["recovered"]
+    return {t: {**v, "recovery_rate": round(v["recovered"] / v["rings"], 4)}
+            for t, v in sorted(pooled.items()) if v["rings"]}
 
 
 def shipped_model(records: list[dict[str, Any]], capacity: str,
@@ -136,4 +148,28 @@ def to_markdown(agg: dict[str, Any], shipped: dict[str, dict[str, Any]] | None =
                        f"{_ci(m['f1'])} | {_ci(m['pr_auc'])} | {_ci(m['false_positive_rate'])} | "
                        f"{_ci(m['review_rate'], True)} | {ws} |")
         out.append("")
+    out += _type_table(agg, shipped)
     return "\n".join(out)
+
+
+def _type_table(agg: dict[str, Any], shipped: dict[str, dict[str, Any]] | None,
+                capacity: str = "normal") -> list[str]:
+    """Ring recovery by ring type at one capacity, pooled over seeds."""
+    rows = [r for r in agg["rows"] if r["capacity"] == capacity and r.get("per_ring_type")]
+    if not rows:
+        return []
+    types = sorted({t for r in rows for t in r["per_ring_type"]})
+    dets = [r["detector"] for r in rows]
+    out = [f"### Ring recovery by ring type, capacity `{capacity}`", "",
+           "Recovered / test rings, pooled over scored seeds.", "",
+           "| ring type | " + " | ".join(dets) + " |",
+           "|---|" + "---|" * len(dets)]
+    for t in types:
+        cells = []
+        for r in rows:
+            v = r["per_ring_type"].get(t)
+            cells.append(f"{v['recovered']}/{v['rings']} ({100 * v['recovery_rate']:.0f}%)"
+                         if v else "-")
+        out.append(f"| {t} | " + " | ".join(cells) + " |")
+    out.append("")
+    return out

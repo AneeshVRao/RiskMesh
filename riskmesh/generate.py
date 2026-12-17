@@ -880,6 +880,10 @@ def _add_burst(
     shared_id = rng.choice(members[0].merchants)
     burst_day = rng.randrange(day_lo, day_hi)
     base = _timestamp(rng, burst_day)
+    # A burst that starts late on the period's last day must not spill into
+    # the next period (a split leak) or past the window's end (found at
+    # medium scale, roadmap M3). Clamping draws no extra randomness.
+    last_minute = day_hi * MINUTES_PER_DAY - 1
 
     for acct in members:
         if rng.random() >= participation:
@@ -894,7 +898,7 @@ def _add_burst(
             out.append(
                 Txn(
                     txn_id=f"t{len(out):06d}",
-                    ts_minute=base + rng.randrange(window_minutes),
+                    ts_minute=min(last_minute, base + rng.randrange(window_minutes)),
                     account_id=acct.account_id,
                     device_id=_pick_device(cfg, rng, acct),
                     ip_id=_pick_ip(cfg, rng, acct, nat_ips),
@@ -940,6 +944,11 @@ def generate(cfg: Config) -> tuple[list[Txn], list[Label]]:
         cfg, rng, merchants, pop_weights, len(background) + len(rings) + len(families))
     clusters = families + hard_negatives
     accounts = background + rings + clusters
+    if cfg.drift_strength:
+        # Simulator v2 adversarial drift (riskmesh/typologies.py). Changes how
+        # test-period rings behave; off by default, so v1 is untouched.
+        from .typologies import apply_drift
+        apply_drift(cfg, rings)
 
     txns: list[Txn] = []
 
@@ -987,6 +996,13 @@ def generate(cfg: Config) -> tuple[list[Txn], list[Label]]:
             _add_burst(cfg, rng, members, cfg.ring_burst_minutes,
                        cfg.retail_burst_participation, by_id, nat_ips, txns,
                        shared_merchant=True)
+
+    if cfg.n_rings_v2 or cfg.n_clusters_festival:
+        # Simulator v2 typologies: own random streams, run after the v1 world
+        # is complete, so they only add accounts and transactions.
+        from .typologies import inject_v2
+        accounts = accounts + inject_v2(cfg, merchants, pop_weights, by_id, nat_ips,
+                                        len(accounts), txns)
 
     # Rename BEFORE sorting, so the tie-break on account_id (and therefore
     # txn_id order) cannot leak the old contiguous ring numbering either.

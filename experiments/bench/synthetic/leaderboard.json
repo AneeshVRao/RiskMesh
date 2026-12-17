@@ -242,6 +242,33 @@
     "ci95_high": 102648.099457,
     "min": 18104.35,
     "max": 197265.22
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 106,
+     "recovery_rate": 0.9138
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 113,
+     "recovery_rate": 0.9741
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 49,
+     "recovery_rate": 0.4224
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 106,
+     "recovery_rate": 0.9138
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
    }
   },
   {
@@ -320,6 +347,33 @@
     "ci95_high": 73112.820112,
     "min": 24208.7,
     "max": 174591.44
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 106,
+     "recovery_rate": 0.9138
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 113,
+     "recovery_rate": 0.9741
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 51,
+     "recovery_rate": 0.4397
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 112,
+     "recovery_rate": 0.9655
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
    },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
@@ -416,6 +470,33 @@
     "min": 217964.5,
     "max": 1114461.35
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 54,
+     "recovery_rate": 0.4655
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 46,
+     "recovery_rate": 0.3966
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 24,
+     "recovery_rate": 0.2069
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 55,
+     "recovery_rate": 0.4741
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 17,
+     "recovery_rate": 0.1466
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 0,
@@ -510,6 +591,33 @@
     "ci95_high": 430125.638946,
     "min": 167344.96,
     "max": 649842.72
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 0,
+     "recovery_rate": 0.0
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 0,
+     "recovery_rate": 0.0
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 51,
+     "recovery_rate": 0.4397
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 116,
+     "recovery_rate": 1.0
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
    },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
@@ -606,6 +714,33 @@
     "min": 23477.19,
     "max": 186506.08
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 84,
+     "recovery_rate": 0.7241
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 116,
+     "recovery_rate": 1.0
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 50,
+     "recovery_rate": 0.431
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 116,
+     "recovery_rate": 1.0
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 9,
@@ -701,6 +836,33 @@
     "min": 13256.27,
     "max": 115138.97
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 108,
+     "recovery_rate": 0.931
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 113,
+     "recovery_rate": 0.9741
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 49,
+     "recovery_rate": 0.4224
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 113,
+     "recovery_rate": 0.9741
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 12,
@@ -795,6 +957,33 @@
     "ci95_high": 182041.923743,
     "min": 46650.64,
     "max": 452708.72
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 87,
+     "recovery_rate": 0.75
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 109,
+     "recovery_rate": 0.9397
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 47,
+     "recovery_rate": 0.4052
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 101,
+     "recovery_rate": 0.8707
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 28,
+     "recovery_rate": 0.2414
+    }
    }
   },
   {
@@ -873,6 +1062,33 @@
     "ci95_high": 189405.462888,
     "min": 44906.54,
     "max": 383179.4
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 73,
+     "recovery_rate": 0.6293
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 109,
+     "recovery_rate": 0.9397
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 48,
+     "recovery_rate": 0.4138
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 106,
+     "recovery_rate": 0.9138
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 29,
+     "recovery_rate": 0.25
+    }
    },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
@@ -969,6 +1185,33 @@
     "min": 335143.74,
     "max": 1549418.36
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 33,
+     "recovery_rate": 0.2845
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 33,
+     "recovery_rate": 0.2845
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 16,
+     "recovery_rate": 0.1379
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 34,
+     "recovery_rate": 0.2931
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 10,
+     "recovery_rate": 0.0862
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 0,
@@ -1063,6 +1306,33 @@
     "ci95_high": 219696.37,
     "min": 219696.37,
     "max": 219696.37
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 4,
+     "recovered": 0,
+     "recovery_rate": 0.0
+    },
+    "hybrid": {
+     "rings": 4,
+     "recovered": 0,
+     "recovery_rate": 0.0
+    },
+    "instrument": {
+     "rings": 4,
+     "recovered": 1,
+     "recovery_rate": 0.25
+    },
+    "ip": {
+     "rings": 4,
+     "recovered": 4,
+     "recovery_rate": 1.0
+    },
+    "refund": {
+     "rings": 4,
+     "recovered": 0,
+     "recovery_rate": 0.0
+    }
    },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
@@ -1159,6 +1429,33 @@
     "min": 51390.34,
     "max": 306452.33
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 49,
+     "recovery_rate": 0.4224
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 116,
+     "recovery_rate": 1.0
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 48,
+     "recovery_rate": 0.4138
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 112,
+     "recovery_rate": 0.9655
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 29,
+     "recovery_rate": 0.25
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 6,
@@ -1254,6 +1551,33 @@
     "min": 13256.27,
     "max": 320889.52
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 93,
+     "recovery_rate": 0.8017
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 110,
+     "recovery_rate": 0.9483
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 47,
+     "recovery_rate": 0.4052
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 106,
+     "recovery_rate": 0.9138
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 14,
@@ -1348,6 +1672,33 @@
     "ci95_high": 329896.480443,
     "min": 96116.88,
     "max": 656978.03
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 73,
+     "recovery_rate": 0.6293
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 108,
+     "recovery_rate": 0.931
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 45,
+     "recovery_rate": 0.3879
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 82,
+     "recovery_rate": 0.7069
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 26,
+     "recovery_rate": 0.2241
+    }
    }
   },
   {
@@ -1426,6 +1777,33 @@
     "ci95_high": 280855.789793,
     "min": 96116.88,
     "max": 512161.19
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 59,
+     "recovery_rate": 0.5086
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 103,
+     "recovery_rate": 0.8879
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 46,
+     "recovery_rate": 0.3966
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 98,
+     "recovery_rate": 0.8448
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 28,
+     "recovery_rate": 0.2414
+    }
    },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
@@ -1522,6 +1900,33 @@
     "min": 406177.06,
     "max": 1684469.34
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 22,
+     "recovery_rate": 0.1897
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 21,
+     "recovery_rate": 0.181
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 10,
+     "recovery_rate": 0.0862
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 23,
+     "recovery_rate": 0.1983
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 6,
+     "recovery_rate": 0.0517
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 0,
@@ -1617,6 +2022,7 @@
     "min": null,
     "max": null
    },
+   "per_ring_type": {},
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 0,
@@ -1712,6 +2118,33 @@
     "min": 100132.65,
     "max": 542564.29
    },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 38,
+     "recovery_rate": 0.3276
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 91,
+     "recovery_rate": 0.7845
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 36,
+     "recovery_rate": 0.3103
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 93,
+     "recovery_rate": 0.8017
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 28,
+     "recovery_rate": 0.2414
+    }
+   },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
      "wins": 1,
@@ -1806,6 +2239,33 @@
     "ci95_high": 293489.87613,
     "min": 58751.86,
     "max": 583130.06
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 68,
+     "recovery_rate": 0.5862
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 106,
+     "recovery_rate": 0.9138
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 41,
+     "recovery_rate": 0.3534
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 96,
+     "recovery_rate": 0.8276
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 27,
+     "recovery_rate": 0.2328
+    }
    },
    "vs_hand_weighted": {
     "ring_recovery_rate": {
