@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import json
 import platform
 import subprocess
@@ -30,7 +31,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-RUNS = ROOT / "out" / "runs"
+# RISKMESH_RUNS_DIR moves the run folder, e.g. when the package is installed
+# somewhere read-only.
+RUNS = Path(os.environ.get("RISKMESH_RUNS_DIR") or ROOT / "out" / "runs")
 PACKAGES = ("numpy", "scikit-learn", "xgboost", "scipy", "torch")
 
 
@@ -93,6 +96,16 @@ def log_run(kind: str, params: dict[str, Any], metrics: dict[str, Any],
     path = folder / "run.json"
     path.write_text(json.dumps(record, indent=1, default=str) + "\n", encoding="utf-8")
     return path
+
+
+def safe_log_run(*args: Any, **kwargs: Any) -> Path | None:
+    """log_run that warns instead of failing, so tracking never loses a finished run."""
+    try:
+        return log_run(*args, **kwargs)
+    except OSError as exc:
+        print(f"run record not written ({exc}); set RISKMESH_RUNS_DIR to a writable folder",
+              file=sys.stderr)
+        return None
 
 
 def list_runs(root: Path = RUNS) -> list[dict[str, Any]]:

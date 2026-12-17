@@ -34,6 +34,8 @@ jobs:
                    test_multiseed test_packaging test_rescore_cache test_scoring_context test_mlops; do
             echo "== $t"; python tests/$t.py || exit 1
           done
+      - name: Registry and cards match the committed results (stdlib)
+        run: python -m riskmesh.registry --cards docs/cards --check
 
   python:
     name: python full (Python ${{ matrix.python-version }})

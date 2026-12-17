@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     (out / "LEADERBOARD.md").write_text(md + "\n", encoding="utf-8")
     print(md)
     if not args.no_track:
-        from ..tracking import log_run
+        from ..tracking import safe_log_run as log_run
         rows = [r for r in agg.get("rows", []) if r.get("metrics")]
         metrics = {f"{r['detector']}@{r['capacity']}.ring_recovery":
                    r["metrics"]["ring_recovery_rate"]["mean"] for r in rows
@@ -117,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         metrics.update({f"shipped@{c}": v["detector"] for c, v in shipped.items()})
         run = log_run("bench", {**meta, "out": str(out)}, metrics,
                       [out / "results.json", out / "leaderboard.json"], started=started)
-        print(f"run record: {run}")
+        if run:
+            print(f"run record: {run}")
     return 0
 
 

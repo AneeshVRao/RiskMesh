@@ -13,7 +13,10 @@ import re
 import sys
 from pathlib import Path
 
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10: the project supports it, tomllib is 3.11+
+    tomllib = None
 
 ROOT = Path(__file__).resolve().parent.parent
 PASSED: list[str] = []
@@ -45,9 +48,18 @@ def test_02_scikit_learn_declared() -> None:
     check(f"02 scikit-learn declared ({_pins()['scikit-learn']})")
 
 
+def _project_310(text: str) -> dict:
+    """The two pyproject fields test 03 reads, without tomllib (Python 3.10)."""
+    floor = re.search(r'^requires-python\s*=\s*"([^"]+)"', text, re.M).group(1)
+    block = text.split("[project.optional-dependencies]", 1)[1].split("\n[", 1)[0]
+    extras = {m.group(1): re.findall(r'"([^"]+)"', m.group(2))
+              for m in re.finditer(r"^([A-Za-z0-9_-]+)\s*=\s*\[(.*?)\]", block, re.M | re.S)}
+    return {"requires-python": floor, "optional-dependencies": extras}
+
+
 def test_03_pyproject_matches_requirements() -> None:
-    data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    project = data["project"]
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    project = tomllib.loads(text)["project"] if tomllib else _project_310(text)
     assert project["requires-python"].startswith(">=3.")
     declared = {}
     for extra in project["optional-dependencies"].values():

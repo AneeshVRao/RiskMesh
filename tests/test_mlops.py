@@ -95,12 +95,30 @@ def test_03_registry_check_detects_stale() -> None:
         out = Path(t) / "registry"
         assert registry.main(["--bench", str(bench), "--out", str(out)]) == 0
         assert registry.main(["--bench", str(bench), "--out", str(out), "--check"]) == 0
+        cards = Path(t) / "cards"
+        args = ["--bench", str(bench), "--out", str(out), "--cards", str(cards)]
+        assert registry.main(args) == 0 and registry.main(args + ["--check"]) == 0
+        orphan = cards / "models" / "retired.md"
+        orphan.write_text("old card")
+        assert registry.main(args + ["--check"]) == 1, "an orphaned card must count as stale"
+        orphan.unlink()
+        r = json.loads((bench / "toy" / "results.json").read_text())
+        for rec in r["records"]:
+            if rec["detector"] == "good" and rec["seed"] == 1:
+                rec["validation"]["expected_loss"] = 90.0
+        (bench / "toy" / "results.json").write_text(json.dumps(r))
+        assert registry.main(args + ["--check"]) == 1, "changed results must count as stale"
         p = bench / "toy" / "leaderboard.json"
         lb = json.loads(p.read_text())
         lb["shipped"]["normal"]["detector"] = "worse"
         p.write_text(json.dumps(lb))
-        assert registry.main(["--bench", str(bench), "--out", str(out), "--check"]) == 1
-    _ok("03 registry --check fails when a leaderboard changed and the registry did not")
+        try:
+            registry.build(bench)
+        except ValueError as exc:
+            assert "worse" in str(exc), exc
+        else:
+            raise AssertionError("a hand-edited ship verdict must be refused")
+    _ok("03 registry --check catches stale files and orphan cards; a forged verdict is refused")
 
 
 def test_04_cards() -> None:
@@ -119,9 +137,10 @@ def test_04_cards() -> None:
 
 def test_05_gate_compare() -> None:
     from riskmesh.bench.gate import compare
+    from riskmesh.bench.gate import TOLERANCE
     base = {"detector": "edge_sgc", "dataset": "synthetic", "capacity": "normal",
             "ok_seeds": [1, 2, 3], "ring_recovery_mean": 0.70, "pr_auc_mean": 0.98,
-            "tolerance": {"ring_recovery_points": 1.0, "pr_auc": 0.01}}
+            "tolerance": dict(TOLERANCE)}
     same = {**base}
     assert compare(same, base) == []
     slightly = {**base, "ring_recovery_mean": 0.695, "pr_auc_mean": 0.975}
@@ -134,7 +153,17 @@ def test_05_gate_compare() -> None:
     assert any("seed" in f for f in compare(refused, base))
     renamed = {**base, "detector": "xgboost"}
     assert any("baseline" in f for f in compare(renamed, base))
-    _ok("05 gate compare: tolerance, refused seeds and a changed detector all fail")
+    loose = {**base, "tolerance": {"ring_recovery_points": 50.0, "pr_auc": 1.0}}
+    assert any("tolerance" in f for f in compare(worse, loose)), "baseline may not set tolerance"
+    env = {"python": "3.13.0", "packages": {"numpy": "2.4.5"}}
+    exact_base = {**base, "environment": env}
+    tiny = {**slightly, "environment": env}
+    assert compare(tiny, exact_base), "same libraries: any drop is a regression"
+    assert compare({**base, "environment": env}, exact_base) == []
+    other = {**slightly, "environment": {"python": "3.12.0", "packages": {"numpy": "2.4.5"}}}
+    assert compare(other, exact_base) == [], "other library builds get the tolerance"
+    _ok("05 gate compare: exact on the same libraries, fixed tolerance otherwise; "
+        "refused seeds, a changed detector and an edited tolerance fail")
 
 
 def test_06_gate_catches_a_worse_model() -> None:
@@ -148,7 +177,6 @@ def test_06_gate_catches_a_worse_model() -> None:
     seeds = [1, 2, 3, 4, 5, 6]
     with tempfile.TemporaryDirectory() as t:
         good = evaluate("edge_sgc", seeds, frozen_dir=Path(t))
-        good["tolerance"] = {"ring_recovery_points": 1.0, "pr_auc": 0.01}
         assert compare(evaluate("edge_sgc", seeds, frozen_dir=Path(t)), good) == []
 
         def worse():  # a deliberate regression: no edge types, no propagation

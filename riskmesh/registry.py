@@ -114,9 +114,9 @@ def _candidates(records: list[dict], shipped: dict, capacity: str) -> list[dict]
         if det == pick:
             c["stage"] = "shipped"
             runner = next((e for e in eligible if e["detector"] != det), None)
-            why = (f"lowest mean validation loss relative to {shipped.get('reference')} "
-                   f"({pick_loss:.3f})")
-            if runner:
+            why = (f"lowest mean validation loss relative to {shipped.get('reference')}"
+                   + (f" ({pick_loss:.3f})" if pick_loss is not None else ""))
+            if runner and pick_loss is not None:
                 rl = runner["mean_relative_validation_loss"]
                 gap = "a tie broken by lower complexity" if rl == pick_loss else \
                     f"{(rl / pick_loss - 1) * 100:.0f}% higher" if pick_loss else "higher"
@@ -130,9 +130,12 @@ def _candidates(records: list[dict], shipped: dict, capacity: str) -> list[dict]
                            + (f", {ratio:.2f}x the shipped model's" if ratio else ""))
         else:
             c["stage"] = "refused"
-            c["reason"] = (f"not admitted on every seed the reference was scored on "
-                           f"(scored {len(ok)} of {len(seeds)}; "
-                           + ", ".join(f"{k} {v}" for k, v in sorted(statuses.items())) + ")")
+            counts = ", ".join(f"{k} {v}" for k, v in sorted(statuses.items()))
+            if t and "loss is 0" in (t.get("reason") or ""):
+                c["reason"] = f"not eligible: {t['reason']} ({counts})"
+            else:
+                c["reason"] = (f"not admitted on every seed the reference was scored on "
+                               f"(scored {len(ok)} of {len(seeds)}; {counts})")
         out.append(c)
     order = {"shipped": 0, "candidate": 1, "refused": 2}
     return sorted(out, key=lambda c: (order[c["stage"]], c["rank"] or 999, c["detector"]))
@@ -170,6 +173,23 @@ def build(bench: Path = BENCH) -> dict[str, Any]:
                                   "leaderboard.json": _sha(d / "leaderboard.json")}
         shipped_all = board.get("shipped") or {}
         reference = next((s.get("reference") for s in shipped_all.values()), "hand_weighted")
+        # Recompute the ship rule from the records instead of trusting the
+        # verdict stored in leaderboard.json, so a hand-edited verdict cannot
+        # pass --check. leaderboard is standard library only, like this module.
+        from .bench.leaderboard import shipped_model
+        caps = sorted({r.get("capacity") for r in records if r.get("capacity")})
+        for cap in caps:
+            try:
+                fresh = shipped_model(records, cap, reference)
+            except ValueError:
+                fresh = None
+            stored = shipped_all.get(cap)
+            if fresh and (not stored or stored.get("detector") != fresh["detector"]):
+                raise ValueError(f"{d.name} {cap}: leaderboard.json ships "
+                                 f"{(stored or {}).get('detector')} but the ship rule on "
+                                 f"results.json picks {fresh['detector']}")
+            if fresh:
+                shipped_all[cap] = fresh
         reg["data"][d.name] = _data_summary(d.name, board, records, reference)
         reg["datasets"][d.name] = {
             cap: {"shipped": s.get("detector"), "reference": s.get("reference"),
@@ -324,6 +344,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.check:
         stale = [str(p) for p, text in files.items()
                  if not p.is_file() or p.read_text(encoding="utf-8") != text]
+        if a.cards:
+            stale += [f"{p} (no longer generated; delete it)"
+                      for p in sorted(Path(a.cards).glob("*/*.md")) if p not in files]
         if stale:
             print("registry is stale; run `python -m riskmesh.registry --cards docs/cards` "
                   "and commit:\n  " + "\n  ".join(stale))
@@ -332,6 +355,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     for p, text in files.items():
         _write(p, text)
+    if a.cards:
+        for p in sorted(Path(a.cards).glob("*/*.md")):
+            if p not in files:
+                p.unlink()
+                print(f"removed card that is no longer generated: {p}")
     for ds, caps in reg["datasets"].items():
         print(f"{ds}: " + ", ".join(f"{cap} -> {e['shipped']}" for cap, e in caps.items()))
     return 0
