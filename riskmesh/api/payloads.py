@@ -373,7 +373,13 @@ def benchmark(arts: Artifacts) -> dict:
         # test split at its already-frozen threshold selects nothing.
         "bootstrap_ci": arts.json["bootstrap_ci.json"],
         "weight_search": {
-            "gates": wp["gates"],
+            # RM-H2: the dataset-difficulty check and the model-admission rule
+            # are two separate things now; serve both, plus the frozen winner
+            # so the UI never has to assume which policy won.
+            "admission_rule": wp["admission_rule"],
+            "dataset_difficulty": wp["dataset_difficulty"],
+            "winner": wp["winner"],
+            "winner_threshold": wp["winner_threshold"],
             "candidates": [
                 {"policy": c["policy"],
                  "panel_verdict": c["panel_verdict"],

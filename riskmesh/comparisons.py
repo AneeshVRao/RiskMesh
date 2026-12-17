@@ -247,37 +247,56 @@ def _read_frozen(name: str) -> dict:
 def _tier2_xgboost_row() -> dict:
     """PRD baseline 6: 'XGBoost scorer, if Tier 2 is completed'.
 
-    Tier 2 has NO feasible candidate: all four configurations
-    (xgboost_protocol.md) were refused by the panel or difficulty gate before
-    any held-out read was permitted. G5 requires this row render as an
-    explicit refusal -- not be silently dropped, and not be given a fabricated
-    metric to fill the gap left by a read that never happened.
+    Sourced verbatim from `xgboost_policy.json`. Before the RM-H2 fix the old
+    combined gate refused every XGBoost candidate for separating the classes
+    TOO well, so this row rendered as an explicit refusal. The dataset check
+    and the model-admission rule are now separate (see costmodel.py), so a
+    winner can exist; when it does, its own frozen held-out block is reported
+    here exactly like the Tier 3 row. When none is admitted the row still
+    renders as an explicit refusal (G5) -- never dropped, never given a
+    fabricated metric.
     """
     xg = _read_frozen("xgboost_policy.json")
-    assert xg["winner"] is None, (
-        "xgboost_policy.json now records a winner -- this row was written "
-        "for the no-feasible-candidate case and must be updated to report "
-        "it, not silently reused"
-    )
-    return {
+    base = {
         "baseline": "xgboost_scorer",
         "tier": 2,
         "protocol": "xgboost_protocol.md",
         "source": "experiments/xgboost_policy.json",
         "uses_graph": "no (tabular signals only)",
-        "description": "XGBoost over the same eight signals, gated by the "
-                       "identical non-triviality panel and difficulty bar the "
-                       "weight search was held to.",
-        "feasible": False,
-        "status": "refused -- no feasible candidate, no held-out read taken",
+        "description": "XGBoost over the same eight signals, held to the same "
+                       "model-admission rule as the weight search.",
         "candidates_tried": len(xg["candidates"]),
         "infeasible": xg["infeasible"],
         "refusal_reasons": {
             c["policy"]: {"refused_by": c["refused_by"], "reason": c["reason"]}
-            for c in xg["candidates"]
+            for c in xg["candidates"] if not c.get("feasible")
         },
-        "held_out": None,
         "held_out_hard_negatives_only": None,
+    }
+    if xg["winner"] is None:
+        return {
+            **base,
+            "feasible": False,
+            "status": "refused -- no feasible candidate, no held-out read taken",
+            "held_out": None,
+        }
+    ho = xg["held_out"]
+    return {
+        **base,
+        "feasible": True,
+        "status": "admitted -- frozen winner read once on the test split",
+        "winner": xg["winner"],
+        "threshold": xg["winner_threshold"],
+        "held_out": {
+            "threshold": xg["winner_threshold"],
+            "precision": ho["precision"], "recall": ho["recall"], "f1": ho["f1"],
+            "false_positive_rate": ho["false_positive_rate"],
+            "tp": ho["tp"], "fp": ho["fp"], "tn": ho["tn"], "fn": ho["fn"],
+            "expected_loss": ho["expected_loss"],
+            "review_rate": ho["review_rate"],
+            "rings_recovered": ho["rings_recovered"],
+            "rings_in_test": ho["rings_in_test"],
+        },
     }
 
 
@@ -390,8 +409,8 @@ def _per_ring_type_recall(
 
 def baseline_report(cfg: Config, txns: list[Txn], graph: Graph,
                     cands: list[Candidate], labels: list[Label]) -> dict:
-    """The seven PRD row-63 baselines, each frozen then read once (or, for
-    Tier 2, explicitly refused with no read at all -- see G5)."""
+    """The seven PRD row-63 baselines, each frozen then read once (Tier 2 is
+    an explicit refusal row only if no XGBoost candidate is admitted -- G5)."""
     validation = [c for c in cands if c.split == "validation"]
     test = [c for c in cands if c.split == "test"]
     design_ids = {c.component_id for c in cands if c.split in DESIGN_SPLITS}

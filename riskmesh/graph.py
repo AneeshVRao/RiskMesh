@@ -169,6 +169,6 @@ if __name__ == "__main__":
     print(f"components (>=2)   {len(g.components)}  singletons dropped {g.dropped_singletons}")
     print(f"largest component  {largest} accounts ({share:.1%}, bound {cfg.max_largest_component_share:.0%})")
     print(f"size distribution  {sorted(Counter(c.size for c in g.components).items())}")
-    print(f"capped nodes       " + ", ".join(f"{k}={len(v)}" for k, v in g.capped.items()))
+    print("capped nodes       " + ", ".join(f"{k}={len(v)}" for k, v in g.capped.items()))
     print(f"NAT IPs capped     {len(nat_capped)}/{n_nat}")
     print("phase 4 checks ok")

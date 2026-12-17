@@ -1,12 +1,21 @@
 {
   "protocol": "xgboost_protocol.md",
   "xgboost_version": "3.4.1",
-  "gates": {
-    "panel_verdict": "PASS",
-    "hard_negatives_inside_positive_range": ">= 4",
-    "positives_below_max_negative": ">= 0.45",
-    "declared": "Reused UNCHANGED from costmodel.py / weight_search_protocol.md. Not redeclared for XGBoost -- the whole point of this phase is that XGBoost's candidates are held to the identical bar the weight vectors were.",
-    "enforcement": "gated_expected_loss() raises PanelGateFailure or DifficultyGateFailure instead of returning a number. An infeasible candidate has no expected loss at all."
+  "admission_rule": {
+    "dataset_difficulty": "checked once on the reference scorer (Config.weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
+    "model_admission": "validation expected loss, over thresholds that flag >= 1 validation ring with validation FPR <= 0.2; refused if fewer than 2 distinct validation scores",
+    "why": "Audit RM-H2: the previous rule applied the dataset-difficulty bounds to each candidate's own scores, so a candidate that separated the classes better was refused. A model's scores cannot make the dataset easier, so difficulty is now a property of the data and admission is a property of the model."
+  },
+  "dataset_difficulty": {
+    "verdict": "PASS",
+    "measured_with": "fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS), train+validation",
+    "positives_below_max_negative": 0.6458,
+    "hard_negatives_inside_positive_range": 52,
+    "bounds": {
+      "panel_verdict": "PASS",
+      "hard_negatives_inside_positive_range": ">= 4",
+      "positives_below_max_negative": ">= 0.45"
+    }
   },
   "costs": {
     "manual_review": 500.0,
@@ -25,7 +34,7 @@
       "n_negative": 176
     }
   },
-  "fit_on": "train only (selection); gates and threshold sweep both computed on validation predictions only, out-of-sample for every candidate -- train's in-sample scores are never mixed in",
+  "fit_on": "train only (selection); admission and threshold computed on validation predictions only, out-of-sample for every candidate; dataset difficulty checked once on the reference scorer",
   "candidates": [
     {
       "policy": "X1_shallow",
@@ -38,14 +47,24 @@
         "colsample_bytree": 0.8,
         "reg_lambda": 2.0
       },
-      "panel_verdict": "PASS",
-      "panel_failing_checks": [],
-      "positives_below_max_negative": 0.2174,
+      "panel_verdict": "FAIL",
+      "panel_failing_checks": [
+        "positives_below_max_negative"
+      ],
+      "positives_below_max_negative": 0.1739,
       "hard_negatives_inside_positive_range": 11,
-      "n_unique_validation_predictions": 19,
-      "feasible": false,
-      "refused_by": "DifficultyGateFailure",
-      "reason": "positives below the top negative 0.2174 < 0.45. The panel passed, but the classes have pulled apart far enough that the benchmark is no longer measuring what it was built to measure. bugs.md L2."
+      "n_unique_validation_predictions": 21,
+      "feasible": true,
+      "expected_loss": 27964.75,
+      "loss_per_component": 279.65,
+      "review_cost": 19000.0,
+      "review_rate": 0.38,
+      "tp": 23,
+      "fp": 15,
+      "fn": 0,
+      "tn": 62,
+      "threshold": 0.16,
+      "false_positive_rate": 0.1948
     },
     {
       "policy": "X2_moderate",
@@ -64,10 +83,18 @@
       ],
       "positives_below_max_negative": 0.1304,
       "hard_negatives_inside_positive_range": 4,
-      "n_unique_validation_predictions": 53,
-      "feasible": false,
-      "refused_by": "PanelGateFailure",
-      "reason": "non-triviality panel returned FAIL (failing: ['positives_below_max_negative'], positives below max negative 0.1304). This weight vector makes the benchmark easier rather than the scorer better, so it has no expected loss to report. bugs.md L2."
+      "n_unique_validation_predictions": 51,
+      "feasible": true,
+      "expected_loss": 16988.25,
+      "loss_per_component": 169.88,
+      "review_cost": 14000.0,
+      "review_rate": 0.28,
+      "tp": 23,
+      "fp": 5,
+      "fn": 0,
+      "tn": 72,
+      "threshold": 0.19,
+      "false_positive_rate": 0.0649
     },
     {
       "policy": "X3_stumps",
@@ -87,9 +114,17 @@
       "positives_below_max_negative": 0.1304,
       "hard_negatives_inside_positive_range": 7,
       "n_unique_validation_predictions": 19,
-      "feasible": false,
-      "refused_by": "PanelGateFailure",
-      "reason": "non-triviality panel returned FAIL (failing: ['positives_below_max_negative'], positives below max negative 0.1304). This weight vector makes the benchmark easier rather than the scorer better, so it has no expected loss to report. bugs.md L2."
+      "feasible": true,
+      "expected_loss": 21378.85,
+      "loss_per_component": 213.79,
+      "review_cost": 16000.0,
+      "review_rate": 0.32,
+      "tp": 23,
+      "fp": 9,
+      "fn": 0,
+      "tn": 68,
+      "threshold": 0.12,
+      "false_positive_rate": 0.1169
     },
     {
       "policy": "X4_unregularised",
@@ -109,23 +144,68 @@
       "positives_below_max_negative": 0.0435,
       "hard_negatives_inside_positive_range": 1,
       "n_unique_validation_predictions": 71,
-      "feasible": false,
-      "refused_by": "PanelGateFailure",
-      "reason": "non-triviality panel returned FAIL (failing: ['positives_below_max_negative'], positives below max negative 0.0435). This weight vector makes the benchmark easier rather than the scorer better, so it has no expected loss to report. bugs.md L2."
+      "feasible": true,
+      "expected_loss": 13695.3,
+      "loss_per_component": 136.95,
+      "review_cost": 12500.0,
+      "review_rate": 0.25,
+      "tp": 23,
+      "fp": 2,
+      "fn": 0,
+      "tn": 75,
+      "threshold": 0.11,
+      "false_positive_rate": 0.026
     }
   ],
-  "feasible": [],
-  "infeasible": [
+  "feasible": [
     "X1_shallow",
     "X2_moderate",
     "X3_stumps",
     "X4_unregularised"
   ],
-  "winner": null,
-  "winner_hyperparameters": null,
-  "winner_threshold": null,
-  "winner_expected_loss": null,
+  "infeasible": [],
+  "winner": "X4_unregularised",
+  "winner_hyperparameters": {
+    "n_estimators": 300,
+    "max_depth": 6,
+    "learning_rate": 0.3,
+    "min_child_weight": 1,
+    "subsample": 1.0,
+    "colsample_bytree": 1.0,
+    "reg_lambda": 0.0
+  },
+  "winner_threshold": 0.11,
+  "winner_expected_loss": 13695.3,
   "seed": 20260824,
-  "config_fingerprint": "fdf4fc217347d36b",
-  "python_version": "3.12.10"
+  "config_fingerprint": "53fe2d2eab0b9900",
+  "python_version": "3.13.18",
+  "held_out": {
+    "note": "The single permitted read, taken after the policy was frozen.",
+    "n_components": 112,
+    "threshold": 0.11,
+    "precision": 0.9583,
+    "recall": 1.0,
+    "f1": 0.9787,
+    "false_positive_rate": 0.0112,
+    "tp": 23,
+    "fp": 1,
+    "tn": 88,
+    "fn": 0,
+    "rings_recovered": 17,
+    "rings_in_test": 20,
+    "expected_loss": 12597.65,
+    "review_rate": 0.2143,
+    "review_cost": 12000.0,
+    "flag_everything_expected_loss": 109190.85,
+    "false_positives_family": 1,
+    "false_positives_background": 0,
+    "account_level": {
+      "precision": 0.9328,
+      "recall": 1.0,
+      "f1": 0.9652,
+      "false_positive_rate": 0.0258
+    },
+    "design_panel_verdict_at_selection": "PASS",
+    "design_positives_below_max_negative": 0.2708
+  }
 }

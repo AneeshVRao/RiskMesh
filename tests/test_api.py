@@ -194,6 +194,12 @@ def test_06_payloads_carry_the_frozen_headline(a: Artifacts) -> None:
     assert len(b["weight_search"]["candidates"]) == 5
     refused = [c for c in b["weight_search"]["candidates"] if not c["feasible"]]
     assert len(refused) == len(wp["infeasible"]), (refused, wp["infeasible"])
+    # RM-H2: the dataset check and the model-admission rule are reported
+    # separately, and the payload names the frozen winner instead of the UI
+    # assuming it is always A_baseline.
+    assert b["weight_search"]["winner"] == wp["winner"]
+    assert b["weight_search"]["admission_rule"] == wp["admission_rule"]
+    assert b["weight_search"]["dataset_difficulty"]["verdict"] == "PASS"
     check(f"06 metrics / threshold-analysis / benchmark carry the frozen headline "
           f"figures (three-way {ho['expected_loss']:,.2f} vs binary "
           f"{ho['binary_baseline_same_rows']['expected_loss']:,.2f}; "
@@ -318,8 +324,16 @@ def test_10_task7_additions_served_verbatim(a: Artifacts) -> None:
                           "transaction_level", "ring_score",
                           "xgboost_scorer", "gnn_scorer"], base_names
     tier2 = next(r for r in b["baselines"]["baselines"] if r["baseline"] == "xgboost_scorer")
-    assert tier2["feasible"] is False and tier2["held_out"] is None
-    assert "refused" in tier2["status"]
+    xg = a.json["xgboost_policy.json"]
+    if xg["winner"] is not None:
+        # RM-H2: once the admission rule stops refusing the better-separating
+        # model, the Tier 2 row must report the frozen winner's own read.
+        assert tier2["feasible"] is True, tier2
+        assert tier2["winner"] == xg["winner"]
+        assert tier2["held_out"]["f1"] == xg["held_out"]["f1"]
+    else:
+        assert tier2["feasible"] is False and tier2["held_out"] is None
+        assert "refused" in tier2["status"]
 
     ci = b["bootstrap_ci"]
     assert ci == a.json["bootstrap_ci.json"], "benchmark() must serve bootstrap_ci verbatim"
@@ -339,7 +353,7 @@ def test_10_task7_additions_served_verbatim(a: Artifacts) -> None:
         ["flag_nothing", "flag_everything", "binary", "three_way"]
 
     check(f"10 benchmark()/threshold-analysis serve the seven-row baseline "
-          f"table (Tier 2 refused, Tier 3 present), the {len(sweep['grid'])}-row "
+          f"table (Tier 2 and Tier 3 from their frozen records), the {len(sweep['grid'])}-row "
           f"threshold sweep with all six columns, and bootstrap_ci verbatim")
 
 

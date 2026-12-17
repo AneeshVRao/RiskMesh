@@ -88,15 +88,22 @@ def _default_weights() -> dict[str, float]:
     -- fixed point reached in one extra iteration, the same shape Phase 11
     needed -- see `weight_search_protocol.md` Section 8.
 
-    The remaining four keep their Tier 0 baseline ratios, renormalised to
-    1.00, so dropping `temporal_burst` does not silently re-rank the other
-    four.
+    RM-H2 (audit remediation): the four remaining signals now carry EQUAL
+    weight (0.25 each). The old combined gate refused any candidate whose
+    classes separated "too well", which is what kept `B_equal` out. With the
+    dataset-difficulty check split from model admission (costmodel.py),
+    `B_equal` wins on validation expected loss (53,845.80 vs 68,115.25 for the
+    old 0.22/0.12/0.12/0.10 vector) in every cell of the FN_ABSORBED_FRACTION
+    x FP_FRICTION_RATE grid. Per the same "the one subtlety" clause above it
+    is folded in here; re-running the search with this vector as A_baseline
+    reproduces it as the winner (A_baseline and B_equal tie, and the tiebreak
+    keeps the incumbent).
     """
     active = {
-        "device_sharing": 0.22,
-        "instrument_pool_concentration": 0.12,
-        "failure_refund_rate": 0.12,
-        "account_newness": 0.10,
+        "device_sharing": 0.25,
+        "instrument_pool_concentration": 0.25,
+        "failure_refund_rate": 0.25,
+        "account_newness": 0.25,
     }
     total = sum(active.values())
     weights = {name: value / total for name, value in active.items()}

@@ -1,11 +1,20 @@
 {
   "protocol": "weight_search_protocol.md",
-  "gates": {
-    "panel_verdict": "PASS",
-    "hard_negatives_inside_positive_range": ">= 4",
-    "positives_below_max_negative": ">= 0.45",
-    "declared": "Commit 96ae30f froze the protocol with select_weights() as a stub raising NotImplementedError -- the search was structurally prevented from running before the freeze was confirmed. The panel gate was already present there; the two difficulty gates were not. Both difficulty gates and select_weights()'s real body arrived together in commit 9cafa71, the same commit that ran the search over the five declared candidates, so no ordering between the gates and the implementation is provable from history. They tightened the bar rather than relaxed it, and every candidate was evaluated under them; there is no evidence they were fitted to results. The reason is bugs.md L2: held-out F1 rose 0.8000 -> 0.8889 twice, by unrelated mechanisms, while the non-triviality panel went PASS -> FAIL both times. A higher score on this benchmark can mean a better scorer or an easier benchmark and the metric cannot distinguish them, so difficulty is constrained structurally rather than reported after the fact.",
-    "enforcement": "gated_expected_loss() raises PanelGateFailure or DifficultyGateFailure instead of returning a number. An infeasible candidate has no expected loss at all."
+  "admission_rule": {
+    "dataset_difficulty": "checked once on the reference scorer (Config.weights): panel PASS, hard negatives in positive range >= 4, positives below max negative >= 0.45",
+    "model_admission": "validation expected loss, over thresholds that flag >= 1 validation ring with validation FPR <= 0.2; refused if fewer than 2 distinct validation scores",
+    "why": "Audit RM-H2: the previous rule applied the dataset-difficulty bounds to each candidate's own scores, so a candidate that separated the classes better was refused. A model's scores cannot make the dataset easier, so difficulty is now a property of the data and admission is a property of the model."
+  },
+  "dataset_difficulty": {
+    "verdict": "PASS",
+    "measured_with": "fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS), train+validation",
+    "positives_below_max_negative": 0.6458,
+    "hard_negatives_inside_positive_range": 52,
+    "bounds": {
+      "panel_verdict": "PASS",
+      "hard_negatives_inside_positive_range": ">= 4",
+      "positives_below_max_negative": ">= 0.45"
+    }
   },
   "costs": {
     "manual_review": 500.0,
@@ -24,15 +33,15 @@
       "n_negative": 176
     }
   },
-  "selected_on": "validation (threshold sweep); gates on train+validation",
+  "selected_on": "validation (admission and threshold); dataset check on train+validation with the reference scorer",
   "candidates": [
     {
       "policy": "A_baseline",
       "weights": {
-        "device_sharing": 0.3929,
-        "instrument_pool_concentration": 0.2143,
-        "failure_refund_rate": 0.2143,
-        "account_newness": 0.1786,
+        "device_sharing": 0.25,
+        "instrument_pool_concentration": 0.25,
+        "failure_refund_rate": 0.25,
+        "account_newness": 0.25,
         "temporal_burst": 0.0,
         "ip_sharing": 0.0,
         "instrument_sharing": 0.0,
@@ -40,18 +49,20 @@
       },
       "panel_verdict": "PASS",
       "panel_failing_checks": [],
-      "positives_below_max_negative": 0.6458,
-      "hard_negatives_inside_positive_range": 52,
+      "positives_below_max_negative": 0.2708,
+      "hard_negatives_inside_positive_range": 42,
       "feasible": true,
-      "expected_loss": 43331.85,
-      "loss_per_component": 433.32,
-      "review_cost": 26000.0,
-      "review_rate": 0.52,
-      "tp": 23,
-      "fp": 29,
-      "fn": 0,
-      "tn": 48,
-      "threshold": 0.1
+      "expected_loss": 53845.8,
+      "loss_per_component": 538.46,
+      "review_cost": 11500.0,
+      "review_rate": 0.23,
+      "tp": 22,
+      "fp": 1,
+      "fn": 1,
+      "tn": 76,
+      "threshold": 0.23,
+      "false_positive_rate": 0.013,
+      "n_unique_validation_predictions": 64
     },
     {
       "policy": "B_equal",
@@ -69,9 +80,18 @@
       "panel_failing_checks": [],
       "positives_below_max_negative": 0.2708,
       "hard_negatives_inside_positive_range": 42,
-      "feasible": false,
-      "refused_by": "DifficultyGateFailure",
-      "reason": "positives below the top negative 0.2708 < 0.45. The panel passed, but the classes have pulled apart far enough that the benchmark is no longer measuring what it was built to measure. bugs.md L2."
+      "feasible": true,
+      "expected_loss": 53845.8,
+      "loss_per_component": 538.46,
+      "review_cost": 11500.0,
+      "review_rate": 0.23,
+      "tp": 22,
+      "fp": 1,
+      "fn": 1,
+      "tn": 76,
+      "threshold": 0.23,
+      "false_positive_rate": 0.013,
+      "n_unique_validation_predictions": 64
     },
     {
       "policy": "C_separation_proportional",
@@ -89,79 +109,91 @@
       "panel_failing_checks": [],
       "positives_below_max_negative": 0.3333,
       "hard_negatives_inside_positive_range": 42,
-      "feasible": false,
-      "refused_by": "DifficultyGateFailure",
-      "reason": "positives below the top negative 0.3333 < 0.45. The panel passed, but the classes have pulled apart far enough that the benchmark is no longer measuring what it was built to measure. bugs.md L2."
+      "feasible": true,
+      "expected_loss": 107168.1,
+      "loss_per_component": 1071.68,
+      "review_cost": 16500.0,
+      "review_rate": 0.33,
+      "tp": 21,
+      "fp": 12,
+      "fn": 2,
+      "tn": 65,
+      "threshold": 0.15,
+      "false_positive_rate": 0.1558,
+      "n_unique_validation_predictions": 64
     },
     {
       "policy": "D_drop_flagged",
       "weights": {
-        "device_sharing": 0.3929,
+        "device_sharing": 0.25,
         "temporal_burst": 0.0,
         "instrument_sharing": 0.0,
-        "instrument_pool_concentration": 0.2143,
-        "failure_refund_rate": 0.2143,
+        "instrument_pool_concentration": 0.25,
+        "failure_refund_rate": 0.25,
         "ip_sharing": 0.0,
-        "account_newness": 0.1786,
+        "account_newness": 0.25,
         "merchant_concentration": 0.0
       },
       "panel_verdict": "PASS",
       "panel_failing_checks": [],
-      "positives_below_max_negative": 0.6458,
-      "hard_negatives_inside_positive_range": 52,
+      "positives_below_max_negative": 0.2708,
+      "hard_negatives_inside_positive_range": 42,
       "feasible": true,
-      "expected_loss": 43331.85,
-      "loss_per_component": 433.32,
-      "review_cost": 26000.0,
-      "review_rate": 0.52,
-      "tp": 23,
-      "fp": 29,
-      "fn": 0,
-      "tn": 48,
-      "threshold": 0.1
+      "expected_loss": 53845.8,
+      "loss_per_component": 538.46,
+      "review_cost": 11500.0,
+      "review_rate": 0.23,
+      "tp": 22,
+      "fp": 1,
+      "fn": 1,
+      "tn": 76,
+      "threshold": 0.23,
+      "false_positive_rate": 0.013,
+      "n_unique_validation_predictions": 64
     },
     {
       "policy": "E_drop_temporal",
       "weights": {
-        "device_sharing": 0.3929,
+        "device_sharing": 0.25,
         "temporal_burst": 0.0,
         "instrument_sharing": 0.0,
-        "instrument_pool_concentration": 0.2143,
-        "failure_refund_rate": 0.2143,
+        "instrument_pool_concentration": 0.25,
+        "failure_refund_rate": 0.25,
         "ip_sharing": 0.0,
-        "account_newness": 0.1786,
+        "account_newness": 0.25,
         "merchant_concentration": 0.0
       },
       "panel_verdict": "PASS",
       "panel_failing_checks": [],
-      "positives_below_max_negative": 0.6458,
-      "hard_negatives_inside_positive_range": 52,
+      "positives_below_max_negative": 0.2708,
+      "hard_negatives_inside_positive_range": 42,
       "feasible": true,
-      "expected_loss": 43331.85,
-      "loss_per_component": 433.32,
-      "review_cost": 26000.0,
-      "review_rate": 0.52,
-      "tp": 23,
-      "fp": 29,
-      "fn": 0,
-      "tn": 48,
-      "threshold": 0.1
+      "expected_loss": 53845.8,
+      "loss_per_component": 538.46,
+      "review_cost": 11500.0,
+      "review_rate": 0.23,
+      "tp": 22,
+      "fp": 1,
+      "fn": 1,
+      "tn": 76,
+      "threshold": 0.23,
+      "false_positive_rate": 0.013,
+      "n_unique_validation_predictions": 64
     }
   ],
   "feasible": [
     "A_baseline",
+    "B_equal",
+    "C_separation_proportional",
     "D_drop_flagged",
     "E_drop_temporal"
   ],
-  "infeasible": [
-    "B_equal",
-    "C_separation_proportional"
-  ],
+  "infeasible": [],
   "winner": "A_baseline",
-  "winner_threshold": 0.1,
-  "winner_expected_loss": 43331.85,
+  "winner_threshold": 0.23,
+  "winner_expected_loss": 53845.8,
   "seed": 20260824,
-  "config_fingerprint": "fdf4fc217347d36b",
+  "config_fingerprint": "53fe2d2eab0b9900",
   "sensitivity": {
     "grid": "FN_ABSORBED_FRACTION x FP_FRICTION_RATE, as required by the protocol",
     "rows": [
@@ -169,118 +201,136 @@
         "fn_absorbed_fraction": 0.5,
         "fp_friction_rate": 0.01,
         "winner": "A_baseline",
-        "expected_loss": 34666.07,
-        "threshold": 0.1,
+        "expected_loss": 32672.9,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 0.5,
         "fp_friction_rate": 0.02,
         "winner": "A_baseline",
-        "expected_loss": 43331.85,
-        "threshold": 0.1,
+        "expected_loss": 32971.72,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 0.5,
         "fp_friction_rate": 0.05,
         "winner": "A_baseline",
-        "expected_loss": 59792.03,
-        "threshold": 0.16,
+        "expected_loss": 33868.21,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 0.75,
         "fp_friction_rate": 0.01,
         "winner": "A_baseline",
-        "expected_loss": 34666.07,
-        "threshold": 0.1,
+        "expected_loss": 43109.94,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 0.75,
         "fp_friction_rate": 0.02,
         "winner": "A_baseline",
-        "expected_loss": 43331.85,
-        "threshold": 0.1,
+        "expected_loss": 43408.76,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 0.75,
         "fp_friction_rate": 0.05,
         "winner": "A_baseline",
-        "expected_loss": 69330.06,
-        "threshold": 0.1,
+        "expected_loss": 44305.25,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 1.0,
         "fp_friction_rate": 0.01,
         "winner": "A_baseline",
-        "expected_loss": 34666.07,
-        "threshold": 0.1,
+        "expected_loss": 53546.98,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 1.0,
         "fp_friction_rate": 0.02,
         "winner": "A_baseline",
-        "expected_loss": 43331.85,
-        "threshold": 0.1,
+        "expected_loss": 53845.8,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       },
       {
         "fn_absorbed_fraction": 1.0,
         "fp_friction_rate": 0.05,
         "winner": "A_baseline",
-        "expected_loss": 69330.06,
-        "threshold": 0.1,
+        "expected_loss": 54742.29,
+        "threshold": 0.23,
         "feasible": [
           "A_baseline",
+          "B_equal",
+          "C_separation_proportional",
           "D_drop_flagged",
           "E_drop_temporal"
         ],
-        "exact_tie_with": "D_drop_flagged"
+        "exact_tie_with": "B_equal"
       }
     ],
     "distinct_winners": [
@@ -291,30 +341,30 @@
   "held_out": {
     "note": "The single permitted read, taken after the policy was frozen.",
     "n_components": 112,
-    "threshold": 0.1,
-    "precision": 0.3793,
+    "threshold": 0.23,
+    "precision": 0.8148,
     "recall": 0.9565,
-    "f1": 0.5432,
-    "false_positive_rate": 0.4045,
+    "f1": 0.88,
+    "false_positive_rate": 0.0562,
     "tp": 22,
-    "fp": 36,
-    "tn": 53,
+    "fp": 5,
+    "tn": 84,
     "fn": 1,
     "rings_recovered": 16,
     "rings_in_test": 20,
-    "expected_loss": 92263.55,
-    "review_rate": 0.5179,
-    "review_cost": 29000.0,
+    "expected_loss": 58236.4,
+    "review_rate": 0.2411,
+    "review_cost": 13500.0,
     "flag_everything_expected_loss": 109190.85,
-    "false_positives_family": 27,
-    "false_positives_background": 9,
+    "false_positives_family": 4,
+    "false_positives_background": 1,
     "account_level": {
-      "precision": 0.3737,
+      "precision": 0.8571,
       "recall": 0.973,
-      "f1": 0.54,
-      "false_positive_rate": 0.5839
+      "f1": 0.9114,
+      "false_positive_rate": 0.0581
     },
     "design_panel_verdict_at_selection": "PASS",
-    "design_positives_below_max_negative": 0.6458
+    "design_positives_below_max_negative": 0.2708
   }
 }

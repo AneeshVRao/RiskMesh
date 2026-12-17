@@ -1,4 +1,4 @@
-"""XGBoost scorer over the linear scorer's own 8 signals, gated identically.
+"""XGBoost scorer over the linear scorer's own 8 signals, admitted on validation loss.
 
 The protocol is described in `xgboost_protocol.md`, written and committed
 before this module ran against real data, exactly as `weight_search_protocol.md`
@@ -15,11 +15,13 @@ fitting signal. `bugs.md` L2 already showed this failure mode on a linear
 scorer twice; a tree ensemble that can carve arbitrary axis-aligned regions is
 a strictly easier way to find it.
 
-So this module reuses `costmodel.panel_verdict()` and its two difficulty
-bounds UNCHANGED -- no new, more permissive bar for XGBoost's candidates.
-`costmodel.gated_expected_loss()` still raises `PanelGateFailure` or
-`DifficultyGateFailure` instead of returning a number; an infeasible candidate
-here gets no F1, exactly as an infeasible weight vector gets none.
+Audit RM-H2 (Dec 2026): this module used to reuse the weight search's
+difficulty bounds on each XGBoost candidate's own validation scores, which
+refused candidates for separating rings from families well. Admission now
+follows `costmodel.admit_and_select()`: validation expected loss over
+thresholds that keep validation FPR <= `MAX_VALIDATION_FPR`, refusing only
+degenerate output (`ModelAdmissionFailure`). Dataset difficulty is checked
+once with the reference scorer (`costmodel.dataset_difficulty_check()`).
 
 Two further guarantees, both structural rather than remembered:
 
@@ -48,13 +50,13 @@ import xgboost
 
 from .config import SIGNALS, Config
 from .costmodel import (
+    ADMISSION_RULE,
     DESIGN_SPLITS,
-    MIN_HARD_NEGATIVES_IN_RANGE,
-    MIN_POSITIVES_BELOW_MAX_NEGATIVE,
     DesignSplitViolation,
-    PanelGateFailure,
-    gated_expected_loss,
+    _admission_row,
+    dataset_difficulty_check,
     panel_verdict,
+    reference_design,
 )
 from .evaluate import Candidate
 
@@ -146,7 +148,7 @@ def _score_with(model: xgboost.XGBClassifier,
 
 def select_xgboost_model(cfg: Config, design: list[Candidate],
                          costs: dict[str, Any]) -> dict[str, Any]:
-    """Score every candidate configuration behind all three gates.
+    """Admit and threshold every candidate configuration on validation.
 
     Takes design candidates as its whole input and asserts it received
     nothing else, in the same shape as `select_weights()`. Each candidate is
@@ -161,8 +163,8 @@ def select_xgboost_model(cfg: Config, design: list[Candidate],
     at all. No path through this function reaches the test split, and no fit
     inside it ever sees a validation or test label.
 
-    Feasibility is checked before expected loss, not alongside it: an
-    infeasible candidate never receives a number to be compared against.
+    A refused candidate (degenerate output) never receives a number to be
+    compared against.
     """
     if not all(c.split in DESIGN_SPLITS for c in design):
         raise DesignSplitViolation(
@@ -171,6 +173,8 @@ def select_xgboost_model(cfg: Config, design: list[Candidate],
         )
     train = [c for c in design if c.split == FIT_SPLIT]
     assert train, "no train-split candidates to fit on"
+
+    difficulty = dataset_difficulty_check(cfg, reference_design(cfg))
 
     results: list[dict[str, Any]] = []
     for name, hyperparams in CANDIDATES.items():
@@ -199,21 +203,7 @@ def select_xgboost_model(cfg: Config, design: list[Candidate],
             # than leaving both failure modes to look identical.
             "n_unique_validation_predictions": n_unique_preds,
         }
-        best: dict[str, Any] | None = None
-        try:
-            for i in range(101):
-                t = i / 100.0
-                loss = gated_expected_loss(cfg, validation, t, costs)
-                if best is None or loss["expected_loss"] < best["expected_loss"]:
-                    best = {**loss, "threshold": t}
-        except PanelGateFailure as exc:
-            row["feasible"] = False
-            row["refused_by"] = type(exc).__name__
-            row["reason"] = str(exc)
-        else:
-            assert best is not None
-            row["feasible"] = True
-            row.update(best)
+        _admission_row(validation, costs, row)
         results.append(row)
 
     feasible = [r for r in results if r["feasible"]]
@@ -229,29 +219,13 @@ def select_xgboost_model(cfg: Config, design: list[Candidate],
     return {
         "protocol": "xgboost_protocol.md",
         "xgboost_version": xgboost.__version__,
-        "gates": {
-            "panel_verdict": "PASS",
-            "hard_negatives_inside_positive_range":
-                f">= {MIN_HARD_NEGATIVES_IN_RANGE}",
-            "positives_below_max_negative":
-                f">= {MIN_POSITIVES_BELOW_MAX_NEGATIVE}",
-            "declared": (
-                "Reused UNCHANGED from costmodel.py / weight_search_protocol.md. "
-                "Not redeclared for XGBoost -- the whole point of this phase is "
-                "that XGBoost's candidates are held to the identical bar the "
-                "weight vectors were."
-            ),
-            "enforcement": (
-                "gated_expected_loss() raises PanelGateFailure or "
-                "DifficultyGateFailure instead of returning a number. An "
-                "infeasible candidate has no expected loss at all."
-            ),
-        },
+        "admission_rule": ADMISSION_RULE,
+        "dataset_difficulty": difficulty,
         "costs": costs,
-        "fit_on": "train only (selection); gates and threshold sweep both "
+        "fit_on": "train only (selection); admission and threshold "
                   "computed on validation predictions only, out-of-sample "
-                  "for every candidate -- train's in-sample scores are never "
-                  "mixed in",
+                  "for every candidate; dataset difficulty checked once on "
+                  "the reference scorer",
         "candidates": results,
         "feasible": [r["policy"] for r in feasible],
         "infeasible": [r["policy"] for r in results if not r["feasible"]],

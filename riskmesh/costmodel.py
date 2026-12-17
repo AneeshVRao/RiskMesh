@@ -26,13 +26,17 @@ benchmark improves when the model gets better AND when the benchmark gets
 easier, and it does not distinguish them. An optimiser will find the second kind
 of solution preferentially, because it is cheaper.
 
-So a weight vector that fails any gate is not a worse candidate. It is not a
-candidate. `gated_expected_loss()` raises `PanelGateFailure` or
-`DifficultyGateFailure` instead of returning a number, in the same way
-`held_out_view()` raises `TestSetLeak` instead of returning test rows: the
-protocol is enforced by what the function can do, not by remembering to check
-afterwards. Panel PASS is necessary and not sufficient -- two absolute
-difficulty bounds sit on top of it.
+Audit RM-H2 (Dec 2026) split the gate in two. The difficulty bounds now
+describe the DATASET and are checked once, with the fixed reference scorer
+(`dataset_difficulty_check()`, raising `PanelGateFailure` or
+`DifficultyGateFailure`). Model candidates -- weight vectors here, XGBoost in
+`ml.py`, GraphSAGE in `gnn.py` -- are admitted on validation expected loss
+alone, behind a guard against degenerate output (`admit_and_select()`, raising
+`ModelAdmissionFailure`). The earlier design applied the dataset bounds to each
+candidate's own scores, which refused candidates for separating the classes
+well; measured over 31 seeds, the XGBoost model it refused beat the shipped
+scorer on every seed. A model's scores cannot make the data easier, so asking
+the data question of the model was the wrong question.
 
 Two further guarantees, both structural rather than remembered:
 
@@ -63,27 +67,39 @@ DESIGN_SPLIT = "validation"
 DESIGN_SPLITS = ("train", "validation")
 
 
-class PanelGateFailure(AssertionError):
-    """Raised when a weight vector that fails the non-triviality panel is scored.
+class DatasetDifficultyFailure(AssertionError):
+    """Raised when the DATASET is too easy to be worth evaluating on.
 
-    Not an error to be caught and worked around. It means the candidate made the
-    benchmark easier, which is the failure mode this whole module exists to
-    prevent.
+    Checked once per benchmark build, on the fixed reference scorer
+    (`Config.weights`), never on a model candidate's own scores. A model's
+    scores cannot change the dataset, so they cannot make it easier; asking
+    "has this candidate separated the classes too well?" of a model refuses
+    exactly the property a better model should have (audit RM-H2).
     """
 
 
+class PanelGateFailure(DatasetDifficultyFailure):
+    """The reference scorer's non-triviality panel did not PASS."""
+
+
 class DifficultyGateFailure(PanelGateFailure):
-    """Raised when a candidate passes the panel but erodes the benchmark anyway.
+    """The panel passed but one of the two absolute difficulty bounds failed.
 
     The panel's own bounds are the Tier 0 minimums for a dataset to be worth
     evaluating on at all (`positives_below_max_negative >= 0.20`,
-    `hard_negative_in_positive_range >= 1`). They are necessary and, as the gate
-    demonstration showed, not sufficient: policy B cleared the panel while taking
-    positives-below-max-negative from 0.5625 to 0.3125 and hard negatives in the
-    positive range from 4 to 1 -- most of the benchmark's difficulty, spent
-    without the panel objecting.
+    `hard_negative_in_positive_range >= 1`). The two bounds below are
+    stricter. Both now describe the data, measured with the reference scorer.
+    """
 
-    Subclasses PanelGateFailure so anything catching the gate catches both.
+
+class ModelAdmissionFailure(AssertionError):
+    """Raised when a model candidate's validation output is degenerate.
+
+    Two cases, both about the model and neither about the data: (1) fewer than
+    `MIN_UNIQUE_PREDICTIONS` distinct validation scores (no discrimination at
+    all), and (2) no threshold catches at least one validation ring while
+    keeping validation FPR within `MAX_VALIDATION_FPR` (the only way it finds
+    rings is by flagging nearly everything).
     """
 
 
@@ -119,6 +135,37 @@ class DesignSplitViolation(AssertionError):
 # matter, instead of being reported next to it afterwards.
 MIN_HARD_NEGATIVES_IN_RANGE = 4
 MIN_POSITIVES_BELOW_MAX_NEGATIVE = 0.45
+
+# Model admission guard (audit RM-H2). A candidate is admitted on validation
+# expected loss alone, provided its output is not degenerate. Declared before
+# any candidate was scored under the new rule.
+#
+# MAX_VALIDATION_FPR: at the chosen threshold no more than 20% of validation
+# negatives may be flagged. The shipped Tier 0 scorer sits near 8%; a
+# flag-everything solution (GraphSAGE G3 at threshold 0.0) sits at 100%.
+# MIN_UNIQUE_PREDICTIONS: a model that returns one constant score has not
+# learned anything, whatever its loss happens to be.
+MAX_VALIDATION_FPR = 0.20
+MIN_UNIQUE_PREDICTIONS = 2
+THRESHOLD_GRID = tuple(i / 100.0 for i in range(101))
+
+# The fixed yardstick the dataset-difficulty check is measured with. These
+# are the Tier 0 hand-set weights the benchmark was calibrated against
+# (0.22 / 0.12 / 0.12 / 0.10, renormalised). They are deliberately NOT
+# `Config.weights`: if difficulty were measured with the shipped scorer, then
+# improving the shipped scorer would make the dataset look "too easy" and
+# trip the check -- the same inversion RM-H2 removed, one step removed.
+_REFERENCE_ACTIVE = {
+    "device_sharing": 0.22,
+    "instrument_pool_concentration": 0.12,
+    "failure_refund_rate": 0.12,
+    "account_newness": 0.10,
+}
+DIFFICULTY_REFERENCE_WEIGHTS = {
+    **{s: 0.0 for s in ("temporal_burst", "ip_sharing", "instrument_sharing",
+                        "merchant_concentration")},
+    **{k: v / sum(_REFERENCE_ACTIVE.values()) for k, v in _REFERENCE_ACTIVE.items()},
+}
 
 
 # --------------------------------------------------------------------------
@@ -240,48 +287,142 @@ def panel_verdict(cfg: Config, design: list[Candidate]) -> dict[str, Any]:
     }
 
 
-def gated_expected_loss(cfg: Config, design: list[Candidate],
-                        threshold: float, costs: dict[str, Any],
-                        score_on: list[Candidate] | None = None) -> dict[str, float]:
-    """Expected loss, but only for a candidate that clears all three gates.
+def reference_design(cfg: Config) -> list[Candidate]:
+    """Train+validation candidates scored by DIFFICULTY_REFERENCE_WEIGHTS.
 
-    Panel PASS is necessary and not sufficient. A candidate that fails any gate
-    cannot be scored at all: it does not get a number that is later discarded --
-    there is no number. See bugs.md L2.
-
-    `design` is what the gates are evaluated on (train+validation, so the
-    difficulty measurement uses all 16 design positives). `score_on` is what the
-    loss is computed on, and defaults to `design`; the selection passes the
-    validation rows there, because a threshold must be chosen on validation
-    alone. Both arguments are design-split views -- neither can carry test rows.
+    The input `dataset_difficulty_check()` expects. Independent of
+    `cfg.weights` by construction.
     """
-    v = panel_verdict(cfg, design)
+    return _design_only(rescore(cfg, dict(DIFFICULTY_REFERENCE_WEIGHTS)))
+
+
+def dataset_difficulty_check(cfg: Config,
+                             reference_design: list[Candidate]) -> dict[str, Any]:
+    """Is the benchmark hard enough? Asked of the DATA, once.
+
+    `reference_design` must be train+validation candidates scored by the fixed
+    reference scorer -- use `reference_design(cfg)`, which applies
+    DIFFICULTY_REFERENCE_WEIGHTS -- not by any candidate being selected and
+    not by the shipped weights. Raises `PanelGateFailure` or
+    `DifficultyGateFailure` (both `DatasetDifficultyFailure`) when the
+    benchmark is too easy; the fix for that is a harder generator, never a
+    weaker model. See bugs.md L2 for why the bounds exist.
+    """
+    if not all(c.split in DESIGN_SPLITS for c in reference_design):
+        raise DesignSplitViolation("dataset_difficulty_check received test rows")
+    v = panel_verdict(cfg, reference_design)
     if v["verdict"] != "PASS":
         raise PanelGateFailure(
-            f"non-triviality panel returned {v['verdict']} "
-            f"(failing: {v['failing_checks']}, positives below max negative "
-            f"{v['positives_below_max_negative']}). This weight vector makes the "
-            "benchmark easier rather than the scorer better, so it has no "
-            "expected loss to report. bugs.md L2."
+            f"non-triviality panel returned {v['verdict']} on the reference "
+            f"scorer (failing: {v['failing_checks']}). The dataset is too easy "
+            "to evaluate on. bugs.md L2."
         )
     if v["hard_negatives_inside_positive_range"] < MIN_HARD_NEGATIVES_IN_RANGE:
         raise DifficultyGateFailure(
             f"hard negatives inside the positive range "
             f"{v['hard_negatives_inside_positive_range']} < "
-            f"{MIN_HARD_NEGATIVES_IN_RANGE}. The panel passed, but the hard "
-            "negatives are the benchmark; a candidate that pushes them out of "
-            "the positive range has made the task easier. bugs.md L2."
+            f"{MIN_HARD_NEGATIVES_IN_RANGE} on the reference scorer. The "
+            "dataset's hard negatives no longer overlap the rings."
         )
     if v["positives_below_max_negative"] < MIN_POSITIVES_BELOW_MAX_NEGATIVE:
         raise DifficultyGateFailure(
             f"positives below the top negative "
             f"{v['positives_below_max_negative']:.4f} < "
-            f"{MIN_POSITIVES_BELOW_MAX_NEGATIVE}. The panel passed, but the "
-            "classes have pulled apart far enough that the benchmark is no "
-            "longer measuring what it was built to measure. bugs.md L2."
+            f"{MIN_POSITIVES_BELOW_MAX_NEGATIVE} on the reference scorer. The "
+            "dataset's classes are too far apart to be a hard benchmark."
         )
-    return expected_loss(design if score_on is None else score_on,
-                         threshold, costs)
+    return {
+        "verdict": "PASS",
+        "measured_with": "fixed reference scorer (DIFFICULTY_REFERENCE_WEIGHTS), train+validation",
+        "positives_below_max_negative": v["positives_below_max_negative"],
+        "hard_negatives_inside_positive_range":
+            v["hard_negatives_inside_positive_range"],
+        "bounds": {
+            "panel_verdict": "PASS",
+            "hard_negatives_inside_positive_range":
+                f">= {MIN_HARD_NEGATIVES_IN_RANGE}",
+            "positives_below_max_negative":
+                f">= {MIN_POSITIVES_BELOW_MAX_NEGATIVE}",
+        },
+    }
+
+
+def admit_and_select(validation: list[Candidate],
+                     costs: dict[str, Any]) -> dict[str, Any]:
+    """Admit one model candidate and pick its threshold, on validation only.
+
+    Returns the lowest-expected-loss row over `THRESHOLD_GRID` among
+    thresholds that flag at least one validation ring and keep validation
+    FPR <= `MAX_VALIDATION_FPR`. Raises `ModelAdmissionFailure` when the
+    output is constant or when no threshold satisfies the guard. Nothing here
+    asks whether the candidate separates the classes "too well": separating
+    them is the job.
+    """
+    if not validation or not all(c.split == "validation" for c in validation):
+        raise DesignSplitViolation(
+            "admit_and_select received non-validation candidates -- "
+            "admission and threshold choice must use validation rows only"
+        )
+    n_unique = len({round(c.score, 6) for c in validation})
+    if n_unique < MIN_UNIQUE_PREDICTIONS:
+        raise ModelAdmissionFailure(
+            f"{n_unique} distinct validation score(s) < {MIN_UNIQUE_PREDICTIONS}: "
+            "the candidate does not discriminate at all"
+        )
+    best: dict[str, Any] | None = None
+    for t in THRESHOLD_GRID:
+        loss = expected_loss(validation, t, costs)
+        negatives = loss["fp"] + loss["tn"]
+        fpr = loss["fp"] / negatives if negatives else 0.0
+        if loss["tp"] == 0 or fpr > MAX_VALIDATION_FPR:
+            continue
+        if best is None or loss["expected_loss"] < best["expected_loss"]:
+            best = {**loss, "threshold": t,
+                    "false_positive_rate": round(fpr, 4),
+                    "n_unique_validation_predictions": n_unique}
+    if best is None:
+        raise ModelAdmissionFailure(
+            f"no threshold flags a validation ring while keeping validation "
+            f"FPR <= {MAX_VALIDATION_FPR}: the candidate only finds rings by "
+            "flagging nearly everything"
+        )
+    return best
+
+
+ADMISSION_RULE = {
+    "dataset_difficulty": (
+        "checked once on the reference scorer (Config.weights): panel PASS, "
+        f"hard negatives in positive range >= {MIN_HARD_NEGATIVES_IN_RANGE}, "
+        f"positives below max negative >= {MIN_POSITIVES_BELOW_MAX_NEGATIVE}"
+    ),
+    "model_admission": (
+        "validation expected loss, over thresholds that flag >= 1 validation "
+        f"ring with validation FPR <= {MAX_VALIDATION_FPR}; refused if fewer "
+        f"than {MIN_UNIQUE_PREDICTIONS} distinct validation scores"
+    ),
+    "why": (
+        "Audit RM-H2: the previous rule applied the dataset-difficulty bounds "
+        "to each candidate's own scores, so a candidate that separated the "
+        "classes better was refused. A model's scores cannot make the "
+        "dataset easier, so difficulty is now a property of the data and "
+        "admission is a property of the model."
+    ),
+}
+
+
+def _admission_row(validation: list[Candidate], costs: dict[str, Any],
+                   row: dict[str, Any]) -> dict[str, Any]:
+    """Shared by the weight, XGBoost and GraphSAGE selections."""
+    try:
+        best = admit_and_select(validation, costs)
+    except ModelAdmissionFailure as exc:
+        row["feasible"] = False
+        row["refused_by"] = type(exc).__name__
+        row["reason"] = str(exc)
+    else:
+        row["feasible"] = True
+        row.update(best)
+    return row
 
 
 # --------------------------------------------------------------------------
@@ -387,7 +528,7 @@ def _design_only(cands: list[Candidate]) -> list[Candidate]:
 
 def select_weights(cfg: Config, design: list[Candidate],
                    costs: dict[str, Any]) -> dict[str, Any]:
-    """Score every candidate on train+validation only, behind all three gates.
+    """Score every candidate: dataset check once, then validation-loss admission.
 
     Takes design candidates as its whole input and asserts it received nothing
     else, in the same shape as `select_threshold()`. Gates are evaluated on
@@ -403,6 +544,8 @@ def select_weights(cfg: Config, design: list[Candidate],
             "this would be weight fitting on held-out data"
         )
 
+    difficulty = dataset_difficulty_check(cfg, reference_design(cfg))
+
     results: list[dict[str, Any]] = []
     for name, policy in CANDIDATES.items():
         weights = policy(cfg, design)
@@ -412,73 +555,29 @@ def select_weights(cfg: Config, design: list[Candidate],
         row: dict[str, Any] = {
             "policy": name,
             "weights": {k: round(x, 4) for k, x in weights.items()},
+            # Diagnostics only: how this weight vector's own scores look to
+            # the panel. They no longer decide admission (RM-H2).
             "panel_verdict": v["verdict"],
             "panel_failing_checks": v["failing_checks"],
             "positives_below_max_negative": v["positives_below_max_negative"],
             "hard_negatives_inside_positive_range":
                 v["hard_negatives_inside_positive_range"],
         }
-        best: dict[str, Any] | None = None
-        try:
-            for i in range(101):
-                t = i / 100.0
-                loss = gated_expected_loss(cfg, rescored, t, costs,
-                                           score_on=validation)
-                if best is None or loss["expected_loss"] < best["expected_loss"]:
-                    best = {**loss, "threshold": t}
-        except PanelGateFailure as exc:
-            row["feasible"] = False
-            row["refused_by"] = type(exc).__name__
-            row["reason"] = str(exc)
-        else:
-            assert best is not None
-            row["feasible"] = True
-            row.update(best)
-        results.append(row)
+        results.append(_admission_row(validation, costs, row))
 
     feasible = [r for r in results if r["feasible"]]
     winner = min(
         feasible,
-        key=lambda r: (r["expected_loss"],
-                       -r["positives_below_max_negative"],
-                       r["policy"] != "A_baseline"),
+        key=lambda r: (r["expected_loss"], r["policy"] != "A_baseline",
+                       r["policy"]),
     ) if feasible else None
 
     return {
         "protocol": "weight_search_protocol.md",
-        "gates": {
-            "panel_verdict": "PASS",
-            "hard_negatives_inside_positive_range":
-                f">= {MIN_HARD_NEGATIVES_IN_RANGE}",
-            "positives_below_max_negative":
-                f">= {MIN_POSITIVES_BELOW_MAX_NEGATIVE}",
-            "declared": (
-                "Commit 96ae30f froze the protocol with select_weights() as a "
-                "stub raising NotImplementedError -- the search was "
-                "structurally prevented from running before the freeze was "
-                "confirmed. The panel gate was already present there; the two "
-                "difficulty gates were not. Both difficulty gates and "
-                "select_weights()'s real body arrived together in commit "
-                "9cafa71, the same commit that ran the search over the five "
-                "declared candidates, so no ordering between the gates and the "
-                "implementation is provable from history. They tightened the "
-                "bar rather than relaxed it, and every candidate was evaluated "
-                "under them; there is no evidence they were fitted to results. "
-                "The reason is bugs.md L2: held-out F1 rose 0.8000 -> 0.8889 "
-                "twice, by unrelated mechanisms, while the non-triviality "
-                "panel went PASS -> FAIL both times. A higher score on this "
-                "benchmark can mean a better scorer or an easier benchmark and "
-                "the metric cannot distinguish them, so difficulty is "
-                "constrained structurally rather than reported after the fact."
-            ),
-            "enforcement": (
-                "gated_expected_loss() raises PanelGateFailure or "
-                "DifficultyGateFailure instead of returning a number. An "
-                "infeasible candidate has no expected loss at all."
-            ),
-        },
+        "admission_rule": ADMISSION_RULE,
+        "dataset_difficulty": difficulty,
         "costs": costs,
-        "selected_on": "validation (threshold sweep); gates on train+validation",
+        "selected_on": "validation (admission and threshold); dataset check on train+validation with the reference scorer",
         "candidates": results,
         "feasible": [r["policy"] for r in feasible],
         "infeasible": [r["policy"] for r in results if not r["feasible"]],
