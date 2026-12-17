@@ -62,6 +62,24 @@ rather than aspirational — see each file's own dependency-decision comment.
 
 ---
 
+## Benchmark leaderboard (RiskMesh-Bench)
+
+`python -m riskmesh.bench --seeds 30` runs every detector through one protocol on seeds 1-30 and writes
+`experiments/bench/synthetic/LEADERBOARD.md` (plus `results.json` and `leaderboard.json`). Each detector is fitted on the
+training days, its threshold is chosen on the validation days and frozen to `out/bench/` before the test days are read.
+
+The threshold follows an **analyst capacity**: the largest share of validation components the team can review.
+`tight` = 20%, `normal` = 30% (the default; it reproduces the shipped threshold 0.23), `generous` = 50%.
+`legacy_fpr_0.20` keeps the old fixed 0.20 false-positive cap for reproducing older figures.
+
+At `normal` capacity over 29 scored seeds (one seed is refused by the dataset-difficulty check), XGBoost recovers
+69.1% of test rings [95% interval 66.8-71.5] against 64.1% for the hand-weighted scorer, with F1 0.900 against 0.819.
+The ship rule (lowest mean validation expected loss, ties to the simpler model) picks XGBoost at all three capacities;
+the hand-weighted scorer stays as the explainable baseline.
+
+Options: `--detectors xgboost,hand_weighted`, `--capacities normal`, `--start 1`, `--out DIR`.
+Roadmap and status: [docs/roadmap/BACKLOG.md](docs/roadmap/BACKLOG.md).
+
 ## What it does
 
 A ring is not a transaction. It is a set of accounts wired together by shared

@@ -1,0 +1,69 @@
+# RiskMesh roadmap backlog
+
+Source of truth for what is left. Vision and acceptance criteria: [VISION.md](VISION.md). Progress log: [PROGRESS.md](PROGRESS.md).
+
+Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
+
+## M0 Close the remediation
+| Item | Status | Evidence / note |
+|---|---|---|
+| Ship-model decision recorded (XGBoost default, hand-weighted scorer as explainable baseline) | done | VISION.md section 6, bench shipped-model rule picks XGBoost at all three capacities |
+| MIT licence | done | `LICENSE`, commit c006949 |
+| Merge fix/audit-remediation into main | done | merge commit 6a1b0d6, CI green on c006949 |
+| Tag v1.0 | blocked | Tag pushes are refused by the build sandbox's proxy (HTTP 403). Aneesh: `git tag -a v1.0 6a1b0d6 -m "RiskMesh v1.0" && git push origin v1.0` |
+
+## M1 Benchmark foundation
+| Item | Status | Evidence / note |
+|---|---|---|
+| Common task (`BenchDataset`) | done | `riskmesh/bench/task.py` |
+| Detector interface + 7 detectors | done | `riskmesh/bench/detectors.py` |
+| Result-file format `riskmesh-bench/result@1` with frozen choices | done | `riskmesh/bench/protocol.py` |
+| Capacity-based threshold (tight 20%, normal 30%, generous 50% review rate) replacing the fixed 0.20 FPR cap | done | `riskmesh/bench/capacity.py`; `normal` reproduces threshold 0.23 |
+| Existing results reproduce through the interface | done | `tests/test_bench.py` check 06 (16/20, F1 0.880; XGBoost X2_moderate 17/20, F1 0.958) |
+| One command prints the leaderboard with seeds and intervals | done | `python -m riskmesh.bench --seeds 30` |
+| Train-only degree caps (RM-M1) and re-freeze | todo | `graph.py` caps hubs using all transactions |
+
+## M2 IBM AML adapter
+| Item | Status | Evidence / note |
+|---|---|---|
+| Adapter for the IBM AML CSV format (HI-Small, LI-Small) with fixture tests | todo | |
+| Real data download | blocked | Kaggle needs an account; Hugging Face mirror is refused by the sandbox proxy. Aneesh: download HI-Small_Trans.csv and LI-Small_Trans.csv into `data/ibm_aml/` |
+
+## M3 Simulator v2
+| Item | Status |
+|---|---|
+| Scale knobs small / medium / large | todo |
+| Typologies: mule chains (fan-in, fan-out), account-takeover clusters, slow rings, device-rotation rings, adversarial drift, legitimate bursts | todo |
+| Pre-registered ip_sharing experiment (D5) | todo |
+| 30-seed medium scale run with CI width at most half of today's | todo |
+
+## M4 Elliptic2 and stronger graph models
+| Item | Status |
+|---|---|
+| Elliptic2 adapter (fixtures; data needs his download) | todo |
+| Edge-aware GNN, subgraph model, ablations | todo |
+| Findings write-up, negative results first | todo |
+
+## M5 MLOps
+| Item | Status |
+|---|---|
+| Experiment tracking, model registry with admission gate as promotion | todo |
+| Data and model cards | todo |
+| CI benchmark gate that fails a deliberately worse model | todo |
+| Python version matrix, Tier 0 stdlib-only job | todo |
+
+## M6 Live demo
+| Item | Status |
+|---|---|
+| Replay stream, incremental union-find graph, online scoring | todo |
+| Latency and time-to-detection metrics | todo |
+| Analyst queue, drift panel, optional broker | todo |
+
+## M7 Release
+| Item | Status |
+|---|---|
+| Write-up and README rebuild | todo |
+| PyPI release, public blog, hosted demo | blocked: public posts need Aneesh's yes |
+
+## Local environment limits (not product blockers)
+- PyTorch cannot be installed in the build sandbox (download.pytorch.org refused by the proxy). GraphSAGE checks run in GitHub CI, which installs torch.

@@ -1,0 +1,8 @@
+# RiskMesh roadmap progress log
+
+Newest first. Each entry says what changed and how it was checked.
+
+## 2026-12-17
+- M1: built `riskmesh.bench` (task, detectors, protocol, capacity, leaderboard, CLI). `tests/test_bench.py` 10/10 checks pass locally (GraphSAGE check skipped without torch).
+- M1: 30-seed synthetic leaderboard (29 seeds scored, 1 refused by the dataset-difficulty check). At normal capacity XGBoost recovers 69.1% of rings [66.8, 71.5] vs 64.1% for the hand-weighted scorer, F1 0.900 vs 0.819, and beats it on 20 seeds, loses 1, ties 8. The validation-loss rule ships XGBoost at tight, normal and generous capacity.
+- M0: merged fix/audit-remediation (via release/v1.0, adds MIT licence) into main as 6a1b0d6. CI green on the merged head. Tag v1.0 created locally; pushing tags is refused by the sandbox proxy, so the tag is left for Aneesh.
