@@ -207,15 +207,54 @@ def best_f1_over_thresholds(values: list[float], actual: list[bool]) -> float:
 # --------------------------------------------------------------------------
 
 
-def select_threshold(cfg: Config, validation: list[Candidate]) -> tuple[float, dict]:
+def select_threshold(cfg: Config, validation: list[Candidate],
+                     costs: dict) -> tuple[float, dict]:
     """Pick the operating threshold on VALIDATION candidates only.
+
+    D4 / PRD Must-have "Threshold optimization": the threshold minimises
+    expected validation loss under the documented cost model (`costs`, from
+    `costmodel.derive_costs()` on design rows), behind the same admission
+    guard every model is held to -- at least one ring flagged and validation
+    FPR <= MAX_VALIDATION_FPR. It does NOT maximise F1; the F1 at the chosen
+    point is recorded for reference only.
 
     Takes validation candidates as its whole input. There is no parameter
     through which test data could reach it -- the protocol is enforced by the
     signature, not by remembering to be careful.
     """
+    from .costmodel import MAX_VALIDATION_FPR, admit_and_select
+
     assert all(c.split == "validation" for c in validation), (
         "select_threshold received non-validation candidates -- "
+        "this would be threshold fitting on held-out data"
+    )
+    row = admit_and_select(validation, costs)
+    best_t = float(row["threshold"])
+    meta = {
+        "threshold": best_t,
+        "selection_metric": "expected_loss",
+        "selected_on": "validation",
+        "validation_components": len(validation),
+        "validation_expected_loss": row["expected_loss"],
+        "validation_false_positive_rate": row["false_positive_rate"],
+        "admission_guard": f"tp >= 1 and validation FPR <= {MAX_VALIDATION_FPR}",
+        "validation_f1_at_threshold": round(float(score_at(validation, best_t)["f1"]), 4),
+        "costs": {k: costs[k] for k in ("manual_review", "false_negative", "false_positive")},
+        "seed": cfg.seed,
+        "config_fingerprint": cfg.fingerprint(),
+        "python_version": sys.version.split()[0],
+    }
+    return best_t, meta
+
+
+def select_threshold_by_f1(cfg: Config, validation: list[Candidate]) -> tuple[float, dict]:
+    """The pre-D4 rule: maximise validation F1 over the 0.01 grid.
+
+    Kept only for `experiment.py`, whose frozen E1-E6 records were produced
+    with it and must stay reproducible. Nothing shipped uses it.
+    """
+    assert all(c.split == "validation" for c in validation), (
+        "select_threshold_by_f1 received non-validation candidates -- "
         "this would be threshold fitting on held-out data"
     )
     best_t, best_f1 = 0.5, -1.0
@@ -315,12 +354,26 @@ def evaluate(cfg: Config, test: list[Candidate], labels: list[Label],
     ]
     acct_conf = confusion(acct_flags)
 
+    comp = {"unit": "component", **primary,
+            **ring_recovery(cfg, test, labels, threshold)}
+    acct = {"unit": "account", "scored_accounts": len(acct_flags),
+            **acct_conf, **prf(acct_conf),
+            "note": "accounts in no candidate component are excluded"}
     return {
-        "primary": {"unit": "component", **primary,
-                    **ring_recovery(cfg, test, labels, threshold)},
-        "secondary": {"unit": "account", "scored_accounts": len(acct_flags),
-                      **acct_conf, **prf(acct_conf),
-                      "note": "accounts in no candidate component are excluded"},
+        # RM-M3: what an analyst asks first is "how many rings did we catch",
+        # then "how many abusive accounts". Component F1 is kept, but last:
+        # a ring split over two components can score two component hits and
+        # still be one ring.
+        "headline": {"order": [
+            {"metric": "ring_recovery_rate", "value": comp["ring_recovery_rate"],
+             "detail": f"{comp['rings_recovered']}/{comp['rings_in_test']} test rings"},
+            {"metric": "account_f1", "value": acct["f1"],
+             "detail": f"{acct['scored_accounts']} scored accounts"},
+            {"metric": "component_f1", "value": comp["f1"],
+             "detail": f"{comp['tp'] + comp['fn']} positive components"},
+        ]},
+        "primary": comp,
+        "secondary": acct,
         "threshold": threshold,
         "threshold_selected_on": "validation",
         "ground_truth_rule": GROUND_TRUTH_RULE,

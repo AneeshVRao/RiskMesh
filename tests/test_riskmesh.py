@@ -438,9 +438,25 @@ def test_12_to_17_pipeline(cfg: Config, run_a: dict, cands, labels) -> None:
     check(f"12 threshold persisted to threshold.json ({frozen['threshold']:.2f}, "
           f"on {frozen['validation_components']} validation components)")
 
+    # D4 (PRD Must-have): the shipped threshold minimises expected
+    # validation loss under the documented costs -- not F1 -- behind the same
+    # admission guard every model is held to.
+    assert frozen["selection_metric"] == "expected_loss", frozen["selection_metric"]
+    assert frozen["validation_false_positive_rate"] <= 0.20, frozen
+    wp = json.loads(Path("experiments/weight_policy.json").read_text(encoding="utf-8"))
+    assert frozen["threshold"] == wp["winner_threshold"], (
+        "the shipped scorer IS the weight-search winner, so its loss-selected "
+        f"threshold must match: {frozen['threshold']} vs {wp['winner_threshold']}")
+    check(f"12b threshold selected by validation expected loss "
+          f"({frozen['validation_expected_loss']:,.2f}), FPR "
+          f"{frozen['validation_false_positive_rate']} within the guard")
+
     # Recompute the validation choice independently; it must match the file.
+    from riskmesh.costmodel import derive_costs
+
     validation = [c for c in cands if c.split == "validation"]
-    recomputed, _ = select_threshold(cfg, validation)
+    costs = derive_costs([c for c in cands if c.split in ("train", "validation")])
+    recomputed, _ = select_threshold(cfg, validation, costs)
     assert abs(recomputed - frozen["threshold"]) < 1e-9, (
         f"frozen threshold {frozen['threshold']} != validation choice {recomputed}"
     )
@@ -450,6 +466,16 @@ def test_12_to_17_pipeline(cfg: Config, run_a: dict, cands, labels) -> None:
     assert abs(report["threshold"] - frozen["threshold"]) < 1e-9
     assert report["threshold_selected_on"] == "validation"
     check("14 threshold in eval_report.json equals the validation threshold")
+
+    # RM-M3: the benchmark's question is "how many rings were caught", so the
+    # report leads with ring recovery, then account-level, then component F1.
+    head = report["headline"]
+    assert [m["metric"] for m in head["order"]] == [
+        "ring_recovery_rate", "account_f1", "component_f1"], head
+    assert head["order"][0]["value"] == report["primary"]["ring_recovery_rate"]
+    assert head["order"][1]["value"] == report["secondary"]["f1"]
+    assert head["order"][2]["value"] == report["primary"]["f1"]
+    check("14b eval report leads with ring recovery, then account-level F1")
 
     test = [c for c in cands if c.split == "test"]
     p = report["primary"]

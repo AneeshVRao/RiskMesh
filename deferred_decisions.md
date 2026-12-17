@@ -279,7 +279,32 @@ Related: `weight_search_protocol.md` §4, §8, `abstention_protocol.md` §2, §8
 
 ---
 
-## D4 — OPEN — the shipped operating threshold is F1-selected, not loss-selected, contrary to a PRD Must-have
+## D4 — CLOSED (audit remediation) — the shipped operating threshold is F1-selected, not loss-selected, contrary to a PRD Must-have
+
+**Resolution (branch `fix/audit-remediation`).** `select_threshold()` now
+takes the documented costs (`costmodel.derive_costs()` on train+validation)
+and returns the threshold with the lowest **validation expected loss**,
+behind the same admission guard every model meets (at least one ring flagged,
+validation FPR <= 0.20). `out/threshold.json` now records
+`selection_metric: "expected_loss"`. The old F1 rule survives only as
+`select_threshold_by_f1()`, used by `experiment.py` so its frozen E1–E6
+records stay reproducible.
+
+Measured after the change, at the shipped seed: the loss-selected threshold is
+**0.23**, the same value the weight-search winner freezes in
+`experiments/weight_policy.json`, so the two thresholds described below are
+now one. Held-out: ring recovery 16/20, account F1 0.911, component F1 0.880,
+FPR 0.056, validation expected loss 53,845.80. The large F1 cost recorded in
+the table below came from the old, mis-gated weight search (threshold 0.10);
+with the gate fixed (RM-H2), loss and F1 agree at this seed.
+
+Across 30 seeds (`experiments/multiseed.json`) the loss rule picks lower
+thresholds than F1 would on some seeds: mean ring recovery rises from 0.607
+to 0.662, mean component F1 falls from 0.840 to 0.766. That trade is what the
+PRD asks for; it is reported, not tuned away.
+
+The original write-up is kept below as history.
+
 
 **Owner: whichever phase next revisits `out/threshold.json`. Not optional
 cleanup — this is a Must-have compliance gap, found during Task 8's

@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 from .config import SIGNALS, Config
-from .costmodel import _renormalised, rescore
+from .costmodel import _renormalised, derive_costs, rescore
 from .evaluate import (
     Candidate,
     TestSplitViolation,
@@ -466,7 +466,8 @@ def baseline_report(cfg: Config, txns: list[Txn], graph: Graph,
     # the incumbent -- the safe direction for a check whose whole job is to catch
     # this system flattering itself. On this data it costs the shipped row
     # 0.8421 -> 0.8000, and the conclusion does not depend on it either way.
-    shipped_threshold, shipped_meta = select_threshold(cfg, validation)
+    shipped_threshold, shipped_meta = select_threshold(
+        cfg, validation, derive_costs([c for c in cands if c.split in ("train", "validation")]))
     scores = {c.component_id: c.score for c in cands}
     rows.append({
         "baseline": "ring_score",
@@ -477,8 +478,9 @@ def baseline_report(cfg: Config, txns: list[Txn], graph: Graph,
         "direction": ">=",
         "validation_f1": shipped_meta["validation_f1_at_threshold"],
         "validation_components": len(validation),
-        "cutoff_protocol": "select_threshold() 0.01 grid, as shipped -- not the "
-                           "finer value sweep the four challengers get",
+        "cutoff_protocol": "select_threshold() 0.01 grid, lowest validation "
+                           "expected loss, as shipped -- not the finer F1 "
+                           "value sweep the four challengers get",
         "held_out": _read_once(test, scores, shipped_threshold, ">="),
         "held_out_hard_negatives_only": _read_once(
             _hard_negative_view(test), scores, shipped_threshold, ">="),
@@ -552,7 +554,8 @@ def _one_configuration(cfg: Config, name: str, removed: tuple[str, ...],
     validation = [c for c in cands if c.split == "validation"]
     test = [c for c in cands if c.split == "test"]
 
-    threshold, meta = select_threshold(cfg, validation)
+    costs = derive_costs([c for c in cands if c.split in ("train", "validation")])
+    threshold, meta = select_threshold(cfg, validation, costs)
     held = score_at(test, threshold)
     hard = score_at(_hard_negative_view(test), threshold)
 

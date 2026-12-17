@@ -35,6 +35,7 @@ from .costmodel import (
     DESIGN_SPLITS,
     DatasetDifficultyFailure,
     dataset_difficulty_check,
+    derive_costs,
     reference_design,
 )
 from .evaluate import build_candidates, evaluate, select_threshold
@@ -64,7 +65,8 @@ def run_seed(seed: int, base: Config | None = None) -> dict[str, Any]:
     validation = [c for c in cands if c.split == "validation"]
     test = [c for c in cands if c.split == "test"]
 
-    threshold, _ = select_threshold(cfg, validation)
+    costs = derive_costs([c for c in cands if c.split in DESIGN_SPLITS])
+    threshold, _ = select_threshold(cfg, validation, costs)
     ev = evaluate(cfg, test, labels, threshold)["primary"]
 
     design_ids = {c.component_id for c in cands if c.split in DESIGN_SPLITS}

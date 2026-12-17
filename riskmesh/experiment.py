@@ -41,7 +41,7 @@ from typing import Any
 
 from .config import SIGNALS, Config
 from .evaluate import (Candidate, _f1_of, best_f1_with_direction,
-                       build_candidates, evaluate, select_threshold)
+                       build_candidates, evaluate, select_threshold_by_f1)
 from .generate import Label, generate
 from .graph import build_graph
 from .integrity import non_triviality_panel
@@ -632,11 +632,11 @@ def run_ablation(out: Path, signal: str = "temporal_burst",
     recomputed = max(abs(_reweight(c.signals, cfg.weights) - c.score)
                      for c in full_cands)
 
-    full_thr, full_meta = select_threshold(
+    full_thr, full_meta = select_threshold_by_f1(
         cfg, [c for c in design_view(full_cands) if c.split == "validation"])
-    abl_thr, abl_meta = select_threshold(
+    abl_thr, abl_meta = select_threshold_by_f1(
         cfg, [c for c in design_view(ablated) if c.split == "validation"])
-    fix_thr, _ = select_threshold(
+    fix_thr, _ = select_threshold_by_f1(
         cfg, [c for c in design_view(fixed_arm) if c.split == "validation"])
 
     meta: dict[str, Any] = {

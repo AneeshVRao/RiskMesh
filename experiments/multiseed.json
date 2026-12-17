@@ -10,10 +10,10 @@
     "n_scored": 30,
     "difficulty_failures": [],
     "ring_score_f1": {
-      "mean": 0.84002,
-      "std": 0.049901,
-      "min": 0.7442,
-      "max": 0.9362
+      "mean": 0.765963,
+      "std": 0.078746,
+      "min": 0.5937,
+      "max": 0.913
     },
     "transaction_level_f1": {
       "mean": 0.77506,
@@ -22,15 +22,15 @@
       "max": 0.8627
     },
     "ring_recovery_rate": {
-      "mean": 0.606667,
-      "std": 0.079582,
-      "min": 0.45,
+      "mean": 0.661667,
+      "std": 0.066544,
+      "min": 0.55,
       "max": 0.8
     },
     "head_to_head": {
-      "ring_score_wins": 28,
-      "transaction_level_wins": 2,
-      "ties": 0
+      "ring_score_wins": 12,
+      "transaction_level_wins": 17,
+      "ties": 1
     }
   },
   "rows": [
@@ -38,12 +38,12 @@
       "seed": 1,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.24,
-        "f1": 0.8511,
-        "precision": 0.9091,
-        "recall": 0.8,
-        "false_positive_rate": 0.0267,
-        "rings_recovered": 11,
+        "threshold": 0.19,
+        "f1": 0.7586,
+        "precision": 0.6667,
+        "recall": 0.88,
+        "false_positive_rate": 0.1467,
+        "rings_recovered": 12,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -58,12 +58,12 @@
       "seed": 2,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.28,
-        "f1": 0.8636,
-        "precision": 1.0,
-        "recall": 0.76,
-        "false_positive_rate": 0.0,
-        "rings_recovered": 9,
+        "threshold": 0.23,
+        "f1": 0.8302,
+        "precision": 0.7857,
+        "recall": 0.88,
+        "false_positive_rate": 0.0811,
+        "rings_recovered": 11,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -78,12 +78,12 @@
       "seed": 3,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.24,
-        "f1": 0.7727,
-        "precision": 0.7391,
-        "recall": 0.8095,
-        "false_positive_rate": 0.0741,
-        "rings_recovered": 13,
+        "threshold": 0.18,
+        "f1": 0.6667,
+        "precision": 0.5128,
+        "recall": 0.9524,
+        "false_positive_rate": 0.2346,
+        "rings_recovered": 14,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -98,12 +98,12 @@
       "seed": 4,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.85,
-        "precision": 0.9444,
-        "recall": 0.7727,
-        "false_positive_rate": 0.0119,
-        "rings_recovered": 10,
+        "threshold": 0.18,
+        "f1": 0.7407,
+        "precision": 0.625,
+        "recall": 0.9091,
+        "false_positive_rate": 0.1429,
+        "rings_recovered": 13,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -138,12 +138,12 @@
       "seed": 6,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.28,
-        "f1": 0.8182,
-        "precision": 0.9474,
-        "recall": 0.72,
-        "false_positive_rate": 0.011,
-        "rings_recovered": 11,
+        "threshold": 0.23,
+        "f1": 0.8235,
+        "precision": 0.8077,
+        "recall": 0.84,
+        "false_positive_rate": 0.0549,
+        "rings_recovered": 13,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -158,12 +158,12 @@
       "seed": 7,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.28,
-        "f1": 0.85,
-        "precision": 1.0,
-        "recall": 0.7391,
-        "false_positive_rate": 0.0,
-        "rings_recovered": 13,
+        "threshold": 0.2,
+        "f1": 0.7,
+        "precision": 0.5676,
+        "recall": 0.913,
+        "false_positive_rate": 0.1818,
+        "rings_recovered": 16,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -178,11 +178,11 @@
       "seed": 8,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.9362,
-        "precision": 0.88,
+        "threshold": 0.18,
+        "f1": 0.6875,
+        "precision": 0.5238,
         "recall": 1.0,
-        "false_positive_rate": 0.0405,
+        "false_positive_rate": 0.2703,
         "rings_recovered": 16,
         "rings_in_test": 20
       },
@@ -198,12 +198,12 @@
       "seed": 9,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.24,
-        "f1": 0.8636,
-        "precision": 0.95,
-        "recall": 0.7917,
-        "false_positive_rate": 0.0096,
-        "rings_recovered": 13,
+        "threshold": 0.17,
+        "f1": 0.6349,
+        "precision": 0.5128,
+        "recall": 0.8333,
+        "false_positive_rate": 0.1827,
+        "rings_recovered": 14,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -218,12 +218,12 @@
       "seed": 10,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.24,
-        "f1": 0.8444,
-        "precision": 0.9048,
-        "recall": 0.7917,
-        "false_positive_rate": 0.0267,
-        "rings_recovered": 12,
+        "threshold": 0.21,
+        "f1": 0.7857,
+        "precision": 0.6875,
+        "recall": 0.9167,
+        "false_positive_rate": 0.1333,
+        "rings_recovered": 14,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -238,11 +238,11 @@
       "seed": 11,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.24,
-        "f1": 0.898,
-        "precision": 0.88,
+        "threshold": 0.23,
+        "f1": 0.88,
+        "precision": 0.8462,
         "recall": 0.9167,
-        "false_positive_rate": 0.0349,
+        "false_positive_rate": 0.0465,
         "rings_recovered": 14,
         "rings_in_test": 20
       },
@@ -278,12 +278,12 @@
       "seed": 13,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.7442,
-        "precision": 0.8,
-        "recall": 0.6957,
-        "false_positive_rate": 0.0465,
-        "rings_recovered": 10,
+        "threshold": 0.19,
+        "f1": 0.6786,
+        "precision": 0.5758,
+        "recall": 0.8261,
+        "false_positive_rate": 0.1628,
+        "rings_recovered": 13,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -298,12 +298,12 @@
       "seed": 14,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.26,
-        "f1": 0.7442,
-        "precision": 0.8421,
-        "recall": 0.6667,
-        "false_positive_rate": 0.0375,
-        "rings_recovered": 10,
+        "threshold": 0.16,
+        "f1": 0.5937,
+        "precision": 0.475,
+        "recall": 0.7917,
+        "false_positive_rate": 0.2625,
+        "rings_recovered": 12,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -338,12 +338,12 @@
       "seed": 16,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.7907,
-        "precision": 0.85,
-        "recall": 0.7391,
-        "false_positive_rate": 0.038,
-        "rings_recovered": 13,
+        "threshold": 0.2,
+        "f1": 0.6545,
+        "precision": 0.5625,
+        "recall": 0.7826,
+        "false_positive_rate": 0.1772,
+        "rings_recovered": 14,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -358,11 +358,11 @@
       "seed": 17,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.27,
-        "f1": 0.8636,
-        "precision": 0.95,
-        "recall": 0.7917,
-        "false_positive_rate": 0.0118,
+        "threshold": 0.22,
+        "f1": 0.8,
+        "precision": 0.7097,
+        "recall": 0.9167,
+        "false_positive_rate": 0.1059,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -378,11 +378,11 @@
       "seed": 18,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.24,
-        "f1": 0.8261,
-        "precision": 0.9048,
-        "recall": 0.76,
-        "false_positive_rate": 0.0235,
+        "threshold": 0.22,
+        "f1": 0.7692,
+        "precision": 0.7407,
+        "recall": 0.8,
+        "false_positive_rate": 0.0824,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -418,12 +418,12 @@
       "seed": 20,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.8837,
-        "precision": 0.9048,
-        "recall": 0.8636,
-        "false_positive_rate": 0.0215,
-        "rings_recovered": 13,
+        "threshold": 0.22,
+        "f1": 0.8936,
+        "precision": 0.84,
+        "recall": 0.9545,
+        "false_positive_rate": 0.043,
+        "rings_recovered": 15,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -438,12 +438,12 @@
       "seed": 21,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
-        "f1": 0.8261,
-        "precision": 0.8636,
-        "recall": 0.7917,
-        "false_positive_rate": 0.0375,
-        "rings_recovered": 11,
+        "threshold": 0.2,
+        "f1": 0.7368,
+        "precision": 0.6364,
+        "recall": 0.875,
+        "false_positive_rate": 0.15,
+        "rings_recovered": 12,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -478,11 +478,11 @@
       "seed": 23,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
-        "f1": 0.8511,
-        "precision": 0.8,
+        "threshold": 0.21,
+        "f1": 0.8,
+        "precision": 0.7143,
         "recall": 0.9091,
-        "false_positive_rate": 0.061,
+        "false_positive_rate": 0.0976,
         "rings_recovered": 14,
         "rings_in_test": 20
       },
@@ -498,12 +498,12 @@
       "seed": 24,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.27,
-        "f1": 0.8261,
-        "precision": 0.8636,
-        "recall": 0.7917,
-        "false_positive_rate": 0.0333,
-        "rings_recovered": 13,
+        "threshold": 0.2,
+        "f1": 0.7586,
+        "precision": 0.6471,
+        "recall": 0.9167,
+        "false_positive_rate": 0.1333,
+        "rings_recovered": 15,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -518,11 +518,11 @@
       "seed": 25,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.875,
-        "precision": 0.875,
-        "recall": 0.875,
-        "false_positive_rate": 0.0341,
+        "threshold": 0.22,
+        "f1": 0.8302,
+        "precision": 0.7586,
+        "recall": 0.9167,
+        "false_positive_rate": 0.0795,
         "rings_recovered": 12,
         "rings_in_test": 20
       },
@@ -538,12 +538,12 @@
       "seed": 26,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.26,
-        "f1": 0.8182,
-        "precision": 0.9474,
-        "recall": 0.72,
-        "false_positive_rate": 0.0127,
-        "rings_recovered": 9,
+        "threshold": 0.2,
+        "f1": 0.7241,
+        "precision": 0.6364,
+        "recall": 0.84,
+        "false_positive_rate": 0.1519,
+        "rings_recovered": 12,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -558,7 +558,7 @@
       "seed": 27,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
+        "threshold": 0.23,
         "f1": 0.88,
         "precision": 0.8462,
         "recall": 0.9167,
@@ -578,12 +578,12 @@
       "seed": 28,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.878,
-        "precision": 0.9474,
-        "recall": 0.8182,
-        "false_positive_rate": 0.0122,
-        "rings_recovered": 12,
+        "threshold": 0.21,
+        "f1": 0.7547,
+        "precision": 0.6452,
+        "recall": 0.9091,
+        "false_positive_rate": 0.1341,
+        "rings_recovered": 14,
         "rings_in_test": 20
       },
       "transaction_level": {
@@ -598,11 +598,11 @@
       "seed": 29,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.23,
-        "f1": 0.8519,
-        "precision": 0.8214,
+        "threshold": 0.19,
+        "f1": 0.7302,
+        "precision": 0.6216,
         "recall": 0.8846,
-        "false_positive_rate": 0.0532,
+        "false_positive_rate": 0.1489,
         "rings_recovered": 13,
         "rings_in_test": 20
       },
@@ -618,12 +618,12 @@
       "seed": 30,
       "dataset_difficulty": "PASS",
       "ring_score": {
-        "threshold": 0.25,
-        "f1": 0.9048,
-        "precision": 0.95,
-        "recall": 0.8636,
-        "false_positive_rate": 0.0115,
-        "rings_recovered": 12,
+        "threshold": 0.19,
+        "f1": 0.7778,
+        "precision": 0.6562,
+        "recall": 0.9545,
+        "false_positive_rate": 0.1264,
+        "rings_recovered": 14,
         "rings_in_test": 20
       },
       "transaction_level": {
