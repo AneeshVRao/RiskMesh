@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from riskmesh.config import SIGNALS, Config
 from riskmesh.evaluate import (
-    build_candidates,
     best_f1_with_direction,
+    build_candidates,
     confusion,
     prf,
     select_threshold,
@@ -525,10 +525,15 @@ def test_19_dataset_check_is_separate_from_model_admission(cfg, cands) -> None:
     """
     from dataclasses import replace
 
-    from riskmesh.costmodel import (MAX_VALIDATION_FPR, DatasetDifficultyFailure,
-                                    ModelAdmissionFailure, admit_and_select,
-                                    dataset_difficulty_check, derive_costs,
-                                    select_weights)
+    from riskmesh.costmodel import (
+        MAX_VALIDATION_FPR,
+        DatasetDifficultyFailure,
+        ModelAdmissionFailure,
+        admit_and_select,
+        dataset_difficulty_check,
+        derive_costs,
+        select_weights,
+    )
 
     design = [c for c in cands if c.split in ("train", "validation")]
     validation = [c for c in design if c.split == "validation"]
@@ -857,8 +862,8 @@ def test_26_threshold_sweep_has_six_columns_on_validation_only(run_a: dict) -> N
     import sys as _sys
 
     _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from riskmesh.api.artifacts import Artifacts
     from riskmesh.api import payloads
+    from riskmesh.api.artifacts import Artifacts
 
     a = Artifacts(run_a["dir"])
     sweep = payloads.threshold_analysis(a)["sweep"]

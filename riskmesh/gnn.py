@@ -307,7 +307,8 @@ def select_gnn_model(cfg: Config, design: list[Candidate], graph: Graph,
             "this would be model fitting on held-out data"
         )
     train = [c for c in design if c.split == FIT_SPLIT]
-    assert train, "no train-split candidates to fit on"
+    if not train:
+        raise DesignSplitViolation("no train-split candidates to fit on")
 
     graphs = build_component_graphs(cfg, graph)
 

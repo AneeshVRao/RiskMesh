@@ -63,7 +63,8 @@ def record(component_id: str, analyst_action: str, *, score: float, band: dict,
 def append(rec: dict, path: Path = LOG) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps(rec, separators=(",", ":"))
-    assert "\n" not in line
+    if "\n" in line:  # json.dumps escapes newlines; this guards the format
+        raise ValueError("audit record would span more than one line")
     with path.open("a", encoding="utf-8") as fh:
         fh.write(line + "\n")
         fh.flush()

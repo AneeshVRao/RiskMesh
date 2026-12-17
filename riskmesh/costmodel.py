@@ -56,6 +56,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .config import SIGNALS, Config
+from .errors import DesignSplitViolation  # noqa: F401 - re-exported
 from .evaluate import Candidate, build_candidates, score_at
 from .generate import generate
 from .graph import build_graph
@@ -107,13 +108,7 @@ class PolicyNotFrozen(AssertionError):
     """Raised when the held-out split is read before a policy is on disk."""
 
 
-class DesignSplitViolation(AssertionError):
-    """Raised when a design-only selection function receives a test row.
-
-    Subclasses AssertionError so it is still caught by callers (and tests) that
-    check for the bare assert this replaced; the guard now also fires under
-    `python -O`, which strips `assert` statements.
-    """
+# DesignSplitViolation lives in errors.py and is re-exported here.
 
 
 # --------------------------------------------------------------------------

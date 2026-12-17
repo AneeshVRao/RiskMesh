@@ -70,8 +70,11 @@ def test_01_admission_guard_refuses_degenerate_output(cfg: Config, design, graph
     """
     from dataclasses import replace as dc_replace
 
-    from riskmesh.costmodel import (MAX_VALIDATION_FPR, ModelAdmissionFailure,
-                                    admit_and_select)
+    from riskmesh.costmodel import (
+        MAX_VALIDATION_FPR,
+        ModelAdmissionFailure,
+        admit_and_select,
+    )
 
     validation = [c for c in design if c.split == "validation"]
     for label, scores in (

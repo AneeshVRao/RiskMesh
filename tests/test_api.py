@@ -21,9 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from riskmesh.abstention import three_way_stats  # noqa: E402
 from riskmesh.api import audit, bands, payloads  # noqa: E402
 from riskmesh.api.artifacts import (  # noqa: E402
+    _FINGERPRINTED,
     Artifacts,
     ArtifactsNotFrozen,
-    _FINGERPRINTED,
 )
 
 PASS = 0

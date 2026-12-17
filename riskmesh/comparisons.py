@@ -26,6 +26,7 @@ from pathlib import Path
 
 from .config import SIGNALS, Config
 from .costmodel import _renormalised, derive_costs, rescore
+from .errors import DesignSplitViolation, InvariantViolation
 from .evaluate import (
     Candidate,
     TestSplitViolation,
@@ -115,10 +116,10 @@ def _freeze_cutoff(validation: list[Candidate],
     shared-IP baseline as far weaker than it honestly is, which flatters the
     system it is meant to challenge.
     """
-    assert all(c.split == "validation" for c in validation), (
-        "_freeze_cutoff received non-validation candidates -- "
-        "this would be cutoff fitting on held-out data"
-    )
+    if not all(c.split == "validation" for c in validation):
+        raise DesignSplitViolation(
+            "_freeze_cutoff received non-validation candidates -- "
+            "this would be cutoff fitting on held-out data")
     f1, direction, cut = best_f1_with_direction(
         [values[c.component_id] for c in validation],
         [c.is_positive for c in validation],
@@ -321,10 +322,10 @@ def _tier3_graphsage_row() -> dict:
     mistake cannot happen silently again.
     """
     gs = _read_frozen("graphsage_policy.json")
-    assert gs["winner"] is not None, (
-        "graphsage_policy.json now has no winner -- this row assumes a "
-        "feasible Tier 3 candidate exists and must be updated if that changes"
-    )
+    if gs["winner"] is None:
+        raise InvariantViolation(
+            "graphsage_policy.json now has no winner -- this row assumes a "
+            "feasible Tier 3 candidate exists and must be updated if that changes")
     ho = gs["held_out"]
     wp_ho = _read_frozen("weight_policy.json")["held_out"]
     return {

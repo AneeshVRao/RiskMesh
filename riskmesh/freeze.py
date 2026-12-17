@@ -28,8 +28,8 @@ from pathlib import Path
 from typing import Any
 
 from .config import Config
+from .costmodel import CANDIDATES as WEIGHT_CANDIDATES
 from .costmodel import (
-    CANDIDATES as WEIGHT_CANDIDATES,
     DESIGN_SPLITS,
     derive_costs,
     evaluate_frozen_policy,
@@ -367,7 +367,11 @@ def _abstention_held_out(test: list[Candidate], t_lo: float, t_hi: float,
 
 def freeze_abstention(cfg: Config | None = None, weight_path: Path | None = None,
                       path: Path | None = None) -> dict[str, Any]:
-    from .abstention import evaluate_frozen_abstention_policy, freeze_abstention_policy, select_abstention_band
+    from .abstention import (
+        evaluate_frozen_abstention_policy,
+        freeze_abstention_policy,
+        select_abstention_band,
+    )
 
     cfg = cfg or Config()
     weight_path = weight_path or WEIGHT_POLICY

@@ -173,7 +173,8 @@ def select_xgboost_model(cfg: Config, design: list[Candidate],
             "this would be model fitting on held-out data"
         )
     train = [c for c in design if c.split == FIT_SPLIT]
-    assert train, "no train-split candidates to fit on"
+    if not train:
+        raise DesignSplitViolation("no train-split candidates to fit on")
 
     difficulty = dataset_difficulty_check(cfg, reference_design(cfg))
 

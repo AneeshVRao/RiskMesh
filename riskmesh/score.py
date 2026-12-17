@@ -51,6 +51,7 @@ from dataclasses import dataclass
 from typing import NamedTuple
 
 from .config import SIGNALS, Config
+from .errors import InvariantViolation
 from .generate import Txn
 from .graph import Component, Graph
 
@@ -268,7 +269,8 @@ def score_component(cfg: Config, comp: Component, ctx: ScoringContext) -> Compon
     add("merchant_concentration", round(share_m, 4), share_m,
         f"{n_m}/{n_txns} transactions at {merchant}")
 
-    assert set(sig) == set(SIGNALS), "scorer and config disagree on the signal set"
+    if set(sig) != set(SIGNALS):
+        raise InvariantViolation("scorer and config disagree on the signal set")
     score = _clip(sum(s.contribution for s in sig.values()))
 
     return ComponentScore(

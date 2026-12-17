@@ -40,8 +40,14 @@ from pathlib import Path
 from typing import Any
 
 from .config import SIGNALS, Config
-from .evaluate import (Candidate, _f1_of, best_f1_with_direction,
-                       build_candidates, evaluate, select_threshold_by_f1)
+from .evaluate import (
+    Candidate,
+    _f1_of,
+    best_f1_with_direction,
+    build_candidates,
+    evaluate,
+    select_threshold_by_f1,
+)
 from .generate import Label, generate
 from .graph import build_graph
 from .integrity import non_triviality_panel

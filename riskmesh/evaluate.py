@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import SIGNALS, Config
+from .errors import DesignSplitViolation, InvariantViolation
 from .generate import Label
 from .graph import Graph
 from .score import ComponentScore
@@ -224,10 +225,10 @@ def select_threshold(cfg: Config, validation: list[Candidate],
     """
     from .costmodel import MAX_VALIDATION_FPR, admit_and_select
 
-    assert all(c.split == "validation" for c in validation), (
-        "select_threshold received non-validation candidates -- "
-        "this would be threshold fitting on held-out data"
-    )
+    if not all(c.split == "validation" for c in validation):
+        raise DesignSplitViolation(
+            "select_threshold received non-validation candidates -- "
+            "this would be threshold fitting on held-out data")
     row = admit_and_select(validation, costs)
     best_t = float(row["threshold"])
     meta = {
@@ -253,10 +254,10 @@ def select_threshold_by_f1(cfg: Config, validation: list[Candidate]) -> tuple[fl
     Kept only for `experiment.py`, whose frozen E1-E6 records were produced
     with it and must stay reproducible. Nothing shipped uses it.
     """
-    assert all(c.split == "validation" for c in validation), (
-        "select_threshold_by_f1 received non-validation candidates -- "
-        "this would be threshold fitting on held-out data"
-    )
+    if not all(c.split == "validation" for c in validation):
+        raise DesignSplitViolation(
+            "select_threshold_by_f1 received non-validation candidates -- "
+            "this would be threshold fitting on held-out data")
     best_t, best_f1 = 0.5, -1.0
     for i in range(101):
         t = i / 100.0
@@ -342,8 +343,8 @@ def evaluate(cfg: Config, test: list[Candidate], labels: list[Label],
         raise TestSplitViolation("evaluate() got non-test candidates")
 
     primary = score_at(test, threshold)
-    assert (primary["tp"] + primary["fp"] + primary["tn"] + primary["fn"]
-            == len(test)), "confusion matrix does not account for every component"
+    if primary["tp"] + primary["fp"] + primary["tn"] + primary["fn"] != len(test):
+        raise InvariantViolation("confusion matrix does not account for every component")
 
     # Secondary unit: every account inherits its component's score. Accounts in
     # no component (graph singletons) are out of scope -- they were never
