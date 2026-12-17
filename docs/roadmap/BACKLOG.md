@@ -56,9 +56,9 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 | Item | Status | Evidence |
 |---|---|---|
 | Experiment tracking | done | `riskmesh/tracking.py`; every bench and gate run writes `out/runs/<id>/run.json` (stdlib file tracker, not MLflow, to keep the zero-dependency core) |
-| Model registry with admission gate as promotion | done | `registry/REGISTRY.md`; `tests/test_mlops.py` 02 (refused-once detector never promoted), 03 (`--check` catches a stale registry) |
+| Model registry with admission gate as promotion | done | `registry/REGISTRY.md`; `tests/test_mlops.py` 02 (refused-once detector never promoted), 03 (`--check` catches a stale registry, orphan cards and a forged ship verdict) |
 | Data and model cards | done | `docs/cards/data/`, `docs/cards/models/` |
-| CI benchmark gate that fails a deliberately worse model | done | `riskmesh/bench/gate.py`, baseline `experiments/bench/gate_baseline.json`; test 06; GitHub demo run recorded in PROGRESS |
+| CI benchmark gate that fails a deliberately worse model | done | `riskmesh/bench/gate.py`, baseline `experiments/bench/gate_baseline.json`; test 06; GitHub run 50179205680 (deliberately weakened edge_sgc) failed at the gate; branch `demo/worse-model` |
 | Python version matrix, Tier 0 stdlib-only job | done | CI `tier0` job on 3.10-3.13 with no installs; full job on 3.12 and 3.13 |
 | scipy imported directly but not declared | fixed | pinned `scipy==1.18.1` in requirements.txt and the `ml` extra |
 | Drift monitoring panel | moved to M6 | needs the live stream |
