@@ -149,7 +149,7 @@ def build_graph(cfg: Config, txns: list[Txn]) -> Graph:
 if __name__ == "__main__":
     from collections import Counter
 
-    from .generate import generate
+    from .generate import generate, nat_ip_ids
 
     cfg = Config()
     txns, _ = generate(cfg)
@@ -158,8 +158,9 @@ if __name__ == "__main__":
     n_accounts = len({t.account_id for t in txns})
     largest = max((c.size for c in g.components), default=0)
     share = largest / n_accounts
-    nat_capped = [ip for ip in g.capped["ip_id"] if ip.startswith("ip_nat")]
-    n_nat = sum(1 for ip in g.edge_counts["ip_id"] if ip.startswith("ip_nat"))
+    nat = set(nat_ip_ids(cfg))
+    nat_capped = [ip for ip in g.capped["ip_id"] if ip in nat]
+    n_nat = sum(1 for ip in g.edge_counts["ip_id"] if ip in nat)
 
     assert share < cfg.max_largest_component_share, f"giant component: {share:.1%}"
     assert len(nat_capped) == n_nat, f"only {len(nat_capped)}/{n_nat} NAT IPs capped"

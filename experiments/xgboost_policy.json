@@ -51,9 +51,9 @@
       "panel_failing_checks": [
         "positives_below_max_negative"
       ],
-      "positives_below_max_negative": 0.1739,
+      "positives_below_max_negative": 0.1304,
       "hard_negatives_inside_positive_range": 11,
-      "n_unique_validation_predictions": 21,
+      "n_unique_validation_predictions": 17,
       "feasible": true,
       "expected_loss": 27964.75,
       "loss_per_component": 279.65,
@@ -63,7 +63,7 @@
       "fp": 15,
       "fn": 0,
       "tn": 62,
-      "threshold": 0.16,
+      "threshold": 0.15,
       "false_positive_rate": 0.1948
     },
     {
@@ -82,8 +82,8 @@
         "positives_below_max_negative"
       ],
       "positives_below_max_negative": 0.1304,
-      "hard_negatives_inside_positive_range": 4,
-      "n_unique_validation_predictions": 51,
+      "hard_negatives_inside_positive_range": 3,
+      "n_unique_validation_predictions": 57,
       "feasible": true,
       "expected_loss": 16988.25,
       "loss_per_component": 169.88,
@@ -93,7 +93,7 @@
       "fp": 5,
       "fn": 0,
       "tn": 72,
-      "threshold": 0.19,
+      "threshold": 0.16,
       "false_positive_rate": 0.0649
     },
     {

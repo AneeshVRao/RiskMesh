@@ -269,7 +269,7 @@ function graphCaption(ev) {
   // Said plainly because the two panels genuinely count different things: a
   // household can show nine IP boxes here and still score 6 on ip_sharing.
   out.push("Only attributes shared by two or more accounts are drawn, capped "
-    + "infrastructure (<b>ip_nat*</b>) included. The ip_sharing signal skips "
+    + "infrastructure (shared NAT IPs) included. The ip_sharing signal skips "
     + "capped IPs, so the node count here is not the signal.");
   return out.join(" ");
 }

@@ -47,10 +47,10 @@ def contribution(weight: float, normalized: float) -> float:
 #   6. tiebreak B: lexicographically smallest component_id -- a total order, so
 #      the result cannot depend on CSV row order
 #
-# Verified over the frozen test split: yields c_a00533 -> c_a00727, zero
-# distance ties occur, and selection is identical across shuffled input. Steps 5
-# and 6 never fire on today's data; they are specified because another seed
-# could produce a tie and that is not a thing to discover at request time.
+# Verified over the frozen test split: zero distance ties occur, and
+# selection is identical across shuffled input. Steps 5 and 6 never fire on
+# today's data; they are specified because another seed could produce a tie,
+# and that is not a thing to discover at request time.
 PEER_RULE = "nearest_opposite_label_prefer_family"
 
 

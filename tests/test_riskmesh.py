@@ -237,6 +237,43 @@ def test_04_split_assignment_agrees(splits) -> None:
     check(f"04 split assignment: active_period == median period for all {len(labelled)}")
 
 
+def test_02b_ids_carry_no_label_information(txns, labels) -> None:
+    """RM-H1: entity IDs must not spell out the answer.
+
+    Before the fix, ring devices were named d_ring07, ring IPs ip_ring03,
+    ring instruments pi_ring05_*, households d_fam*/ip_fam*, NAT IPs
+    ip_nat*, and ring accounts were numbered in one contiguous block per
+    ring -- so any model that could read an ID string could find the rings
+    without looking at behaviour. Every account/device/IP/instrument ID is
+    now an opaque hash of (seed, internal name).
+    """
+    import re
+
+    pattern = {
+        "account_id": re.compile(r"^a_[0-9a-f]{10}$"),
+        "device_id": re.compile(r"^d_[0-9a-f]{10}$"),
+        "ip_id": re.compile(r"^ip_[0-9a-f]{10}$"),
+        "instrument_id": re.compile(r"^pi_[0-9a-f]{10}$"),
+    }
+    for attr, rx in pattern.items():
+        values = {getattr(t, attr) for t in txns}
+        bad = sorted(v for v in values if not rx.match(v))[:5]
+        assert not bad, f"{attr} not opaque: {bad}"
+    assert all(pattern["account_id"].match(lb.account_id) for lb in labels)
+
+    # No ring occupies a contiguous block of the sorted account list.
+    order = {a: i for i, a in enumerate(sorted({t.account_id for t in txns}))}
+    by_ring: dict[str, list[int]] = defaultdict(list)
+    for lb in labels:
+        if lb.ring_id and lb.account_id in order:
+            by_ring[lb.ring_id].append(order[lb.account_id])
+    contiguous = [r for r, pos in by_ring.items()
+                  if len(pos) > 2 and max(pos) - min(pos) == len(pos) - 1]
+    assert not contiguous, f"rings still numbered in a contiguous block: {contiguous}"
+    check(f"02b IDs are opaque hashes; no ring's accounts form a contiguous "
+          f"block ({len(by_ring)} rings checked)")
+
+
 def test_05_hygiene(cfg: Config, txns, graph) -> None:
     n_accounts = len({t.account_id for t in txns})
     largest = max((c.size for c in graph.components), default=0)
@@ -244,7 +281,10 @@ def test_05_hygiene(cfg: Config, txns, graph) -> None:
     assert share < cfg.max_largest_component_share, f"giant component: {share:.1%}"
 
     per_ip = accounts_per_attribute(txns, "ip_id")
-    nat = {ip for ip in per_ip if ip.startswith("ip_nat")}
+    from riskmesh.generate import nat_ip_ids
+
+    nat = set(nat_ip_ids(cfg)) & set(per_ip)
+    assert nat, "no NAT IPs found in the transaction stream"
     capped = set(graph.capped["ip_id"])
     assert nat <= capped, f"NAT IPs not capped: {sorted(nat - capped)}"
     check(f"05 hygiene: largest component {share:.1%} < {cfg.max_largest_component_share:.0%}, "
@@ -881,6 +921,7 @@ def main() -> int:
         test_01_determinism(cfg, run_a, run_b)
         test_01b_population_scale(cfg, txns)
         test_02_no_label_leakage(cfg, run_a)
+        test_02b_ids_carry_no_label_information(txns, labels)
         test_03_split_isolation(cands)
         test_03b_five_ring_types_present_and_split_isolated(labels)
         test_03c_every_ring_type_yields_a_positive_candidate(cands, labels)
