@@ -21,7 +21,7 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 | Capacity-based threshold (tight 20%, normal 30%, generous 50% review rate) replacing the fixed 0.20 FPR cap | done | `riskmesh/bench/capacity.py`; `normal` reproduces threshold 0.23 |
 | Existing results reproduce through the interface | done | `tests/test_bench.py` check 06 (16/20, F1 0.880; XGBoost X2_moderate 17/20, F1 0.958) |
 | One command prints the leaderboard with seeds and intervals | done | `python -m riskmesh.bench --seeds 30` |
-| Train-only degree caps (RM-M1) and re-freeze | todo | `graph.py` caps hubs using all transactions |
+| Train-only degree caps (RM-M1) and re-freeze | done | `graph.py` counts hub holders over the training window; `tests/test_graph_caps.py` 4/4; capped sets identical on 31 seeds, re-frozen weight, abstention and XGBoost records byte-identical. GraphSAGE re-freeze runs in CI only (no torch locally); its input graph is unchanged |
 
 ## M2 IBM AML adapter
 | Item | Status | Evidence / note |
@@ -56,6 +56,7 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 | Item | Status |
 |---|---|
 | Replay stream, incremental union-find graph, online scoring | todo |
+| Catch hubs that appear after training as they happen (train-only caps leave them linked) | todo |
 | Latency and time-to-detection metrics | todo |
 | Analyst queue, drift panel, optional broker | todo |
 

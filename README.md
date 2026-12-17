@@ -266,7 +266,10 @@ benchmark would measure nothing.
 2. **Degree cap.** An attribute used by more than `max_ip_degree` (12),
    `max_device_degree` (12) or `max_instrument_degree` (9) distinct accounts is
    common infrastructure and stops linking. Caps sit above the largest legitimate
-   ring or hard-negative cluster, so nothing real is capped away.
+   ring or hard-negative cluster, so nothing real is capped away. The count
+   uses the 18 training days only (audit RM-M1), and the ruling then holds in
+   every period. On the shipped seed and seeds 1-30 this caps exactly the same
+   values as counting all 30 days did, so no figure moved.
 3. **Minimum edge weight.** An account must use an attribute ≥ 2 times to link
    through it. One incidental touch should not weld two populations together.
 
