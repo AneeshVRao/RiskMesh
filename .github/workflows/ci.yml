@@ -9,13 +9,44 @@ permissions:
   contents: read
 
 jobs:
-  python:
+  # Roadmap M5: the core promises to need nothing but CPython >= 3.10, so prove
+  # it on every supported version with no pip install at all.
+  tier0:
+    name: tier0 stdlib only (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python-version }}
+      - name: Nothing beyond the standard library is installed
+        run: |
+          python -c "import importlib.util as u, sys; bad = [m for m in ('numpy', 'scipy', 'sklearn', 'xgboost', 'torch', 'fastapi') if u.find_spec(m)]; sys.exit(f'unexpected packages: {bad}' if bad else 0)"
+      - name: Reproduce the benchmark
+        run: python -m riskmesh
+      - name: Standard-library tests
+        run: |
+          for t in test_riskmesh test_api test_freeze test_graph_caps test_guards \
+                   test_multiseed test_packaging test_rescore_cache test_scoring_context test_mlops; do
+            echo "== $t"; python tests/$t.py || exit 1
+          done
+
+  python:
+    name: python full (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements.txt
       - name: Install (CPU-only torch)
@@ -33,6 +64,10 @@ jobs:
           python -m riskmesh.bench --dataset synthetic-v2 --seeds 2 --detectors hand_weighted,xgboost,xgboost:no_ip_sharing --capacities normal --out /tmp/bench --frozen-dir /tmp/bench-frozen
       - name: Tests
         run: python -m pytest -q
+      - name: Registry and cards match the committed results
+        run: python -m riskmesh.registry --cards docs/cards --check
+      - name: Benchmark gate (fails if the shipped model got worse)
+        run: python -m riskmesh.bench.gate
 
   frontend:
     runs-on: ubuntu-latest

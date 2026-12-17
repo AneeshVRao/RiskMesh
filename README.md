@@ -131,6 +131,24 @@ writes one table across datasets with paired differences ([experiments/bench/COM
 yourself; a full build takes hours and a few GB) with the official 70/10/20 split; `--dataset elliptic2-fixture` is
 the CI format check.
 
+**Running it like a production model (M5).** Four pieces, all standard library:
+
+- **Run tracking.** Every `python -m riskmesh.bench` run writes `out/runs/<id>/run.json` with the git commit (and
+  whether the tree had uncommitted changes), Python and library versions, the settings, the headline metrics and a
+  SHA-256 of each file it wrote. `python -m riskmesh.tracking` lists them. (A file tracker instead of MLflow keeps the
+  zero-dependency core; a run.json can be imported into MLflow later.)
+- **Model registry.** `python -m riskmesh.registry` turns the committed results into
+  [registry/REGISTRY.md](registry/REGISTRY.md): for each dataset and capacity, which detector is shipped and why it
+  won, which are candidates, and which are refused. Promotion is the admission gate plus the ship rule: a detector
+  refused on even one seed can never be shipped, whatever its numbers elsewhere.
+- **Data and model cards** in [docs/cards/](docs/cards/), generated from the same records, including where the
+  shipped model loses to the reference.
+- **Benchmark gate.** `python -m riskmesh.bench.gate` reruns the shipped model on seeds 1-30 and fails if ring
+  recovery drops more than 1 point or PR-AUC more than 0.01 below
+  [the committed baseline](experiments/bench/gate_baseline.json). A change meant to move the numbers has to rewrite
+  the baseline (`--update`) in the same commit, where a reviewer sees it. CI runs the gate and checks the registry is
+  current; a separate job runs Tier 0 and its tests on Python 3.10 to 3.13 with nothing installed.
+
 Roadmap and status: [docs/roadmap/BACKLOG.md](docs/roadmap/BACKLOG.md).
 
 ## What it does

@@ -1,0 +1,2624 @@
+{
+ "data": {
+  "synthetic": {
+   "base_config_fingerprint": "db6aae8bc88d56fd",
+   "dataset": "synthetic",
+   "seeds": [
+    1,
+    30
+   ],
+   "seeds_refused": [
+    9
+   ],
+   "seeds_scored": 29,
+   "test_components_mean": 107.448276,
+   "test_positive_rate_mean": 0.220039,
+   "test_rings_by_type_pooled": {
+    "device": 116,
+    "hybrid": 116,
+    "instrument": 116,
+    "ip": 116,
+    "refund": 116
+   },
+   "test_rings_mean": 20.0
+  },
+  "synthetic-drift-medium": {
+   "base_config_fingerprint": "5d19f2cbe7d2a84e",
+   "dataset": "synthetic-drift-medium",
+   "seeds": [
+    1,
+    30
+   ],
+   "seeds_refused": [],
+   "seeds_scored": 30,
+   "test_components_mean": 1180.1,
+   "test_positive_rate_mean": 0.264466,
+   "test_rings_by_type_pooled": {
+    "ato": 390,
+    "device": 1200,
+    "hybrid": 1200,
+    "instrument": 1200,
+    "ip": 1200,
+    "mule_fanin": 390,
+    "mule_fanout": 390,
+    "refund": 1200,
+    "rotation": 390,
+    "slow": 390
+   },
+   "test_rings_mean": 265.0
+  },
+  "synthetic-medium": {
+   "base_config_fingerprint": "30272eeb1890315f",
+   "dataset": "synthetic-medium",
+   "seeds": [
+    1,
+    30
+   ],
+   "seeds_refused": [],
+   "seeds_scored": 30,
+   "test_components_mean": 1086.2,
+   "test_positive_rate_mean": 0.219293,
+   "test_rings_by_type_pooled": {
+    "device": 1200,
+    "hybrid": 1200,
+    "instrument": 1200,
+    "ip": 1200,
+    "refund": 1200
+   },
+   "test_rings_mean": 200.0
+  },
+  "synthetic-v2-medium": {
+   "base_config_fingerprint": "7f1be900cbe46670",
+   "dataset": "synthetic-v2-medium",
+   "seeds": [
+    1,
+    30
+   ],
+   "seeds_refused": [],
+   "seeds_scored": 30,
+   "test_components_mean": 1176.6,
+   "test_positive_rate_mean": 0.262282,
+   "test_rings_by_type_pooled": {
+    "ato": 390,
+    "device": 1200,
+    "hybrid": 1200,
+    "instrument": 1200,
+    "ip": 1200,
+    "mule_fanin": 390,
+    "mule_fanout": 390,
+    "refund": 1200,
+    "rotation": 390,
+    "slow": 390
+   },
+   "test_rings_mean": 265.0
+  }
+ },
+ "datasets": {
+  "synthetic": {
+   "generous": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.30139221,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.301); runner-up edge_sgc:pooled_only at 0.418 (39% higher)",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.983314,
+       "ring_recovery_mean": 0.713793
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.417518567,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.418, 1.39x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.963082,
+       "ring_recovery_mean": 0.725862
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.436736139,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.437, 1.45x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.959777,
+       "ring_recovery_mean": 0.72069
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.726878758,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.727, 2.41x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.945124,
+       "ring_recovery_mean": 0.712069
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.781338185,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.781, 2.59x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.921904,
+       "ring_recovery_mean": 0.710345
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 1.000, 3.32x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.914931,
+       "ring_recovery_mean": 0.696552
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 1.011992749,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.012, 3.36x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.863376,
+       "ring_recovery_mean": 0.682759
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 2.027276139,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 2.027, 6.73x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.79141,
+       "ring_recovery_mean": 0.622414
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 3.869781115,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 3.870, 12.84x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.450428,
+       "ring_recovery_mean": 0.474138
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": 5.770701726,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 5.771, 19.15x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.335725,
+       "ring_recovery_mean": 0.339655
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 8.265416317,
+      "rank": 11,
+      "reason": "admitted on every seed; validation loss 8.265, 27.42x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.260559,
+       "ring_recovery_mean": 0.337931
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "normal": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.207419203,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.207); runner-up edge_sgc:pooled_only at 0.525 (153% higher)",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.983314,
+       "ring_recovery_mean": 0.713793
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.525052375,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.525, 2.53x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.963082,
+       "ring_recovery_mean": 0.7
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.615133054,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.615, 2.97x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.959777,
+       "ring_recovery_mean": 0.694828
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.804115771,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.804, 3.88x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.950123,
+       "ring_recovery_mean": 0.665517
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 1.000, 4.82x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.914931,
+       "ring_recovery_mean": 0.641379
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.092695424,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 1.093, 5.27x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.921904,
+       "ring_recovery_mean": 0.62931
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 1.211176687,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.211, 5.84x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.863376,
+       "ring_recovery_mean": 0.610345
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.561385704,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.561, 7.53x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.79141,
+       "ring_recovery_mean": 0.582759
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 4.446749109,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 4.447, 21.44x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.450428,
+       "ring_recovery_mean": 0.282759
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 5.8697279,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 5.870, 28.30x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.260559,
+       "ring_recovery_mean": 0.217241
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 1 of 30; dataset_difficulty_failed 1, ok 1, refused 28)",
+      "scored_seeds": 1,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 1,
+       "refused": 28
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.407911,
+       "ring_recovery_mean": 0.25
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "tight": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.735206593,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.735); runner-up edge_sgc:pooled_only at 0.833 (13% higher)",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.983314,
+       "ring_recovery_mean": 0.594828
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.833083039,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.833, 1.13x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.963082,
+       "ring_recovery_mean": 0.601724
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.877376788,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.877, 1.19x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.959777,
+       "ring_recovery_mean": 0.593103
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.879439836,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.879, 1.20x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.94965,
+       "ring_recovery_mean": 0.582759
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.898632427,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.899, 1.22x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.921904,
+       "ring_recovery_mean": 0.575862
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 1.000, 1.36x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.914931,
+       "ring_recovery_mean": 0.575862
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 1.282025474,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.282, 1.74x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.863376,
+       "ring_recovery_mean": 0.493103
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.461536502,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.462, 1.99x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.79141,
+       "ring_recovery_mean": 0.42931
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 3.250683519,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 3.251, 4.42x the shipped model's",
+      "scored_seeds": 29,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.260559,
+       "ring_recovery_mean": 0.141379
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 0 of 30; dataset_difficulty_failed 1, refused 29)",
+      "scored_seeds": 0,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "refused": 29
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": null,
+       "ring_recovery_mean": null
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 28 of 30; dataset_difficulty_failed 1, ok 28, refused 1)",
+      "scored_seeds": 28,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "dataset_difficulty_failed": 1,
+       "ok": 28,
+       "refused": 1
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.453769,
+       "ring_recovery_mean": 0.221429
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   }
+  },
+  "synthetic-drift-medium": {
+   "generous": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.185699299,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.186); runner-up edge_sgc:untyped at 0.338 (82% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.945156,
+       "ring_recovery_mean": 0.676723
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.338081276,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.338, 1.82x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.877505,
+       "ring_recovery_mean": 0.742017
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.357920505,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.358, 1.93x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.849859,
+       "ring_recovery_mean": 0.742263
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.371135252,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.371, 2.00x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.891854,
+       "ring_recovery_mean": 0.690057
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.857735972,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.858, 4.62x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.736555,
+       "ring_recovery_mean": 0.688303
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.858637328,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 0.859, 4.62x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.896476,
+       "ring_recovery_mean": 0.75358
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 0.882066336,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 0.882, 4.75x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.828257,
+       "ring_recovery_mean": 0.667303
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.995734692,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 0.996, 5.36x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.740246,
+       "ring_recovery_mean": 0.694093
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 1.000, 5.39x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.76572,
+       "ring_recovery_mean": 0.688303
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": 5.356818818,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 5.357, 28.85x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.362942,
+       "ring_recovery_mean": 0.355837
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 7.030337697,
+      "rank": 11,
+      "reason": "admitted on every seed; validation loss 7.030, 37.86x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.265348,
+       "ring_recovery_mean": 0.376473
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "normal": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.092325823,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.092); runner-up xgboost at 0.235 (154% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.945156,
+       "ring_recovery_mean": 0.650313
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.234578549,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.235, 2.54x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.892293,
+       "ring_recovery_mean": 0.582507
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.291882967,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.292, 3.16x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.877505,
+       "ring_recovery_mean": 0.60151
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.331297171,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.331, 3.59x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.849859,
+       "ring_recovery_mean": 0.560747
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.71492502,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.715, 7.74x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.736555,
+       "ring_recovery_mean": 0.465907
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.897881889,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 0.898, 9.73x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.896476,
+       "ring_recovery_mean": 0.674967
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.000, 10.83x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.76572,
+       "ring_recovery_mean": 0.483523
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 1.002252825,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.002, 10.86x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.828257,
+       "ring_recovery_mean": 0.570563
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 2.085528982,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 2.086, 22.59x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.740246,
+       "ring_recovery_mean": 0.554587
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 3.949730382,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 3.950, 42.78x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.265348,
+       "ring_recovery_mean": 0.219
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 0 of 30; refused 30)",
+      "scored_seeds": 0,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "refused": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": null,
+       "ring_recovery_mean": null
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "tight": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.8684746,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.868); runner-up edge_sgc at 0.877 (1% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.877505,
+       "ring_recovery_mean": 0.22151
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.877453564,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.877, 1.01x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.945156,
+       "ring_recovery_mean": 0.196857
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.884077301,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.884, 1.02x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.849859,
+       "ring_recovery_mean": 0.220253
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.894558277,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.895, 1.03x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.736555,
+       "ring_recovery_mean": 0.148047
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 1.000, 1.15x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.76572,
+       "ring_recovery_mean": 0.288423
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 1.053999988,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 1.054, 1.21x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.828257,
+       "ring_recovery_mean": 0.413333
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.075322736,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.075, 1.24x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.896476,
+       "ring_recovery_mean": 0.52692
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.469479944,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.469, 1.69x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.740246,
+       "ring_recovery_mean": 0.457857
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 2.332364306,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 2.332, 2.69x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.265348,
+       "ring_recovery_mean": 0.149437
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 0 of 30; refused 30)",
+      "scored_seeds": 0,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "refused": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": null,
+       "ring_recovery_mean": null
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 21 of 30; ok 21, refused 9)",
+      "scored_seeds": 21,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "ok": 21,
+       "refused": 9
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.877934,
+       "ring_recovery_mean": 0.143214
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc:untyped"
+   }
+  },
+  "synthetic-medium": {
+   "generous": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.211837861,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.212); runner-up xgboost at 0.287 (35% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.995919,
+       "ring_recovery_mean": 0.750667
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.286754434,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.287, 1.35x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.993092,
+       "ring_recovery_mean": 0.744833
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.381404437,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.381, 1.80x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.978838,
+       "ring_recovery_mean": 0.748333
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.405886596,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.406, 1.92x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.972949,
+       "ring_recovery_mean": 0.748333
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.57179018,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.572, 2.70x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.729824,
+       "ring_recovery_mean": 0.742667
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.625047535,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 0.625, 2.95x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.953297,
+       "ring_recovery_mean": 0.742167
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 0.710679634,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 0.711, 3.35x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.863562,
+       "ring_recovery_mean": 0.734833
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.000, 4.72x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.91691,
+       "ring_recovery_mean": 0.733167
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.05098619,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 1.051, 4.96x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.846711,
+       "ring_recovery_mean": 0.708333
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": 4.815346578,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 4.815, 22.73x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.338619,
+       "ring_recovery_mean": 0.354333
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 7.110465852,
+      "rank": 11,
+      "reason": "admitted on every seed; validation loss 7.110, 33.57x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.221373,
+       "ring_recovery_mean": 0.361667
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "normal": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.122940091,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.123); runner-up xgboost at 0.173 (41% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.995919,
+       "ring_recovery_mean": 0.750167
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.172732776,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.173, 1.41x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.993107,
+       "ring_recovery_mean": 0.743667
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.26126822,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.261, 2.13x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.978838,
+       "ring_recovery_mean": 0.7425
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.304205601,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.304, 2.47x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.972949,
+       "ring_recovery_mean": 0.7375
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.557367221,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.557, 4.53x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.953297,
+       "ring_recovery_mean": 0.713167
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 0.960504872,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 0.961, 7.81x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.863562,
+       "ring_recovery_mean": 0.635667
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.000, 8.13x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.91691,
+       "ring_recovery_mean": 0.674667
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.034026419,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.034, 8.41x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.846711,
+       "ring_recovery_mean": 0.639667
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 3.049984329,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 3.050, 24.81x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.729824,
+       "ring_recovery_mean": 0.5685
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 5.27722878,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 5.277, 42.93x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.221373,
+       "ring_recovery_mean": 0.209333
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 0 of 30; refused 30)",
+      "scored_seeds": 0,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "refused": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": null,
+       "ring_recovery_mean": null
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "tight": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.656530412,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.657); runner-up edge_sgc:untyped at 0.696 (6% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.995919,
+       "ring_recovery_mean": 0.6465
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.695928316,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.696, 1.06x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.978838,
+       "ring_recovery_mean": 0.649167
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.730789274,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.731, 1.11x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.972949,
+       "ring_recovery_mean": 0.638
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.782297772,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.782, 1.19x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.953297,
+       "ring_recovery_mean": 0.620667
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 1.000, 1.52x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.91691,
+       "ring_recovery_mean": 0.579167
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.223988137,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 1.224, 1.86x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.846711,
+       "ring_recovery_mean": 0.495833
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 1.236283225,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.236, 1.88x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.863562,
+       "ring_recovery_mean": 0.5115
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.849149226,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.849, 2.82x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.729824,
+       "ring_recovery_mean": 0.534833
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 3.389533643,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 3.390, 5.16x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.221373,
+       "ring_recovery_mean": 0.144833
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 0 of 30; refused 30)",
+      "scored_seeds": 0,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "refused": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": null,
+       "ring_recovery_mean": null
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 25 of 30; ok 25, refused 5)",
+      "scored_seeds": 25,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "ok": 25,
+       "refused": 5
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.994401,
+       "ring_recovery_mean": 0.643
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   }
+  },
+  "synthetic-v2-medium": {
+   "generous": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.187881597,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.188); runner-up edge_sgc:untyped at 0.327 (74% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.997061,
+       "ring_recovery_mean": 0.809187
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.326742562,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.327, 1.74x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.980869,
+       "ring_recovery_mean": 0.80767
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.34557876,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.346, 1.84x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.976124,
+       "ring_recovery_mean": 0.805923
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.365935174,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.366, 1.95x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.985605,
+       "ring_recovery_mean": 0.802757
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.853399119,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.853, 4.54x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.884673,
+       "ring_recovery_mean": 0.77486
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.863733263,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 0.864, 4.60x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.934929,
+       "ring_recovery_mean": 0.77749
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 0.891293942,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 0.891, 4.74x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.882303,
+       "ring_recovery_mean": 0.76667
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.99357237,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 0.994, 5.29x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.778818,
+       "ring_recovery_mean": 0.75799
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 1.000, 5.32x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.905031,
+       "ring_recovery_mean": 0.774467
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": 5.39617729,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 5.396, 28.72x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.357471,
+       "ring_recovery_mean": 0.362773
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 7.052463155,
+      "rank": 11,
+      "reason": "admitted on every seed; validation loss 7.052, 37.54x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.263593,
+       "ring_recovery_mean": 0.389433
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "normal": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.089481713,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.089); runner-up xgboost at 0.227 (154% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.997061,
+       "ring_recovery_mean": 0.80667
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.227053065,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.227, 2.54x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.986788,
+       "ring_recovery_mean": 0.779993
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.26066519,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.261, 2.91x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.980869,
+       "ring_recovery_mean": 0.78755
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.304293972,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.304, 3.40x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.976124,
+       "ring_recovery_mean": 0.77987
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.718796197,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 0.719, 8.03x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.934929,
+       "ring_recovery_mean": 0.711447
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.822987133,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 0.823, 9.20x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.884673,
+       "ring_recovery_mean": 0.674723
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 0.977166795,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 0.977, 10.92x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.882303,
+       "ring_recovery_mean": 0.635093
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.000, 11.18x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.905031,
+       "ring_recovery_mean": 0.664903
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 2.091816653,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 2.092, 23.38x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.778818,
+       "ring_recovery_mean": 0.614083
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 3.855102151,
+      "rank": 10,
+      "reason": "admitted on every seed; validation loss 3.855, 43.08x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.263593,
+       "ring_recovery_mean": 0.22528
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 0 of 30; refused 30)",
+      "scored_seeds": 0,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "refused": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": null,
+       "ring_recovery_mean": null
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   },
+   "tight": {
+    "candidates": [
+     {
+      "complexity": 5,
+      "detector": "edge_sgc",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.866351708,
+      "rank": 1,
+      "reason": "lowest mean validation loss relative to hand_weighted (0.866); runner-up edge_sgc:untyped at 0.870 (0% higher)",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "shipped",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.997061,
+       "ring_recovery_mean": 0.573333
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:untyped",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.869556795,
+      "rank": 2,
+      "reason": "admitted on every seed; validation loss 0.870, 1.00x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.980869,
+       "ring_recovery_mean": 0.574967
+      }
+     },
+     {
+      "complexity": 3,
+      "detector": "logistic_regression",
+      "family": "feature",
+      "mean_relative_validation_loss": 0.879448155,
+      "rank": 3,
+      "reason": "admitted on every seed; validation loss 0.879, 1.02x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.934929,
+       "ring_recovery_mean": 0.56919
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "edge_sgc:pooled_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 0.885791078,
+      "rank": 4,
+      "reason": "admitted on every seed; validation loss 0.886, 1.02x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.976124,
+       "ring_recovery_mean": 0.56453
+      }
+     },
+     {
+      "complexity": 2,
+      "detector": "hand_weighted",
+      "family": "feature",
+      "mean_relative_validation_loss": 1.0,
+      "rank": 5,
+      "reason": "admitted on every seed; validation loss 1.000, 1.15x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.905031,
+       "ring_recovery_mean": 0.517477
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "transaction_level",
+      "family": "baseline",
+      "mean_relative_validation_loss": 1.045338247,
+      "rank": 6,
+      "reason": "admitted on every seed; validation loss 1.045, 1.21x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.882303,
+       "ring_recovery_mean": 0.492087
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.048040214,
+      "rank": 7,
+      "reason": "admitted on every seed; validation loss 1.048, 1.21x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.884673,
+       "ring_recovery_mean": 0.501763
+      }
+     },
+     {
+      "complexity": 5,
+      "detector": "subgraph_wl:structure_only",
+      "family": "graph",
+      "mean_relative_validation_loss": 1.521952717,
+      "rank": 8,
+      "reason": "admitted on every seed; validation loss 1.522, 1.76x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.778818,
+       "ring_recovery_mean": 0.506787
+      }
+     },
+     {
+      "complexity": 0,
+      "detector": "random",
+      "family": "baseline",
+      "mean_relative_validation_loss": 2.326058425,
+      "rank": 9,
+      "reason": "admitted on every seed; validation loss 2.326, 2.68x the shipped model's",
+      "scored_seeds": 30,
+      "seeds": 30,
+      "stage": "candidate",
+      "statuses": {
+       "ok": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.263593,
+       "ring_recovery_mean": 0.154343
+      }
+     },
+     {
+      "complexity": 1,
+      "detector": "single:device_sharing",
+      "family": "baseline",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 0 of 30; refused 30)",
+      "scored_seeds": 0,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "refused": 30
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": null,
+       "ring_recovery_mean": null
+      }
+     },
+     {
+      "complexity": 4,
+      "detector": "xgboost",
+      "family": "feature",
+      "mean_relative_validation_loss": null,
+      "rank": null,
+      "reason": "not admitted on every seed the reference was scored on (scored 24 of 30; ok 24, refused 6)",
+      "scored_seeds": 24,
+      "seeds": 30,
+      "stage": "refused",
+      "statuses": {
+       "ok": 24,
+       "refused": 6
+      },
+      "test_not_used_for_promotion": {
+       "pr_auc_mean": 0.981311,
+       "ring_recovery_mean": 0.561475
+      }
+     }
+    ],
+    "reference": "hand_weighted",
+    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
+    "shipped": "edge_sgc"
+   }
+  }
+ },
+ "policy": "A detector is promoted (shipped) for a dataset and analyst capacity only if it was admitted on every seed the reference detector was scored on, and its mean validation expected loss relative to the reference is the lowest; ties go to the lower complexity. Test-period numbers are never read for promotion.",
+ "schema": "riskmesh/registry@1",
+ "sources": {
+  "synthetic": {
+   "leaderboard.json": "e59e9934d0bc329c320de178d49057414b5ab2a877750790b975fb386ccced46",
+   "results.json": "4125fb02deded822b64423865afc927ead1e7bdfff52901828fb1b5e5523ce29"
+  },
+  "synthetic-drift-medium": {
+   "leaderboard.json": "fd6a68fa419654d67c4aba317c2592be68c7f244e98dcf29795249c011e99782",
+   "results.json": "2074f03d6c0c9ce18b85f6adbf6629f5426c34c151357673edcfbeaf51bba3f1"
+  },
+  "synthetic-medium": {
+   "leaderboard.json": "76601e20ad9c81578a48bfe965dc8a282d91acca6274c55791a3e88f6c0bf8d6",
+   "results.json": "f9476d12845f257386ddb10b52a5aed87f22b45dcab97115b0c92601d0165ddd"
+  },
+  "synthetic-v2-medium": {
+   "leaderboard.json": "f1956bec06f11b04b86e8bafcc9828b355796a3a37d976dba3c1bea2c0609ecf",
+   "results.json": "51371126c3568bcbffc941ace6349ddc888d679cb67e379d4564d40606cbcebd"
+  }
+ }
+}

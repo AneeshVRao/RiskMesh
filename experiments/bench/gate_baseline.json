@@ -1,0 +1,56 @@
+{
+ "detector": "edge_sgc",
+ "dataset": "synthetic",
+ "capacity": "normal",
+ "seeds": [
+  1,
+  30
+ ],
+ "ok_seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30
+ ],
+ "ring_recovery_mean": 0.713793,
+ "pr_auc_mean": 0.983314,
+ "tolerance": {
+  "ring_recovery_points": 1.0,
+  "pr_auc": 0.01
+ },
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+  "packages": {
+   "numpy": "2.4.5",
+   "scikit-learn": "1.10.0",
+   "xgboost": "3.4.1",
+   "scipy": "1.18.1"
+  }
+ }
+}

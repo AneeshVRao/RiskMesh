@@ -36,6 +36,10 @@ xgboost==3.4.1
 # wrapper and raises ImportError without it (audit RM-N1). Its version is
 # recorded in xgboost_policy.json next to xgboost's own.
 scikit-learn==1.10.0
+# scipy arrives with scikit-learn anyway, but riskmesh/bench/subgraphs.py
+# imports scipy.sparse directly (the graph-model propagation, roadmap M4), so it
+# is pinned here rather than left to whatever scikit-learn resolves.
+scipy==1.18.1
 
 # --- GraphSAGE-style GNN scorer only (Tier 3, stretch) ----------------------
 # Decision recorded in implementation_plan.md, "Tier 3 -- GraphSAGE scorer",
