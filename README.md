@@ -117,6 +117,20 @@ A pre-registered test of giving `ip_sharing` weight (deferred decision D5) faile
 ([pre-registration](docs/experiments/D5-ip-sharing-preregistration.md),
 [results](docs/experiments/D5-ip-sharing-results.md)).
 
+**Graph models and Elliptic2 (M4).** Two graph detectors join the zoo. `edge_sgc` propagates per-account and
+shared-edge features two hops over device, IP and instrument links and pools them per component into a logistic
+model; `subgraph_wl` hashes Weisfeiler-Lehman labels into a histogram for XGBoost. Each has ablations
+(`edge_sgc:untyped`, `edge_sgc:pooled_only`, `subgraph_wl:structure_only`). At `normal` capacity `edge_sgc` beats
+XGBoost on all four synthetic worlds (+0.7 to +6.8 points, seed-paired) and ships on all four; its biggest gain is on
+account-takeover rings (100% against 68% on `synthetic-v2-medium`). It adds almost nothing at `generous` capacity,
+and under drift at `tight` capacity every learned model collapses (edge_sgc 19.7%, XGBoost 14.3%) because a score
+cutoff fixed before the drift uses only a quarter of the review budget; the WL model holds 52.7% there. Full write-up,
+negative results first: [docs/findings/M4-findings.md](docs/findings/M4-findings.md). `python -m riskmesh.bench.combined`
+writes one table across datasets with paired differences ([experiments/bench/COMBINED.md](experiments/bench/COMBINED.md)).
+`--dataset elliptic2` reads Elliptic2's labelled subgraphs from `data/elliptic2/` (download from elliptic.co/elliptic2
+yourself; a full build takes hours and a few GB) with the official 70/10/20 split; `--dataset elliptic2-fixture` is
+the CI format check.
+
 Roadmap and status: [docs/roadmap/BACKLOG.md](docs/roadmap/BACKLOG.md).
 
 ## What it does

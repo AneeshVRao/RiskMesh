@@ -3,6 +3,11 @@
 Newest first. Each entry says what changed and how it was checked.
 
 ## 2026-12-17
+- M4: graph model zoo and Elliptic2 adapter. `edge_sgc` (simplified graph convolution over typed device/IP/instrument edges with edge features) and `subgraph_wl` (Weisfeiler-Lehman histogram into XGBoost), with ablations; a dataset-generic subgraph format; an Elliptic2 adapter with the official split and a fixture writer; `python -m riskmesh.bench.combined` for one table across datasets with seed-paired differences. `tests/test_model_zoo.py` 9/9, full suite 15 passed, `python -m riskmesh` PASS (F1 0.880).
+  - 30 seeds x 4 worlds x 3 capacities. Normal capacity: edge_sgc beats XGBoost on every world (small +4.8, medium +0.7, v2-medium +2.7, drift +6.8 points, paired) and ships on all four. Account-takeover rings on v2-medium: 100% vs 68%.
+  - Negative results: no real-data column yet; under drift at tight capacity all learned models collapse (edge_sgc 19.7%, XGBoost 14.3%) because the frozen score cutoff uses only 5% of a 20% budget; WL loses to XGBoost except under drift; at generous capacity the graph gain vanishes; on the small world most of the gain is features, not propagation.
+  - Independent code review found no leak; fixed score saturation at tight capacity (edge_sgc 51.8% -> 64.6% at medium tight), Elliptic2 edge joins (orientation, duplicates, self loops, missing feature rows), memory use, naming, and added a shuffled-label control.
+  - Baseline rows (random through XGBoost) reproduce the committed leaderboards exactly.
 - M3: simulator v2. Scale presets (medium is 10x, large 100x), five new ring types (mule fan-out, mule fan-in, account takeover, slow, device/IP rotation), festival crowds of honest shoppers as a decoy, and test-period drift. New types only add accounts, so the v1 world and fingerprint db6aae8bc88d56fd are unchanged. `tests/test_simulator_v2.py` 10/10, full suite 14 passed, `python -m riskmesh` PASS (F1 0.880).
   - Medium scale, 30 seeds, normal capacity: XGBoost 74.4% ring recovery [73.6, 75.1] (small: [63.3, 69.8]); interval width falls from 6.6 to 1.55 points, meeting the "at most half" criterion for every detector.
   - synthetic-v2-medium: XGBoost 78.0% vs hand-weighted 66.5%, 30-0-0. Hand-weighted catches 16% of account-takeover rings (random review: 25%); XGBoost 68%.
