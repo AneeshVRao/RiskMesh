@@ -1,5 +1,15 @@
 # RiskMesh — testing checklist
 
+> **Amendment (audit remediation, branch `fix/audit-remediation`, Dec 2026).**
+> This is a frozen pre-registration record and is left as written. The gate it
+> describes (`gated_expected_loss()`, which applied the dataset-difficulty
+> bounds to each candidate's own scores) was replaced under audit finding
+> RM-H2: dataset difficulty is now checked once with a fixed reference scorer
+> (`costmodel.dataset_difficulty_check`), and models are admitted and their
+> threshold chosen by `costmodel.admit_and_select` (lowest validation expected
+> loss with at least one ring flagged and validation FPR <= 0.20). The current
+> results are in README.md, "Current figures".
+
 Every row here must pass before a phase is considered done. Rows marked
 **scripted** are automated in `tests/test_riskmesh.py`; rows marked **manual**
 are read by eye from `out/integrity_report.json`.

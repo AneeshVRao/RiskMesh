@@ -96,7 +96,8 @@ operating points" before quoting either number in isolation.**
 3. Every score decomposes into named evidence with real values. Nothing is a
    black box.
 4. False positives cost money, and the operating point the console serves
-   is the cost-selected one (lowest validation expected loss; D4 closed).
+   is the cost-selected one (lowest validation expected loss among thresholds
+   with validation FPR <= 0.20; the cap is binding on the shipped seed; D4 closed).
 
 ## Hard constraints
 

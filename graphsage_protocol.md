@@ -1,5 +1,15 @@
 # GraphSAGE-search protocol — frozen before any candidate is scored
 
+> **Amendment (audit remediation, branch `fix/audit-remediation`, Dec 2026).**
+> This is a frozen pre-registration record and is left as written. The gate it
+> describes (`gated_expected_loss()`, which applied the dataset-difficulty
+> bounds to each candidate's own scores) was replaced under audit finding
+> RM-H2: dataset difficulty is now checked once with a fixed reference scorer
+> (`costmodel.dataset_difficulty_check`), and models are admitted and their
+> threshold chosen by `costmodel.admit_and_select` (lowest validation expected
+> loss with at least one ring flagged and validation FPR <= 0.20). The current
+> results are in README.md, "Current figures".
+
 **Status: RUN and CLOSED (Task 6 re-freeze). Outcome in §8 — all three
 candidates feasible for the first time (including the deliberately-overfit
 `G3_unregularised`), `G2_two_layer` wins, and the held-out result is mixed:

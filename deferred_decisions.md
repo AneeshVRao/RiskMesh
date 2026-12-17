@@ -298,6 +298,14 @@ FPR 0.056, validation expected loss 53,845.80. The large F1 cost recorded in
 the table below came from the old, mis-gated weight search (threshold 0.10);
 with the gate fixed (RM-H2), loss and F1 agree at this seed.
 
+**Follow-up from the final code review.** The 0.20 validation-FPR cap, not
+the loss alone, decides this threshold: with no cap the lowest validation loss
+is at 0.12 (validation FPR 0.30), because one missed ring costs about 70 false
+positives. `threshold.json` now records `fpr_cap_binding`, the unconstrained
+minimum and the choice at caps 0.10 / 0.20 / 0.30 (0.23 / 0.23 / 0.12). The
+cap is a policy limit on analyst workload; whether 0.20 is right, and whether
+the false-positive friction cost is too low, is left open.
+
 Across 30 seeds (`experiments/multiseed.json`) the loss rule picks lower
 thresholds than F1 would on some seeds: mean ring recovery rises from 0.607
 to 0.662, mean component F1 falls from 0.840 to 0.766. That trade is what the

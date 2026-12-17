@@ -33,12 +33,12 @@ python -m http.server 8080 -d mockups
 ```bash
 python -m pytest -q                 # all eleven files below, one item each (~80 s)
 
-python tests/test_riskmesh.py       # 36 checks — pipeline, protocol, reproducibility
+python tests/test_riskmesh.py       # 37 checks — pipeline, protocol, reproducibility
 python tests/test_api.py            # 10 checks — payloads, bands, audit log
-python tests/test_api_http.py       #  8 checks — CORS, review token, input limits, labels
+python tests/test_api_http.py       # 11 checks — CORS, review token, input limits, labels
 python tests/test_ml.py             #  4 checks — XGBoost admission, freeze guard, determinism
 python tests/test_gnn.py            #  4 checks — GraphSAGE admission, freeze guard, determinism
-python tests/test_multiseed.py      #  3 checks — 30-seed robustness report
+python tests/test_multiseed.py      #  5 checks — 30-seed robustness report
 python tests/test_packaging.py      #  3 checks — requirements / pyproject agree
 python tests/test_rescore_cache.py  #  3 checks — dataset built once per config
 python tests/test_scoring_context.py #  2 checks — train-only base rate, config horizon
@@ -390,8 +390,9 @@ After `python -m riskmesh`, config fingerprint `db6aae8bc88d56fd`. These replace
 figures in the history section below, which predate the fixes.
 
 **Shipped scorer, held-out test split, threshold 0.23** (lowest validation
-expected loss; equal weights on device sharing, instrument-pool
-concentration, failure/refund rate and account newness):
+expected loss among thresholds with validation FPR at most 0.20; equal
+weights on device sharing, instrument-pool concentration, failure/refund rate
+and account newness):
 
 - **Ring recovery: 16 of 20 test rings (80%).** This is the headline: how many
   rings were caught.
@@ -400,14 +401,46 @@ concentration, failure/refund rate and account newness):
 - **Component level:** precision 0.815, recall 0.957, F1 0.880, FPR 0.056
   (TP 22, FP 5, TN 84, FN 1). 95% bootstrap CI for F1: 0.769 to 0.962.
 
+**The FPR cap, not the loss alone, picks this threshold.** Under the derived
+costs one missed ring costs about 70 false positives, so the lowest validation
+loss with no cap is at 0.12, where validation FPR is 0.30. `threshold.json`
+records this (`fpr_cap_binding: true`, the unconstrained minimum, and the
+choice at caps 0.10 / 0.20 / 0.30: 0.23 / 0.23 / 0.12). The 0.20 cap is a
+chosen policy limit, so treat the operating point as "cheapest point at an
+FPR an analyst team can absorb", not as a pure cost result.
+
 **One seed is one draw.** Across 30 seeds (`experiments/multiseed.json`,
-`python -m riskmesh.multiseed`): mean ring recovery
-0.660 (min 0.50, max 0.80),
-mean component F1 0.775 (sd 0.073). The shipped
-seed is above average. Against the transaction-level rule the scorer wins
-11, loses 15 and ties 3 on F1; 1 seed fails the dataset
-difficulty check and are not scored. With the old F1 rule the scorer won 28
-of 30; the loss rule trades F1 for ring recovery, as the PRD asks.
+`python -m riskmesh.multiseed`; seed 9 fails the dataset-difficulty check and
+is not scored, so 29 are scored):
+
+| Across 29 seeds | Mean F1 (sd) | Mean ring recovery |
+|---|---|---|
+| Scorer at the shipped loss rule | 0.775 (0.073) | 0.660 (min 0.50, max 0.80) |
+| Scorer at its best validation-F1 threshold | 0.834 (0.064) | 0.614 |
+| `transaction_level` (best validation-F1 cutoff) | 0.774 (0.050) | — |
+| `shared_device_only` (best validation-F1 cutoff) | 0.499 (0.031) | — |
+
+Compared on F1 with both sides at their best validation-F1 cutoff, the scorer
+beats `transaction_level` on 23 seeds and loses on 6, and beats
+`shared_device_only` on all 29. (At the shipped loss rule it beats
+`transaction_level` on F1 only 11 times, but that compares two selection rules,
+not two detectors: the loss rule gives up F1 for ring recovery, as the PRD asks.)
+
+Recall per ring type, pooled over the 29 seeds, at the shipped threshold:
+
+| Ring type | Rings | Scorer | `transaction_level` |
+|---|---|---|---|
+| device | 116 | **0.80** | 0.36 |
+| hybrid | 116 | 0.95 | 0.93 |
+| instrument | 224 | 0.86 | 0.84 |
+| ip | 116 | 0.89 | 0.92 |
+| refund | 112 | 0.95 | 0.95 |
+
+The scorer's real advantage is device-sharing rings, which have no
+per-transaction signature. On the other types it is level with the simple
+rule. (`shared_device_only` at its best-F1 cutoff points the inverted way,
+flagging components with no shared device, so it catches every non-device
+ring and no device ring; its F1 of 0.50 is the honest summary.)
 
 **Baselines (held-out, each at its own frozen cutoff):**
 
@@ -652,8 +685,8 @@ Settings (environment variables, read at startup; see `riskmesh/api/settings.py`
 | Variable | Default | Effect |
 |---|---|---|
 | `RISKMESH_ALLOWED_ORIGINS` | localhost:5173 and :8080 | Origins allowed by CORS. `*` is refused. |
-| `RISKMESH_REVIEW_TOKEN` | unset | When set, `POST /rings/{id}/review` needs header `X-RiskMesh-Token` (else 401). The console sends `VITE_REVIEW_TOKEN`. |
-| `RISKMESH_SHOW_LABELS` | unset | `1` serves per-row ground truth (benchmark explainer mode). Hidden by default. |
+| `RISKMESH_REVIEW_TOKEN` | unset | When set, `POST /rings/{id}/review` needs header `X-RiskMesh-Token` (else 401). The console sends `VITE_REVIEW_TOKEN`, the mockups send `window.RISKMESH_TOKEN`. Both end up in the browser, so the token stops other sites and stray scripts, not someone who can open the console. Set it whenever the API is reachable from anything but this machine: there is no Host check. |
+| `RISKMESH_SHOW_LABELS` | unset | `1` serves ground truth (benchmark explainer mode). Hidden by default: no ring label, no `is_positive`, no `has_family` (it comes from the cluster ground truth), no "ring vs hard negative" comparison panel (its peer is chosen by opposite label), and label fields are stripped from old audit records. |
 | `RISKMESH_AUDIT_LOG` | `out/audit_log.jsonl` | Where reviews are appended. Snapshots never store labels. |
 
 The console's API address comes from `VITE_API_BASE` (default
