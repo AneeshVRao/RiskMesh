@@ -32,8 +32,9 @@ def _base_fingerprint(name: str) -> str | None:
 
 
 def run_grid(dataset: str, seeds: list[int], detectors: list[str], capacities: list[str],
-             record_dir: Path | None = None, log=print) -> list[dict]:
-    reg = registry()
+             record_dir: Path | None = None, log=print, factories: dict | None = None
+             ) -> list[dict]:
+    reg = factories or registry()
     records = []
     for seed in seeds:
         t0 = time.time()
@@ -66,7 +67,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--capacities", default=",".join(REPORTED_CAPACITIES))
     ap.add_argument("--out", default=str(ROOT / "experiments" / "bench"))
     ap.add_argument("--frozen-dir", default=str(ROOT / "out" / "bench"))
+    ap.add_argument("--no-track", action="store_true",
+                    help="do not write a run record under out/runs/")
     args = ap.parse_args(argv)
+    started = time.time()
 
     reg = registry()
     dets = [d for d in args.detectors.split(",") if d]
@@ -104,6 +108,17 @@ def main(argv: list[str] | None = None) -> int:
          + leaderboard.to_markdown(agg, shipped)
     (out / "LEADERBOARD.md").write_text(md + "\n", encoding="utf-8")
     print(md)
+    if not args.no_track:
+        from ..tracking import safe_log_run as log_run
+        rows = [r for r in agg.get("rows", []) if r.get("metrics")]
+        metrics = {f"{r['detector']}@{r['capacity']}.ring_recovery":
+                   r["metrics"]["ring_recovery_rate"]["mean"] for r in rows
+                   if (r["metrics"].get("ring_recovery_rate") or {}).get("mean") is not None}
+        metrics.update({f"shipped@{c}": v["detector"] for c, v in shipped.items()})
+        run = log_run("bench", {**meta, "out": str(out)}, metrics,
+                      [out / "results.json", out / "leaderboard.json"], started=started)
+        if run:
+            print(f"run record: {run}")
     return 0
 
 

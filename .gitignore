@@ -1,6 +1,6 @@
 out/
 # Real datasets are downloaded by hand (licences, sign-in); never committed.
-data/
+/data/
 __pycache__/
 *.pyc
 task_today.md
