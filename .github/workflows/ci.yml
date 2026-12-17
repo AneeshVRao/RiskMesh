@@ -25,6 +25,8 @@ jobs:
           pip install pytest==9.2.0 httpx2==2.18.1
       - name: Reproduce the benchmark
         run: python -m riskmesh
+      - name: Benchmark leaderboard smoke run
+        run: python -m riskmesh.bench --seeds 3 --out /tmp/bench --frozen-dir /tmp/bench-frozen
       - name: Tests
         run: python -m pytest -q
 

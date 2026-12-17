@@ -14,7 +14,12 @@ that, all configurable and all reported:
    `max_device_degree` distinct accounts is *common infrastructure* and stops
    linking. The caps sit above the largest legitimate ring, so a real ring is
    never capped away, and `Graph.capped` lists every node that was, so the
-   effect stays auditable instead of invisible.
+   effect stays auditable instead of invisible. The cap is a fitted hygiene
+   parameter, so it is decided on the **training window only** (audit RM-M1):
+   a value is common infrastructure if more than the cap distinct accounts used
+   it during training, and that ruling then holds in every period. A value that
+   first becomes a hub after training is not capped here; catching that as it
+   happens is the live, incremental graph's job (roadmap M6).
 
 3. **Minimum edge weight.** An account must use an attribute at least
    `min_edge_txns` times before the edge links. One incidental touch -- a
@@ -61,6 +66,8 @@ class Graph:
     capped: dict[str, list[str]]  # attribute field -> nodes ruled common infra
     edge_counts: dict[str, dict[str, int]]  # attribute field -> value -> accounts
     dropped_singletons: int
+    # Day range, half-open, whose transactions decided the degree caps.
+    cap_window: tuple[int, int] = (0, 0)
 
 
 class _UnionFind:
@@ -107,16 +114,22 @@ def build_graph(cfg: Config, txns: list[Txn]) -> Graph:
     capped: dict[str, list[str]] = {}
     edge_counts: dict[str, dict[str, int]] = {}
 
+    cap_window = cfg.split_boundaries["train"]
+    train_txns = [t for t in txns
+                  if cap_window[0] <= t.ts_minute // 1440 < cap_window[1]]
+
     for attr, cap_name in LINKING_ATTRS.items():
         cap = getattr(cfg, cap_name)
         holders = _accounts_per_value(txns, attr)
+        train_holders = _accounts_per_value(train_txns, attr)
         usage = _usage_counts(txns, attr)
         edge_counts[attr] = {v: len(a) for v, a in holders.items()}
 
         common: list[str] = []
         for value, accounts in sorted(holders.items()):
-            # Rule 2: too many distinct accounts -> common infrastructure.
-            if len(accounts) > cap:
+            # Rule 2: too many distinct accounts during training -> common
+            # infrastructure, in every period (RM-M1: fitted on train only).
+            if len(train_holders.get(value, ())) > cap:
                 common.append(value)
                 continue
             # Rule 3: only accounts that really use it get linked through it.
@@ -143,7 +156,7 @@ def build_graph(cfg: Config, txns: list[Txn]) -> Graph:
         (c for c in grouped.values() if c.size >= 2), key=lambda c: c.component_id
     )
     dropped = sum(1 for c in grouped.values() if c.size < 2)
-    return Graph(components, capped, edge_counts, dropped)
+    return Graph(components, capped, edge_counts, dropped, cap_window)
 
 
 if __name__ == "__main__":
