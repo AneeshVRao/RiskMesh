@@ -430,6 +430,35 @@ class Config:
     # convention for this benchmark, not a definition of a risk ring.
     positive_component_ring_fraction: float = 0.50
 
+    # --- simulator v2 (roadmap M3) ------------------------------------------
+    # Every knob below defaults to "off", and the v2 injector draws from its
+    # own random streams after the v1 world is complete, so the default world
+    # -- and its fingerprint (see `fingerprint()`) -- is unchanged. Turning the
+    # new typologies on only ADDS accounts and transactions; the v1 population
+    # stays byte-identical, which is what lets a v1-vs-v2 comparison be fair.
+    # Drift is the exception (see `drift_strength`).
+    #
+    # Scale preset name, recorded for provenance only. `riskmesh.scenarios`
+    # does the actual multiplication of the count knobs.
+    scale: str = "small"
+    # New ring typologies (riskmesh/typologies.py has the mechanics).
+    n_rings_mule_fanout: int = 0   # one source card feeding many fresh accounts
+    n_rings_mule_fanin: int = 0    # a chain of card links, one cash-out merchant
+    n_rings_ato: int = 0           # old accounts taken over by one attacker kit
+    n_rings_slow: int = 0          # device ring spread thin, no burst
+    n_rings_rotation: int = 0      # members rotate through a pool of devices/IPs
+    # Legitimate burst hard negative: unrelated shoppers on one venue's wifi
+    # hitting one merchant in a sale window.
+    n_clusters_festival: int = 0
+    festival_size_min: int = 6
+    festival_size_max: int = 12
+    # Adversarial drift, 0..1: rings active in the TEST period weaken the
+    # tells the design period taught (less sharing, fewer bursts, refund rate
+    # pulled back toward normal). 0 = no drift. Drift changes the main random
+    # stream, so a drifted world differs from the undrifted one in every
+    # period (see typologies.apply_drift); compare them over many seeds.
+    drift_strength: float = 0.0
+
     def __post_init__(self) -> None:
         if set(self.weights) != set(SIGNALS):
             missing = set(SIGNALS) - set(self.weights)
@@ -446,6 +475,10 @@ class Config:
             raise ValueError("ip cap would clip a legitimate shared-IP/hybrid ring")
         if self.cluster_size_max > self.max_ip_degree:
             raise ValueError("ip cap would clip a legitimate office/hostel cluster")
+        if not 0.0 <= self.drift_strength <= 1.0:
+            raise ValueError("drift_strength must be in [0, 1]")
+        if self.festival_size_max > self.max_ip_degree:
+            raise ValueError("ip cap would clip a festival venue's wifi cluster")
 
     # --- derived ---------------------------------------------------------
     @property
@@ -471,10 +504,42 @@ class Config:
                 return name
         raise ValueError(f"day {day} outside the {self.days}-day window")
 
+    @property
+    def v2_enabled(self) -> bool:
+        """True when any simulator v2 typology or drift is switched on."""
+        return bool(self.n_rings_v2 or self.n_clusters_festival or self.drift_strength)
+
+    @property
+    def n_rings_v2(self) -> int:
+        return (self.n_rings_mule_fanout + self.n_rings_mule_fanin + self.n_rings_ato
+                + self.n_rings_slow + self.n_rings_rotation)
+
     def fingerprint(self) -> str:
-        """Stable sha256 over every field, so numbers trace back to a config."""
-        blob = json.dumps(asdict(self), sort_keys=True, separators=(",", ":"))
+        """Stable sha256 over every field, so numbers trace back to a config.
+
+        Simulator v2 fields are left out while v2 is off and they hold their
+        defaults, so a v1 config keeps the fingerprint it had before v2
+        existed (frozen artefacts record it). With v2 on, every v2 field is
+        included. The fingerprint covers the config, not the generator code:
+        a generator fix can change a world under the same fingerprint (the
+        M3 burst clamp did, for seed 14), which is why such fixes are logged
+        in docs/roadmap/PROGRESS.md.
+        """
+        fields = asdict(self)
+        if not self.v2_enabled:
+            for name, default in V2_DEFAULTS.items():
+                if fields.get(name) == default:
+                    fields.pop(name)
+        blob = json.dumps(fields, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+V2_DEFAULTS: dict[str, object] = {
+    "scale": "small", "n_rings_mule_fanout": 0, "n_rings_mule_fanin": 0,
+    "n_rings_ato": 0, "n_rings_slow": 0, "n_rings_rotation": 0,
+    "n_clusters_festival": 0, "festival_size_min": 6, "festival_size_max": 12,
+    "drift_strength": 0.0,
+}
 
 
 if __name__ == "__main__":

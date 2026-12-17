@@ -96,6 +96,27 @@ components inside each window, and scales eight label-free signals by the traini
 A 544k-row file builds in about 7 seconds and 280 MB; HI-Small (5M rows) should take about a minute and a few GB.
 `--dataset ibm-aml-fixture` writes a small world in the IBM file format and runs on it, which is how CI checks the
 adapter. It is a format check, not a result about IBM AML.
+**Simulator v2 and scale.** `--dataset synthetic-medium` (or `-large`) multiplies accounts, merchants, traffic and
+rings by 10 (or 100). `synthetic-v2` adds five ring types that the first simulator lacked (mule fan-out, mule fan-in,
+account takeover, slow rings that never burst, device- and IP-rotation rings) plus a decoy: festival crowds of honest
+shoppers who share one venue IP and one shop for two days. `synthetic-drift` is v2 where test-period rings hide their
+tells (less sharing, fewer bursts, ordinary refund and failure rates). The new types only add accounts, so the v1
+world is unchanged byte for byte (`riskmesh/typologies.py`, `riskmesh/scenarios.py`, `tests/test_simulator_v2.py`).
+The leaderboard now has a recovery row for every ring type.
+
+At medium scale (30 seeds, `normal` capacity) the 95% interval on ring recovery is a quarter as wide as at small
+scale (XGBoost 74.4% [73.6, 75.1] against 66.6% [63.3, 69.8]). On `synthetic-v2-medium` XGBoost recovers 78.0%
+[77.2, 78.8] against 66.5% for the hand-weighted scorer and wins all 30 seeds. The hand-weighted scorer catches only
+16% of account-takeover rings, fewer than random review (25%), because a taken-over account has a long, clean
+history; XGBoost catches 68%. Under drift both fall: XGBoost to 58.3% and the hand-weighted scorer to 48.4%. Rings
+that share IPs suffer most (XGBoost 96% to 22%), and the plain transaction-level baseline, which does not lean on
+sharing, holds 88% of them. These two worlds are separate draws, so compare them as populations, not seed by seed.
+
+A pre-registered test of giving `ip_sharing` weight (deferred decision D5) failed its adoption rule: weights of
+0.10 and 0.20 made validation loss 57% and 111% worse, so the weight stays at 0
+([pre-registration](docs/experiments/D5-ip-sharing-preregistration.md),
+[results](docs/experiments/D5-ip-sharing-results.md)).
+
 Roadmap and status: [docs/roadmap/BACKLOG.md](docs/roadmap/BACKLOG.md).
 
 ## What it does

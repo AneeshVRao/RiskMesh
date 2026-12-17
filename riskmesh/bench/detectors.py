@@ -155,14 +155,27 @@ class HandWeighted(Detector):
     family = "feature"
     complexity = 2
 
-    def __init__(self, weights: dict[str, float] | None = None) -> None:
+    def __init__(self, weights: dict[str, float] | None = None,
+                 ip_share: float = 0.0) -> None:
         self.weights = weights
+        # D5 (docs/experiments/D5-ip-sharing-preregistration.md): scale every
+        # weight by (1 - ip_share) and give `ip_sharing` the rest.
+        self.ip_share = ip_share
+        if ip_share:
+            self.name = f"hand_weighted:ip{round(ip_share * 100)}"
 
     def supports(self, ds):
         return None if self.weights or "weights" in ds.extras else "dataset has no default weights"
 
+    def effective_weights(self, ds) -> dict[str, float]:
+        w = dict(self.weights or ds.extras["weights"])
+        if self.ip_share:
+            w = {k: v * (1 - self.ip_share) for k, v in w.items()}
+            w["ip_sharing"] = w.get("ip_sharing", 0.0) + self.ip_share
+        return w
+
     def score(self, ds, rows):
-        w = self.weights or ds.extras["weights"]
+        w = self.effective_weights(ds)
         names = signal_names(ds)
         out = {}
         for c in rows:
@@ -171,7 +184,49 @@ class HandWeighted(Detector):
         return out
 
     def describe(self):
-        return {**super().describe(), "weights": self.weights or "dataset default"}
+        return {**super().describe(), "weights": self.weights or "dataset default",
+                "ip_share": self.ip_share}
+
+
+class Ablated(Detector):
+    """Another detector with some signals removed from every view it sees.
+
+    The inner detector reads its feature list through `signal_names(view)`,
+    so swapping the view's `meta["signals"]` removes the columns everywhere:
+    selection, fit and scoring alike.
+    """
+
+    def __init__(self, inner: Detector, drop: tuple[str, ...]) -> None:
+        self.inner = inner
+        self.drop = tuple(drop)
+        self.name = f"{inner.name}:no_{'+'.join(self.drop)}"
+        self.family = inner.family
+        self.complexity = inner.complexity
+        self.refit_on_design = getattr(inner, "refit_on_design", False)
+
+    def available(self) -> bool:
+        return self.inner.available()
+
+    def _view(self, ds):
+        from dataclasses import replace
+        v = ds.view()
+        keep = [k for k in signal_names(v) if k not in self.drop]
+        return replace(v, meta={**v.meta, "signals": keep})
+
+    def supports(self, ds):
+        return self.inner.supports(self._view(ds))
+
+    def select(self, ds, design, capacity=None):
+        return self.inner.select(self._view(ds), design, capacity=capacity)
+
+    def fit(self, ds, rows):
+        self.inner.fit(self._view(ds), rows)
+
+    def score(self, ds, rows):
+        return self.inner.score(self._view(ds), rows)
+
+    def describe(self):
+        return {**self.inner.describe(), "name": self.name, "dropped_signals": list(self.drop)}
 
 
 def _features(ds, rows: list[Candidate]) -> list[list[float]]:
@@ -278,7 +333,7 @@ class XGBoost(Detector):
         p = self.model.predict_proba(_features(ds, rows))[:, 1]
         return {c.component_id: float(v) for c, v in zip(rows, p)}
 
-    def contributions(self, rows: list[Candidate]) -> dict[str, dict[str, float]]:
+    def contributions(self, ds, rows: list[Candidate]) -> dict[str, dict[str, float]]:
         """Per-alert SHAP-style contributions (xgboost pred_contribs), log-odds."""
         import xgboost
         booster = self.model.get_booster()
@@ -361,6 +416,10 @@ def registry() -> dict[str, Any]:
         "logistic_regression": LogisticRegression,
         "xgboost": XGBoost,
         "graphsage": GraphSAGE,
+        # D5 pre-registered candidates and the learned-model ablation.
+        "hand_weighted:ip10": lambda: HandWeighted(ip_share=0.10),
+        "hand_weighted:ip20": lambda: HandWeighted(ip_share=0.20),
+        "xgboost:no_ip_sharing": lambda: Ablated(XGBoost(), ("ip_sharing",)),
     }
     return out
 

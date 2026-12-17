@@ -395,7 +395,16 @@ README "Two Tier 1 operating points"; `riskmesh/evaluate.py`
 
 ---
 
-## D5 — OPEN — no weight-search candidate re-enables `ip_sharing`, and it is now the scorer's one clear recall gap
+## D5 — CLOSED 2026-12-17 (tested, not adopted) — no weight-search candidate re-enables `ip_sharing`
+
+**Closed by a pre-registered experiment (roadmap M3).** Giving `ip_sharing`
+a weight of 0.10 or 0.20 made validation expected loss 57% and 111% worse
+over 59 pooled seeds (synthetic and synthetic-v2), so it stays at 0. Over 29
+seeds the control already catches 87% of `ip`-type rings; the 1-in-4 figure
+below was one seed at the old threshold. Whether XGBoost needs the signal is unclear
+(removing it costs 12% validation loss, interval crossing zero). See `docs/experiments/D5-ip-sharing-preregistration.md`
+and `docs/experiments/D5-ip-sharing-results.md`. The original entry follows.
+
 
 **Owner: the next weight-search re-freeze. Not optional cleanup.**
 

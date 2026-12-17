@@ -40,3 +40,15 @@ Shipped by the validation-loss rule: **xgboost**
 | random | 29/30 | 14.1 [11.5, 16.7] | 0.206 [0.172, 0.240] | 0.261 [0.236, 0.285] | 0.168 [0.144, 0.193] | 17.3 [15.1, 19.6] | 0-29-0 |
 | single:device_sharing | 0/30 (29 refused, 0 unavailable) | n/a | n/a | n/a | n/a | n/a | 0-0-0 |
 
+### Ring recovery by ring type, capacity `normal`
+
+Recovered / test rings, pooled over scored seeds.
+
+| ring type | hand_weighted | logistic_regression | random | single:device_sharing | transaction_level | xgboost |
+|---|---|---|---|---|---|---|
+| device | 87/116 (75%) | 73/116 (63%) | 33/116 (28%) | 0/4 (0%) | 49/116 (42%) | 93/116 (80%) |
+| hybrid | 109/116 (94%) | 109/116 (94%) | 33/116 (28%) | 0/4 (0%) | 116/116 (100%) | 110/116 (95%) |
+| instrument | 47/116 (41%) | 48/116 (41%) | 16/116 (14%) | 1/4 (25%) | 48/116 (41%) | 47/116 (41%) |
+| ip | 101/116 (87%) | 106/116 (91%) | 34/116 (29%) | 4/4 (100%) | 112/116 (97%) | 106/116 (91%) |
+| refund | 28/116 (24%) | 29/116 (25%) | 10/116 (9%) | 0/4 (0%) | 29/116 (25%) | 30/116 (26%) |
+

@@ -83,7 +83,8 @@ class DetectorView:
         return self
 
 
-def synthetic_dataset(cfg: Config | None = None, check_difficulty: bool = True) -> BenchDataset:
+def synthetic_dataset(cfg: Config | None = None, check_difficulty: bool = True,
+                      name: str = "synthetic") -> BenchDataset:
     """The RiskMesh synthetic world as a BenchDataset.
 
     Raises `costmodel.DatasetDifficultyFailure` when the seed's world is too
@@ -110,7 +111,7 @@ def synthetic_dataset(cfg: Config | None = None, check_difficulty: bool = True) 
                 test_rings.setdefault(lb.ring_id, set()).add(lb.account_id)
 
     return BenchDataset(
-        name="synthetic",
+        name=name,
         seed=cfg.seed,
         candidates=cands,
         test_rings=test_rings,
@@ -122,5 +123,6 @@ def synthetic_dataset(cfg: Config | None = None, check_difficulty: bool = True) 
         extras={"transaction_level": txn_level, "graph": graph,
                 "weights": dict(cfg.weights)},
         meta={"config_fingerprint": cfg.fingerprint(), "config": cfg,
-              "generator": "riskmesh.generate"},
+              "generator": "riskmesh.generate", "scale": cfg.scale,
+              "v2": cfg.v2_enabled, "drift_strength": cfg.drift_strength},
     )
