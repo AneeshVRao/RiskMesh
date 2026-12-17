@@ -10,7 +10,12 @@
   "single:device_sharing",
   "hand_weighted",
   "logistic_regression",
-  "xgboost"
+  "xgboost",
+  "edge_sgc",
+  "edge_sgc:untyped",
+  "edge_sgc:pooled_only",
+  "subgraph_wl",
+  "subgraph_wl:structure_only"
  ],
  "capacities": [
   "tight",
@@ -20,12 +25,33 @@
  "base_config_fingerprint": "db6aae8bc88d56fd",
  "shipped": {
   "tight": {
-   "detector": "xgboost",
+   "detector": "edge_sgc",
    "capacity": "tight",
    "reference": "hand_weighted",
    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
-   "mean_relative_validation_loss": 0.879439836,
+   "mean_relative_validation_loss": 0.735206593,
    "table": [
+    {
+     "detector": "edge_sgc",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.735206593,
+     "n": 29
+    },
+    {
+     "detector": "edge_sgc:pooled_only",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.833083039,
+     "n": 29
+    },
+    {
+     "detector": "edge_sgc:untyped",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.877376788,
+     "n": 29
+    },
     {
      "detector": "xgboost",
      "eligible": true,
@@ -55,21 +81,54 @@
      "n": 29
     },
     {
+     "detector": "subgraph_wl",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 1.461536502,
+     "n": 29
+    },
+    {
      "detector": "random",
      "eligible": true,
      "complexity": 0,
      "mean_relative_validation_loss": 3.250683519,
      "n": 29
+    },
+    {
+     "detector": "subgraph_wl:structure_only",
+     "eligible": false,
+     "reason": "not admitted on every dataset/seed"
     }
    ]
   },
   "normal": {
-   "detector": "xgboost",
+   "detector": "edge_sgc",
    "capacity": "normal",
    "reference": "hand_weighted",
    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
-   "mean_relative_validation_loss": 0.804115771,
+   "mean_relative_validation_loss": 0.207419203,
    "table": [
+    {
+     "detector": "edge_sgc",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.207419203,
+     "n": 29
+    },
+    {
+     "detector": "edge_sgc:pooled_only",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.525052375,
+     "n": 29
+    },
+    {
+     "detector": "edge_sgc:untyped",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.615133054,
+     "n": 29
+    },
     {
      "detector": "xgboost",
      "eligible": true,
@@ -99,6 +158,20 @@
      "n": 29
     },
     {
+     "detector": "subgraph_wl",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 1.561385704,
+     "n": 29
+    },
+    {
+     "detector": "subgraph_wl:structure_only",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 4.446749109,
+     "n": 29
+    },
+    {
      "detector": "random",
      "eligible": true,
      "complexity": 0,
@@ -113,12 +186,33 @@
    ]
   },
   "generous": {
-   "detector": "xgboost",
+   "detector": "edge_sgc",
    "capacity": "generous",
    "reference": "hand_weighted",
    "rule": "lowest mean validation expected loss relative to the reference, across datasets and seeds; ties to lower complexity; test never read",
-   "mean_relative_validation_loss": 0.726878758,
+   "mean_relative_validation_loss": 0.30139221,
    "table": [
+    {
+     "detector": "edge_sgc",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.30139221,
+     "n": 29
+    },
+    {
+     "detector": "edge_sgc:pooled_only",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.417518567,
+     "n": 29
+    },
+    {
+     "detector": "edge_sgc:untyped",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 0.436736139,
+     "n": 29
+    },
     {
      "detector": "xgboost",
      "eligible": true,
@@ -148,6 +242,20 @@
      "n": 29
     },
     {
+     "detector": "subgraph_wl",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 2.027276139,
+     "n": 29
+    },
+    {
+     "detector": "subgraph_wl:structure_only",
+     "eligible": true,
+     "complexity": 5,
+     "mean_relative_validation_loss": 3.869781115,
+     "n": 29
+    },
+    {
      "detector": "single:device_sharing",
      "eligible": true,
      "complexity": 1,
@@ -166,6 +274,372 @@
  },
  "reference": "hand_weighted",
  "rows": [
+  {
+   "dataset": "synthetic",
+   "capacity": "generous",
+   "detector": "edge_sgc",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.713793,
+     "sd": 0.069303,
+     "ci95_low": 0.687437,
+     "ci95_high": 0.740149,
+     "min": 0.55,
+     "max": 0.8
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.885097,
+     "sd": 0.06092,
+     "ci95_low": 0.861928,
+     "ci95_high": 0.908265,
+     "min": 0.7333,
+     "max": 0.9804
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.983314,
+     "sd": 0.017202,
+     "ci95_low": 0.976772,
+     "ci95_high": 0.989856,
+     "min": 0.919428,
+     "max": 1.0
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.06411,
+     "sd": 0.048652,
+     "ci95_low": 0.045608,
+     "ci95_high": 0.082613,
+     "min": 0.0,
+     "max": 0.1905
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.263424,
+     "sd": 0.045229,
+     "ci95_low": 0.246223,
+     "ci95_high": 0.280625,
+     "min": 0.1667,
+     "max": 0.3585
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 49968.107931,
+     "sd": 57993.611204,
+     "ci95_low": 27912.902566,
+     "ci95_high": 72023.313296,
+     "min": 13427.06,
+     "max": 257947.75
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 22997.907586,
+    "sd": 21089.303798,
+    "ci95_low": 14977.559886,
+    "ci95_high": 31018.255287,
+    "min": 10500.0,
+    "max": 105062.12
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 109,
+     "recovery_rate": 0.9397
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 113,
+     "recovery_rate": 0.9741
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 50,
+     "recovery_rate": 0.431
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 112,
+     "recovery_rate": 0.9655
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 13,
+     "losses": 5,
+     "ties": 11
+    },
+    "f1": {
+     "wins": 29,
+     "losses": 0,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 29,
+     "losses": 0,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "generous",
+   "detector": "edge_sgc:pooled_only",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.725862,
+     "sd": 0.056094,
+     "ci95_low": 0.704529,
+     "ci95_high": 0.747195,
+     "min": 0.6,
+     "max": 0.8
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.793566,
+     "sd": 0.085633,
+     "ci95_low": 0.760999,
+     "ci95_high": 0.826132,
+     "min": 0.5867,
+     "max": 0.9362
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.963082,
+     "sd": 0.020982,
+     "ci95_low": 0.955102,
+     "ci95_high": 0.971061,
+     "min": 0.913908,
+     "max": 0.991668
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.145507,
+     "sd": 0.090072,
+     "ci95_low": 0.111252,
+     "ci95_high": 0.179761,
+     "min": 0.011,
+     "max": 0.378
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.327545,
+     "sd": 0.076644,
+     "ci95_low": 0.298397,
+     "ci95_high": 0.356693,
+     "min": 0.1897,
+     "max": 0.5096
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 51767.235172,
+     "sd": 41699.539355,
+     "ci95_low": 35908.731365,
+     "ci95_high": 67625.73898,
+     "min": 17119.12,
+     "max": 209992.49
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 30837.784828,
+    "sd": 23730.873617,
+    "ci95_low": 21812.83742,
+    "ci95_high": 39862.732236,
+    "min": 11000.0,
+    "max": 120897.17
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 114,
+     "recovery_rate": 0.9828
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 115,
+     "recovery_rate": 0.9914
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 48,
+     "recovery_rate": 0.4138
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 114,
+     "recovery_rate": 0.9828
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 11,
+     "losses": 1,
+     "ties": 17
+    },
+    "f1": {
+     "wins": 24,
+     "losses": 5,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 28,
+     "losses": 1,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "generous",
+   "detector": "edge_sgc:untyped",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.72069,
+     "sd": 0.05264,
+     "ci95_low": 0.700671,
+     "ci95_high": 0.740709,
+     "min": 0.6,
+     "max": 0.8
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.786238,
+     "sd": 0.071548,
+     "ci95_low": 0.759028,
+     "ci95_high": 0.813448,
+     "min": 0.6197,
+     "max": 0.8936
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.959777,
+     "sd": 0.028345,
+     "ci95_low": 0.948997,
+     "ci95_high": 0.970557,
+     "min": 0.861382,
+     "max": 0.998188
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.147745,
+     "sd": 0.078398,
+     "ci95_low": 0.11793,
+     "ci95_high": 0.17756,
+     "min": 0.011,
+     "max": 0.3293
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.328334,
+     "sd": 0.070924,
+     "ci95_low": 0.301362,
+     "ci95_high": 0.355307,
+     "min": 0.1897,
+     "max": 0.4712
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 59686.755172,
+     "sd": 52886.011192,
+     "ci95_low": 39573.990791,
+     "ci95_high": 79799.519554,
+     "min": 18055.64,
+     "max": 224266.65
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 33387.345172,
+    "sd": 29966.102125,
+    "ci95_low": 21991.115094,
+    "ci95_high": 44783.575251,
+    "min": 12134.29,
+    "max": 143756.15
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 112,
+     "recovery_rate": 0.9655
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 115,
+     "recovery_rate": 0.9914
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 47,
+     "recovery_rate": 0.4052
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 114,
+     "recovery_rate": 0.9828
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 12,
+     "losses": 4,
+     "ties": 13
+    },
+    "f1": {
+     "wins": 23,
+     "losses": 6,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 25,
+     "losses": 4,
+     "ties": 0
+    }
+   }
+  },
   {
    "dataset": "synthetic",
    "capacity": "generous",
@@ -640,6 +1114,250 @@
   {
    "dataset": "synthetic",
    "capacity": "generous",
+   "detector": "subgraph_wl",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.622414,
+     "sd": 0.094099,
+     "ci95_low": 0.586627,
+     "ci95_high": 0.6582,
+     "min": 0.4,
+     "max": 0.75
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.696297,
+     "sd": 0.075745,
+     "ci95_low": 0.66749,
+     "ci95_high": 0.725103,
+     "min": 0.5526,
+     "max": 0.8889
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.79141,
+     "sd": 0.078247,
+     "ci95_low": 0.761653,
+     "ci95_high": 0.821168,
+     "min": 0.614821,
+     "max": 0.923646
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.183766,
+     "sd": 0.088175,
+     "ci95_low": 0.150232,
+     "ci95_high": 0.217299,
+     "min": 0.0345,
+     "max": 0.3647
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.333872,
+     "sd": 0.075147,
+     "ci95_low": 0.305294,
+     "ci95_high": 0.362451,
+     "min": 0.211,
+     "max": 0.4771
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 163196.08,
+     "sd": 85324.705397,
+     "ci95_low": 130746.748752,
+     "ci95_high": 195645.411248,
+     "min": 40857.25,
+     "max": 348241.77
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 141515.05069,
+    "sd": 68304.726426,
+    "ci95_low": 115538.486419,
+    "ci95_high": 167491.61496,
+    "min": 50138.84,
+    "max": 288399.17
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 69,
+     "recovery_rate": 0.5948
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 111,
+     "recovery_rate": 0.9569
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 48,
+     "recovery_rate": 0.4138
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 107,
+     "recovery_rate": 0.9224
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 26,
+     "recovery_rate": 0.2241
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 2,
+     "losses": 23,
+     "ties": 4
+    },
+    "f1": {
+     "wins": 15,
+     "losses": 14,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "generous",
+   "detector": "subgraph_wl:structure_only",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.474138,
+     "sd": 0.102313,
+     "ci95_low": 0.435228,
+     "ci95_high": 0.513048,
+     "min": 0.3,
+     "max": 0.65
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.501648,
+     "sd": 0.046671,
+     "ci95_low": 0.483899,
+     "ci95_high": 0.519397,
+     "min": 0.4118,
+     "max": 0.6061
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.450428,
+     "sd": 0.061836,
+     "ci95_low": 0.426912,
+     "ci95_high": 0.473945,
+     "min": 0.32805,
+     "max": 0.575472
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.366817,
+     "sd": 0.066458,
+     "ci95_low": 0.341543,
+     "ci95_high": 0.392092,
+     "min": 0.2151,
+     "max": 0.481
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.4546,
+     "sd": 0.061355,
+     "ci95_low": 0.431266,
+     "ci95_high": 0.477934,
+     "min": 0.313,
+     "max": 0.549
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 291414.86,
+     "sd": 152864.552243,
+     "ci95_low": 233279.851285,
+     "ci95_high": 349549.868715,
+     "min": 114898.78,
+     "max": 725934.67
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 259442.215862,
+    "sd": 137081.959118,
+    "ci95_low": 207309.391273,
+    "ci95_high": 311575.040451,
+    "min": 84455.3,
+    "max": 586095.64
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 59,
+     "recovery_rate": 0.5086
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 58,
+     "recovery_rate": 0.5
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 45,
+     "recovery_rate": 0.3879
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 84,
+     "recovery_rate": 0.7241
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 29,
+     "recovery_rate": 0.25
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 1,
+     "losses": 27,
+     "ties": 1
+    },
+    "f1": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "generous",
    "detector": "transaction_level",
    "family": "baseline",
    "complexity": 1,
@@ -877,6 +1595,372 @@
     "pr_auc": {
      "wins": 22,
      "losses": 7,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "normal",
+   "detector": "edge_sgc",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.713793,
+     "sd": 0.069303,
+     "ci95_low": 0.687437,
+     "ci95_high": 0.740149,
+     "min": 0.55,
+     "max": 0.8
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.901231,
+     "sd": 0.042852,
+     "ci95_low": 0.884934,
+     "ci95_high": 0.917528,
+     "min": 0.8364,
+     "max": 0.9804
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.983314,
+     "sd": 0.017202,
+     "ci95_low": 0.976772,
+     "ci95_high": 0.989856,
+     "min": 0.919428,
+     "max": 1.0
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.051483,
+     "sd": 0.030346,
+     "ci95_low": 0.039942,
+     "ci95_high": 0.063023,
+     "min": 0.0,
+     "max": 0.1059
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.253483,
+     "sd": 0.033891,
+     "ci95_low": 0.240594,
+     "ci95_high": 0.266372,
+     "min": 0.1667,
+     "max": 0.3148
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 48657.796897,
+     "sd": 58602.998803,
+     "ci95_low": 26370.838958,
+     "ci95_high": 70944.754835,
+     "min": 13297.45,
+     "max": 257947.75
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 31824.511379,
+    "sd": 46698.681827,
+    "ci95_low": 14064.81343,
+    "ci95_high": 49584.209329,
+    "min": 10500.0,
+    "max": 235483.46
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 109,
+     "recovery_rate": 0.9397
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 113,
+     "recovery_rate": 0.9741
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 50,
+     "recovery_rate": 0.431
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 112,
+     "recovery_rate": 0.9655
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 24,
+     "losses": 2,
+     "ties": 3
+    },
+    "f1": {
+     "wins": 27,
+     "losses": 2,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 29,
+     "losses": 0,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "normal",
+   "detector": "edge_sgc:pooled_only",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.7,
+     "sd": 0.061237,
+     "ci95_low": 0.676711,
+     "ci95_high": 0.723289,
+     "min": 0.6,
+     "max": 0.8
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.868659,
+     "sd": 0.053406,
+     "ci95_low": 0.848348,
+     "ci95_high": 0.888969,
+     "min": 0.7164,
+     "max": 0.9362
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.963082,
+     "sd": 0.020982,
+     "ci95_low": 0.955102,
+     "ci95_high": 0.971061,
+     "min": 0.913908,
+     "max": 0.991668
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.065355,
+     "sd": 0.04456,
+     "ci95_low": 0.048409,
+     "ci95_high": 0.082301,
+     "min": 0.0103,
+     "max": 0.2118
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.257483,
+     "sd": 0.043101,
+     "ci95_low": 0.241091,
+     "ci95_high": 0.273874,
+     "min": 0.1667,
+     "max": 0.3818
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 77168.238276,
+     "sd": 44734.29267,
+     "ci95_low": 60155.605484,
+     "ci95_high": 94180.871068,
+     "min": 15246.08,
+     "max": 209992.49
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 73612.161724,
+    "sd": 61963.115216,
+    "ci95_low": 50047.337897,
+    "ci95_high": 97176.985552,
+    "min": 11000.0,
+    "max": 309331.43
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 107,
+     "recovery_rate": 0.9224
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 115,
+     "recovery_rate": 0.9914
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 43,
+     "recovery_rate": 0.3707
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 111,
+     "recovery_rate": 0.9569
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 22,
+     "losses": 3,
+     "ties": 4
+    },
+    "f1": {
+     "wins": 22,
+     "losses": 7,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 28,
+     "losses": 1,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "normal",
+   "detector": "edge_sgc:untyped",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.694828,
+     "sd": 0.060274,
+     "ci95_low": 0.671905,
+     "ci95_high": 0.71775,
+     "min": 0.6,
+     "max": 0.8
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.873848,
+     "sd": 0.049366,
+     "ci95_low": 0.855074,
+     "ci95_high": 0.892622,
+     "min": 0.7636,
+     "max": 0.9565
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.959777,
+     "sd": 0.028345,
+     "ci95_low": 0.948997,
+     "ci95_high": 0.970557,
+     "min": 0.861382,
+     "max": 0.998188
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.057497,
+     "sd": 0.037555,
+     "ci95_low": 0.043214,
+     "ci95_high": 0.071779,
+     "min": 0.0,
+     "max": 0.1341
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.249124,
+     "sd": 0.040919,
+     "ci95_low": 0.233562,
+     "ci95_high": 0.264686,
+     "min": 0.1583,
+     "max": 0.3333
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 91756.497586,
+     "sd": 66866.310968,
+     "ci95_low": 66326.968544,
+     "ci95_high": 117186.026629,
+     "min": 13129.62,
+     "max": 224266.65
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 83280.047586,
+    "sd": 67442.143345,
+    "ci95_low": 57631.527157,
+    "ci95_high": 108928.568015,
+    "min": 12134.29,
+    "max": 307891.88
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 104,
+     "recovery_rate": 0.8966
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 115,
+     "recovery_rate": 0.9914
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 43,
+     "recovery_rate": 0.3707
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 111,
+     "recovery_rate": 0.9569
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 21,
+     "losses": 3,
+     "ties": 5
+    },
+    "f1": {
+     "wins": 22,
+     "losses": 6,
+     "ties": 1
+    },
+    "pr_auc": {
+     "wins": 25,
+     "losses": 4,
      "ties": 0
     }
    }
@@ -1355,6 +2439,250 @@
   {
    "dataset": "synthetic",
    "capacity": "normal",
+   "detector": "subgraph_wl",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.582759,
+     "sd": 0.094751,
+     "ci95_low": 0.546724,
+     "ci95_high": 0.618793,
+     "min": 0.4,
+     "max": 0.75
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.746472,
+     "sd": 0.056429,
+     "ci95_low": 0.725012,
+     "ci95_high": 0.767933,
+     "min": 0.6087,
+     "max": 0.8511
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.79141,
+     "sd": 0.078247,
+     "ci95_low": 0.761653,
+     "ci95_high": 0.821168,
+     "min": 0.614821,
+     "max": 0.923646
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.104286,
+     "sd": 0.036705,
+     "ci95_low": 0.090327,
+     "ci95_high": 0.118245,
+     "min": 0.0345,
+     "max": 0.1975
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.260455,
+     "sd": 0.037859,
+     "ci95_low": 0.246057,
+     "ci95_high": 0.274853,
+     "min": 0.1835,
+     "max": 0.3333
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 210291.278966,
+     "sd": 112394.961882,
+     "ci95_low": 167547.019471,
+     "ci95_high": 253035.53846,
+     "min": 43060.74,
+     "max": 540763.54
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 201348.787586,
+    "sd": 79863.169043,
+    "ci95_low": 170976.500747,
+    "ci95_high": 231721.074426,
+    "min": 68274.76,
+    "max": 333179.81
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 59,
+     "recovery_rate": 0.5086
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 106,
+     "recovery_rate": 0.9138
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 47,
+     "recovery_rate": 0.4052
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 100,
+     "recovery_rate": 0.8621
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 26,
+     "recovery_rate": 0.2241
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 5,
+     "losses": 18,
+     "ties": 6
+    },
+    "f1": {
+     "wins": 6,
+     "losses": 23,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "normal",
+   "detector": "subgraph_wl:structure_only",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.282759,
+     "sd": 0.104605,
+     "ci95_low": 0.242977,
+     "ci95_high": 0.32254,
+     "min": 0.1,
+     "max": 0.5
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.424759,
+     "sd": 0.097334,
+     "ci95_low": 0.387742,
+     "ci95_high": 0.461775,
+     "min": 0.2326,
+     "max": 0.5714
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.450428,
+     "sd": 0.061836,
+     "ci95_low": 0.426912,
+     "ci95_high": 0.473945,
+     "min": 0.32805,
+     "max": 0.575472
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.176752,
+     "sd": 0.065703,
+     "ci95_low": 0.151765,
+     "ci95_high": 0.201739,
+     "min": 0.086,
+     "max": 0.3067
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.236569,
+     "sd": 0.078223,
+     "ci95_low": 0.206821,
+     "ci95_high": 0.266317,
+     "min": 0.125,
+     "max": 0.3942
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 587757.830345,
+     "sd": 269498.750266,
+     "ci95_low": 485266.363452,
+     "ci95_high": 690249.297238,
+     "min": 183846.13,
+     "max": 1385970.58
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 587035.253103,
+    "sd": 253352.256013,
+    "ci95_low": 490684.36341,
+    "ci95_high": 683386.142797,
+    "min": 150995.97,
+    "max": 1183060.01
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 29,
+     "recovery_rate": 0.25
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 32,
+     "recovery_rate": 0.2759
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 26,
+     "recovery_rate": 0.2241
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 52,
+     "recovery_rate": 0.4483
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 25,
+     "recovery_rate": 0.2155
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    },
+    "f1": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "normal",
    "detector": "transaction_level",
    "family": "baseline",
    "complexity": 1,
@@ -1592,6 +2920,372 @@
     "pr_auc": {
      "wins": 23,
      "losses": 6,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "tight",
+   "detector": "edge_sgc",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.594828,
+     "sd": 0.091948,
+     "ci95_low": 0.559859,
+     "ci95_high": 0.629796,
+     "min": 0.4,
+     "max": 0.75
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.885803,
+     "sd": 0.057109,
+     "ci95_low": 0.864085,
+     "ci95_high": 0.907522,
+     "min": 0.7778,
+     "max": 1.0
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.983314,
+     "sd": 0.017202,
+     "ci95_low": 0.976772,
+     "ci95_high": 0.989856,
+     "min": 0.919428,
+     "max": 1.0
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.01101,
+     "sd": 0.016877,
+     "ci95_low": 0.004592,
+     "ci95_high": 0.017429,
+     "min": 0.0,
+     "max": 0.0667
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.191503,
+     "sd": 0.034713,
+     "ci95_low": 0.178302,
+     "ci95_high": 0.204705,
+     "min": 0.1284,
+     "max": 0.2593
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 190898.123448,
+     "sd": 125738.683696,
+     "ci95_low": 143079.192472,
+     "ci95_high": 238717.054425,
+     "min": 12000.0,
+     "max": 405668.88
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 202715.876552,
+    "sd": 95612.232207,
+    "ci95_low": 166354.157166,
+    "ci95_high": 239077.595937,
+    "min": 31904.22,
+    "max": 439752.77
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 83,
+     "recovery_rate": 0.7155
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 110,
+     "recovery_rate": 0.9483
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 39,
+     "recovery_rate": 0.3362
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 83,
+     "recovery_rate": 0.7155
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 15,
+     "losses": 9,
+     "ties": 5
+    },
+    "f1": {
+     "wins": 21,
+     "losses": 6,
+     "ties": 2
+    },
+    "pr_auc": {
+     "wins": 29,
+     "losses": 0,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "tight",
+   "detector": "edge_sgc:pooled_only",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.601724,
+     "sd": 0.078471,
+     "ci95_low": 0.571881,
+     "ci95_high": 0.631567,
+     "min": 0.45,
+     "max": 0.8
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.872703,
+     "sd": 0.052336,
+     "ci95_low": 0.8528,
+     "ci95_high": 0.892607,
+     "min": 0.7895,
+     "max": 0.9787
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.963082,
+     "sd": 0.020982,
+     "ci95_low": 0.955102,
+     "ci95_high": 0.971061,
+     "min": 0.913908,
+     "max": 0.991668
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.013617,
+     "sd": 0.013951,
+     "ci95_low": 0.008312,
+     "ci95_high": 0.018923,
+     "min": 0.0,
+     "max": 0.05
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.189717,
+     "sd": 0.025545,
+     "ci95_low": 0.180003,
+     "ci95_high": 0.199432,
+     "min": 0.125,
+     "max": 0.2323
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 200279.471379,
+     "sd": 104456.369319,
+     "ci95_low": 160554.290809,
+     "ci95_high": 240004.65195,
+     "min": 53813.48,
+     "max": 459159.1
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 222705.180345,
+    "sd": 88556.32807,
+    "ci95_low": 189026.849898,
+    "ci95_high": 256383.510792,
+    "min": 75517.37,
+    "max": 439752.77
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 87,
+     "recovery_rate": 0.75
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 110,
+     "recovery_rate": 0.9483
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 33,
+     "recovery_rate": 0.2845
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 90,
+     "recovery_rate": 0.7759
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 29,
+     "recovery_rate": 0.25
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 17,
+     "losses": 8,
+     "ties": 4
+    },
+    "f1": {
+     "wins": 22,
+     "losses": 6,
+     "ties": 1
+    },
+    "pr_auc": {
+     "wins": 28,
+     "losses": 1,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "tight",
+   "detector": "edge_sgc:untyped",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.593103,
+     "sd": 0.099753,
+     "ci95_low": 0.555167,
+     "ci95_high": 0.63104,
+     "min": 0.25,
+     "max": 0.75
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.867497,
+     "sd": 0.059005,
+     "ci95_low": 0.845057,
+     "ci95_high": 0.889937,
+     "min": 0.7,
+     "max": 0.9787
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.959777,
+     "sd": 0.028345,
+     "ci95_low": 0.948997,
+     "ci95_high": 0.970557,
+     "min": 0.861382,
+     "max": 0.998188
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.010717,
+     "sd": 0.012868,
+     "ci95_low": 0.005823,
+     "ci95_high": 0.015611,
+     "min": 0.0,
+     "max": 0.0455
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.183862,
+     "sd": 0.0261,
+     "ci95_low": 0.173936,
+     "ci95_high": 0.193788,
+     "min": 0.1296,
+     "max": 0.2424
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 210169.218621,
+     "sd": 99926.120213,
+     "ci95_low": 172166.910144,
+     "ci95_high": 248171.527097,
+     "min": 63958.34,
+     "max": 384809.48
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 234131.137586,
+    "sd": 97247.07109,
+    "ci95_low": 197147.682348,
+    "ci95_high": 271114.592824,
+    "min": 53308.44,
+    "max": 482719.96
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 82,
+     "recovery_rate": 0.7069
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 109,
+     "recovery_rate": 0.9397
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 34,
+     "recovery_rate": 0.2931
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 89,
+     "recovery_rate": 0.7672
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 30,
+     "recovery_rate": 0.2586
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 15,
+     "losses": 8,
+     "ties": 6
+    },
+    "f1": {
+     "wins": 21,
+     "losses": 7,
+     "ties": 1
+    },
+    "pr_auc": {
+     "wins": 25,
+     "losses": 4,
      "ties": 0
     }
    }
@@ -2037,6 +3731,250 @@
     "pr_auc": {
      "wins": 0,
      "losses": 0,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "tight",
+   "detector": "subgraph_wl",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 29,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 0,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 29,
+     "mean": 0.42931,
+     "sd": 0.139205,
+     "ci95_low": 0.37637,
+     "ci95_high": 0.482251,
+     "min": 0.05,
+     "max": 0.65
+    },
+    "f1": {
+     "n": 29,
+     "mean": 0.684166,
+     "sd": 0.116549,
+     "ci95_low": 0.639841,
+     "ci95_high": 0.72849,
+     "min": 0.2,
+     "max": 0.8444
+    },
+    "pr_auc": {
+     "n": 29,
+     "mean": 0.79141,
+     "sd": 0.078247,
+     "ci95_low": 0.761653,
+     "ci95_high": 0.821168,
+     "min": 0.614821,
+     "max": 0.923646
+    },
+    "false_positive_rate": {
+     "n": 29,
+     "mean": 0.047107,
+     "sd": 0.026674,
+     "ci95_low": 0.036963,
+     "ci95_high": 0.057251,
+     "min": 0.0,
+     "max": 0.1059
+    },
+    "review_rate": {
+     "n": 29,
+     "mean": 0.172269,
+     "sd": 0.040926,
+     "ci95_low": 0.156705,
+     "ci95_high": 0.187833,
+     "min": 0.0577,
+     "max": 0.2727
+    },
+    "expected_cost": {
+     "n": 29,
+     "mean": 396014.436897,
+     "sd": 183170.765086,
+     "ci95_low": 326353.852619,
+     "ci95_high": 465675.021174,
+     "min": 142839.45,
+     "max": 1106232.18
+    }
+   },
+   "validation_expected_loss": {
+    "n": 29,
+    "mean": 389983.168276,
+    "sd": 160174.145557,
+    "ci95_low": 329068.291601,
+    "ci95_high": 450898.044951,
+    "min": 165157.8,
+    "max": 800355.32
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 116,
+     "recovered": 38,
+     "recovery_rate": 0.3276
+    },
+    "hybrid": {
+     "rings": 116,
+     "recovered": 74,
+     "recovery_rate": 0.6379
+    },
+    "instrument": {
+     "rings": 116,
+     "recovered": 44,
+     "recovery_rate": 0.3793
+    },
+    "ip": {
+     "rings": 116,
+     "recovered": 72,
+     "recovery_rate": 0.6207
+    },
+    "refund": {
+     "rings": 116,
+     "recovered": 21,
+     "recovery_rate": 0.181
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 3,
+     "losses": 21,
+     "ties": 5
+    },
+    "f1": {
+     "wins": 1,
+     "losses": 27,
+     "ties": 1
+    },
+    "pr_auc": {
+     "wins": 0,
+     "losses": 29,
+     "ties": 0
+    }
+   }
+  },
+  {
+   "dataset": "synthetic",
+   "capacity": "tight",
+   "detector": "subgraph_wl:structure_only",
+   "family": "graph",
+   "complexity": 5,
+   "n_seeds": 30,
+   "n_scored": 28,
+   "n_skipped_dataset": 1,
+   "n_error": 0,
+   "n_refused": 1,
+   "n_unavailable": 0,
+   "metrics": {
+    "ring_recovery_rate": {
+     "n": 28,
+     "mean": 0.221429,
+     "sd": 0.110075,
+     "ci95_low": 0.178743,
+     "ci95_high": 0.264115,
+     "min": 0.0,
+     "max": 0.5
+    },
+    "f1": {
+     "n": 28,
+     "mean": 0.356629,
+     "sd": 0.118423,
+     "ci95_low": 0.310705,
+     "ci95_high": 0.402552,
+     "min": 0.0,
+     "max": 0.5556
+    },
+    "pr_auc": {
+     "n": 28,
+     "mean": 0.453769,
+     "sd": 0.060246,
+     "ci95_low": 0.430406,
+     "ci95_high": 0.477132,
+     "min": 0.32805,
+     "max": 0.575472
+    },
+    "false_positive_rate": {
+     "n": 28,
+     "mean": 0.095514,
+     "sd": 0.048629,
+     "ci95_low": 0.076656,
+     "ci95_high": 0.114372,
+     "min": 0.0,
+     "max": 0.1889
+    },
+    "review_rate": {
+     "n": 28,
+     "mean": 0.140757,
+     "sd": 0.05602,
+     "ci95_low": 0.119033,
+     "ci95_high": 0.162481,
+     "min": 0.0179,
+     "max": 0.2368
+    },
+    "expected_cost": {
+     "n": 28,
+     "mean": 728676.903929,
+     "sd": 320396.173727,
+     "ci95_low": 604429.975327,
+     "ci95_high": 852923.83253,
+     "min": 279114.35,
+     "max": 1745218.05
+    }
+   },
+   "validation_expected_loss": {
+    "n": 28,
+    "mean": 737032.98,
+    "sd": 316701.852953,
+    "ci95_low": 614218.677775,
+    "ci95_high": 859847.282225,
+    "min": 263351.98,
+    "max": 1744323.21
+   },
+   "per_ring_type": {
+    "device": {
+     "rings": 112,
+     "recovered": 23,
+     "recovery_rate": 0.2054
+    },
+    "hybrid": {
+     "rings": 112,
+     "recovered": 26,
+     "recovery_rate": 0.2321
+    },
+    "instrument": {
+     "rings": 112,
+     "recovered": 18,
+     "recovery_rate": 0.1607
+    },
+    "ip": {
+     "rings": 112,
+     "recovered": 40,
+     "recovery_rate": 0.3571
+    },
+    "refund": {
+     "rings": 112,
+     "recovered": 17,
+     "recovery_rate": 0.1518
+    }
+   },
+   "vs_hand_weighted": {
+    "ring_recovery_rate": {
+     "wins": 0,
+     "losses": 28,
+     "ties": 0
+    },
+    "f1": {
+     "wins": 0,
+     "losses": 28,
+     "ties": 0
+    },
+    "pr_auc": {
+     "wins": 0,
+     "losses": 28,
      "ties": 0
     }
    }

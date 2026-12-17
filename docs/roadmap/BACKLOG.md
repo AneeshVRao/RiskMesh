@@ -43,11 +43,14 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 | Config fingerprint does not cover generator code | known limit | a generator fix (the seed-14 burst clamp) changed a world under the same fingerprint; adding a version would break frozen artefacts |
 
 ## M4 Elliptic2 and stronger graph models
-| Item | Status |
-|---|---|
-| Elliptic2 adapter (fixtures; data needs his download) | todo |
-| Edge-aware GNN, subgraph model, ablations | todo |
-| Findings write-up, negative results first | todo |
+| Item | Status | Evidence |
+|---|---|---|
+| Elliptic2 adapter (fixtures; data needs his download) | done (fixture), real run blocked | `riskmesh/bench/adapters/elliptic2.py`, official 70/10/20 split; files must be downloaded into `data/elliptic2/` |
+| Edge-aware GNN, subgraph model, ablations | done | `edge_sgc` (+ untyped, pooled_only), `subgraph_wl` (+ structure_only); `tests/test_model_zoo.py` 9/9 incl. shuffled-label control |
+| One table across datasets with mean, sd, 95% interval | done for synthetic | `experiments/bench/COMBINED.md`; IBM AML and Elliptic2 columns wait on data |
+| Per-ring-type ablations | done | per-ring-type rows in each world's LEADERBOARD.md; summary in the findings |
+| Findings write-up, negative results first | done | `docs/findings/M4-findings.md` |
+| Rank-based (top-k per day) review cutoff | todo (M6) | fixed score cutoffs leave 75% of the tight budget unused under drift |
 
 ## M5 MLOps
 | Item | Status |

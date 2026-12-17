@@ -17,6 +17,8 @@ Plain asserts:  python tests/test_model_zoo.py
       counted, nodes without features are zero-filled and counted, every
       positive test subgraph is a test ring.
   07  every default detector and the zoo run on the Elliptic2 fixture.
+  08  permutation control: edge_sgc fitted on shuffled training labels ranks
+      test components no better than chance would (PR-AUC near the base rate).
 """
 
 from __future__ import annotations
@@ -135,6 +137,9 @@ def test_06_fixture() -> None:
     shares = {s: len(ds.rows(s)) / n for s in ("train", "validation", "test")}
     assert abs(shares["train"] - 0.7) < 0.02 and abs(shares["validation"] - 0.1) < 0.02
     assert ds.meta["dropped_edges"] > 0 and ds.meta["nodes_without_features"] > 0
+    assert ds.meta["self_loops"] == 1 and ds.meta["edges_without_features"] == 0
+    assert not any("txId" in k for k in ds.meta["signals"])     # id column is not a feature
+    assert ds.meta["edge_features"] == 4
     pos_test = {c.ring_id for c in ds.rows("test") if c.is_positive}
     assert set(ds.test_rings) == pos_test and pos_test
     for c in ds.candidates:
@@ -156,6 +161,50 @@ def test_07_fixture_detectors() -> None:
     for name in ("random", "logistic_regression", "xgboost") + ZOO:
         assert statuses[name] == "ok", (name, statuses[name])
     _ok("07 detectors on the Elliptic2 fixture")
+
+
+def test_08_permutation_control() -> None:
+    import random
+    from dataclasses import replace
+    from riskmesh.bench.detectors import EdgeSGC
+    from riskmesh.bench.stats import average_precision
+    lifts = []
+    for seed in (1, 2, 3, 4, 5):
+        ds = _synthetic(seed)
+        design = ds.design()
+        labels = [c.is_positive for c in design]
+        random.Random(seed).shuffle(labels)
+        shuffled = [replace(c, is_positive=y) for c, y in zip(design, labels)]
+        det = EdgeSGC()
+        det.fit(ds.view(), shuffled)
+        test = ds.rows("test")
+        scores = det.score(ds.view(), test)
+        ap = average_precision([scores[c.component_id] for c in test],
+                               [c.is_positive for c in test])
+        base = sum(c.is_positive for c in test) / len(test)
+        lifts.append(ap - base)
+    mean_lift = sum(lifts) / len(lifts)
+    assert mean_lift < 0.15, lifts
+    print(f"     shuffled-label PR-AUC minus base rate: {mean_lift:+.3f}")
+    _ok("08 permutation control")
+
+
+def test_09_paired_differences() -> None:
+    from riskmesh.bench.combined import paired
+    def rec(seed, det, cap, rate, status="ok"):
+        return {"seed": seed, "detector": det, "capacity": cap, "status": status,
+                "test": {"ring_recovery_rate": rate}}
+    records = [rec(1, "a", "normal", 0.6), rec(1, "b", "normal", 0.5),
+               rec(2, "a", "normal", 0.5), rec(2, "b", "normal", 0.5),
+               rec(3, "a", "normal", 0.4), rec(3, "b", "normal", 0.6),
+               rec(4, "a", "normal", 0.9), rec(4, "b", "normal", 0.1, status="refused"),
+               rec(1, "a", "tight", 0.0), rec(1, "b", "tight", 0.9)]
+    out = paired(records, "a", "b", "normal")
+    assert out["n"] == 3, out            # seed 4 dropped: b not scored
+    assert abs(out["mean"] - (-0.1 / 3)) < 1e-6, out
+    assert (out["wins"], out["losses"], out["ties"]) == (1, 1, 1), out
+    assert paired(records, "a", "missing", "normal")["n"] == 0
+    _ok("09 paired differences")
 
 
 def main() -> int:

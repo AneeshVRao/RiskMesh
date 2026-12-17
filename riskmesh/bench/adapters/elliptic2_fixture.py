@@ -56,6 +56,17 @@ def write_fixture(folder: Path, n_subgraphs: int = 600, positive_rate: float = 0
             bedges[(a, b)] = [max(0, round(rng.gauss(3 + shift * (j == 0), 1)))
                               for j in range(N_EDGE_FEATURES)]
 
+    # Things the real background_edges file may hold: a txId column (must not
+    # become a feature), a pair written in the other orientation, a pair with
+    # two rows (two transactions), and a self loop in edges.csv.
+    some = list(bedges)[:3]
+    a, b = some[0]
+    bedges[(b, a)] = bedges.pop((a, b))
+    dup = some[1]
+    extra_rows = [[dup[0], dup[1], "txdup"] + [9] * N_EDGE_FEATURES]
+    edges.append((dup[0], dup[1], "txdup"))
+    edges.append((some[2][0], some[2][0], "self"))
+
     # A cluster shared by two subgraphs, and edges that cross subgraphs.
     nodes.append((nodes[0][0], ccs[1][0]))
     for i in range(5):
@@ -73,7 +84,7 @@ def write_fixture(folder: Path, n_subgraphs: int = 600, positive_rate: float = 0
     write("edges.csv", ["clId1", "clId2", "txId"], edges)
     write("background_nodes.csv", ["clId"] + [f"feat#{i + 1}" for i in range(N_NODE_FEATURES)],
           [[cl] + f for cl, f in bnodes.items()])
-    write("background_edges.csv", ["clId1", "clId2"] + [f"feat#{i + 1}" for i in
-                                                         range(N_EDGE_FEATURES)],
-          [[a, b] + f for (a, b), f in bedges.items()])
+    write("background_edges.csv", ["clId1", "clId2", "txId"] + [f"feat#{i + 1}" for i in
+                                                                range(N_EDGE_FEATURES)],
+          [[a, b, f"tx{k}"] + f for k, ((a, b), f) in enumerate(bedges.items())] + extra_rows)
     return folder

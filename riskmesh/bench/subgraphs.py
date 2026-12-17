@@ -56,9 +56,13 @@ class Subgraph:
 
 def synthetic_subgraphs(cfg, graph) -> dict[str, Subgraph]:
     """One subgraph per synthetic component: accounts linked by each shared
-    device / IP / instrument value (values ruled common infrastructure link
-    nothing, as in the graph itself). Edge features: log transactions on the
-    shared value and the share of the degree cap it uses."""
+    device / IP / instrument value. Values ruled common infrastructure (the
+    train-window cap set) link nothing, as in the graph itself. Unlike the
+    candidate graph, the minimum-transactions rule (`min_edge_txns`) is not
+    applied: a value two accounts touched once still draws an edge here, with
+    its transaction count as an edge feature, so the model can weigh it.
+    Edge features: log transactions on the shared value and the share of
+    the degree cap it uses."""
     from ..graph import LINKING_ATTRS
     out: dict[str, Subgraph] = {}
     capped = {attr: set(vals) for attr, vals in graph.capped.items()}
@@ -112,14 +116,16 @@ def synthetic_subgraphs(cfg, graph) -> dict[str, Subgraph]:
     return out
 
 
-def _mean_adjacency(n: int, src: np.ndarray, dst: np.ndarray) -> np.ndarray:
-    """Row-normalised undirected adjacency (no self loops); isolated rows stay 0."""
-    a = np.zeros((n, n))
-    if src.size:
-        np.add.at(a, (src, dst), 1.0)
-        np.add.at(a, (dst, src), 1.0)
-    deg = a.sum(axis=1, keepdims=True)
-    return np.divide(a, deg, out=np.zeros_like(a), where=deg > 0)
+def _mean_adjacency(n: int, src: np.ndarray, dst: np.ndarray):
+    """Row-normalised undirected adjacency (no self loops); isolated rows stay 0.
+    Sparse, so a large real subgraph does not need an n x n dense matrix."""
+    from scipy.sparse import coo_matrix, diags
+    rows = np.concatenate([src, dst])
+    cols = np.concatenate([dst, src])
+    a = coo_matrix((np.ones(rows.size), (rows, cols)), shape=(n, n)).tocsr()
+    deg = np.asarray(a.sum(axis=1)).ravel()
+    inv = np.divide(1.0, deg, out=np.zeros_like(deg), where=deg > 0)
+    return diags(inv) @ a
 
 
 def _incident_mean(sg: Subgraph) -> np.ndarray:
@@ -147,7 +153,7 @@ def sgc_features(sg: Subgraph, hops: int = 2, typed: bool = True,
         a = _mean_adjacency(sg.n, sg.src[mask], sg.dst[mask])
         h = x0
         for _ in range(hops):
-            h = a @ h
+            h = np.asarray(a @ h)
             blocks.append(h)
     nodes = np.hstack(blocks)
     pooled = [nodes.mean(axis=0), nodes.max(axis=0)]

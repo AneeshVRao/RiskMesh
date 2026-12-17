@@ -411,6 +411,7 @@ class _SubgraphDetector(Detector):
 
     family = "graph"
     complexity = 5
+    refit_on_design = True   # parity with logistic_regression / xgboost (legacy capacity only)
 
     def supports(self, ds):
         if "subgraphs" not in ds.extras:
@@ -439,22 +440,36 @@ class _SubgraphDetector(Detector):
 class EdgeSGC(_SubgraphDetector):
     """Edge-aware simplified graph convolution with a logistic head.
 
-    Pre-registered: 2 hops, mean aggregation per edge type, mean incident
+    Fixed defaults, chosen before the first run and never tuned on a result
+    (not formally pre-registered): 2 hops, mean aggregation per edge type, mean incident
     edge features appended to node features, mean+max pooling, standardised
     on the fitting rows, L2 logistic regression (alpha=1.0, balanced
     classes). `typed=False, edge_features=False` is the ablation that keeps
     message passing but forgets what kind of link carried it; `hops=0`
     (with neither) drops message passing too, leaving pooled node features
     and subgraph size -- what a feature model could have had without a GNN.
+
+    Scores are the logistic head's decision value d squashed as
+    0.5 + atan(d / s) / pi, with s the spread of d on the fitting rows. The
+    order is the same as predict_proba, but the head is confident enough
+    that a fifth of validation rows can sit above 0.99, and the protocol's
+    0.01 threshold grid then has no step left under a tight review cap
+    (review finding, M4). The squash keeps those rows apart.
     """
 
     def __init__(self, typed: bool = True, edge_features: bool = True, hops: int = 2) -> None:
         self.typed, self.edge_features, self.hops = typed, edge_features, hops
-        if hops == 0:
+        if hops == 0 and not typed and not edge_features:
             self.name = "edge_sgc:pooled_only"
+        elif hops == 2 and typed and edge_features:
+            self.name = "edge_sgc"
+        elif hops == 2 and not typed and not edge_features:
+            self.name = "edge_sgc:untyped"
         else:
-            self.name = "edge_sgc" if typed and edge_features else "edge_sgc:untyped"
+            self.name = (f"edge_sgc:h{hops}" + ("" if typed else ":untyped_edges")
+                         + ("" if edge_features else ":no_edge_features"))
         self.model = None
+        self.spread = 1.0
 
     @classmethod
     def available(cls) -> bool:
@@ -475,14 +490,20 @@ class EdgeSGC(_SubgraphDetector):
         from sklearn.preprocessing import StandardScaler
         self.model = make_pipeline(StandardScaler(), LR(alpha=1.0, class_weight="balanced",
                                                         max_iter=5000, random_state=ds.seed))
-        self.model.fit(self._matrix(ds, rows), [int(c.is_positive) for c in rows])
+        m = self._matrix(ds, rows)
+        self.model.fit(m, [int(c.is_positive) for c in rows])
+        import numpy as np
+        self.spread = float(np.std(self.model.decision_function(m))) or 1.0
 
     def score(self, ds, rows):
-        p = self.model.predict_proba(self._matrix(ds, rows))[:, 1]
+        import numpy as np
+        d = self.model.decision_function(self._matrix(ds, rows))
+        p = np.clip(0.5 + np.arctan(d / self.spread) / np.pi, 0.0, 1.0)
         return {c.component_id: float(v) for c, v in zip(rows, p)}
 
     def describe(self):
-        return {**super().describe(), "typed": self.typed, "edge_features": self.edge_features,
+        return {**super().describe(), "score": "0.5 + atan(decision / train spread) / pi",
+                "typed": self.typed, "edge_features": self.edge_features,
                 "hops": self.hops}
 
 
@@ -490,7 +511,8 @@ class SubgraphWL(_SubgraphDetector):
     """Weisfeiler-Lehman subtree histogram (2 iterations, 256 buckets) with a
     gradient-boosted head.
 
-    Pre-registered head: 200 trees, depth 4, learning rate 0.1, subsample
+    Fixed head, chosen before the first run and never tuned (not formally
+    pre-registered): 200 trees, depth 4, learning rate 0.1, subsample
     and column sample 0.8, positive class weighted by the negative/positive
     ratio of the fitting rows, one thread. `node_labels=False` is the
     structure-only ablation: start labels ignore node features.

@@ -30,9 +30,14 @@ How it becomes candidates:
    detection of future rings. `seed` only seeds detector randomness.
 2. Subgraphs. Members from nodes.csv; an edge from edges.csv belongs to
    every subgraph that holds both endpoints. Edges with no such subgraph
-   are dropped and counted in meta["dropped_edges"]; members without a
-   background feature row are zero-filled and counted in
-   meta["nodes_without_features"].
+   are dropped and counted in meta["dropped_edges"] (self loops in
+   meta["self_loops"]); edges are unordered pairs, so repeated transactions
+   between one pair are one edge with averaged features. Members without a
+   background feature row are zero-filled, flagged in an extra node column
+   and counted in meta["nodes_without_features"]. Only feature columns
+   become features ("feat..." names, never id-like columns).
+   Run time: the background files are streamed in pure Python; on the full
+   files expect a long first build (hours) and a few GB of memory.
 3. Signals. Five structural features plus the mean of every node feature and
    every edge feature, each scaled to [0, 1] by the TRAIN candidates'
    empirical distribution.
@@ -119,44 +124,73 @@ def build(name: str, folder: Path) -> BenchDataset:
                 members[cc].append(cl)
                 node_ccs[cl].append(cc)
 
-    sub_edges: dict[str, list[tuple[str, str]]] = defaultdict(list)
-    wanted_edges: set[tuple[str, str]] = set()
-    dropped = 0
+    # Edges are matched as unordered pairs: direction is not used, a pair seen
+    # in either orientation in background_edges.csv gets its features, and
+    # several transactions between one pair become one edge whose features
+    # are their mean (n_txns keeps the count).
+    sub_edges: dict[str, set[tuple[str, str]]] = defaultdict(set)
+    pair_txns: dict[tuple[str, str], int] = defaultdict(int)
+    dropped = self_loops = 0
     with open(folder / "edges.csv", newline="") as fh:
         rd = csv.DictReader(fh)
         for row in rd:
             a, b = row["clId1"], row["clId2"]
+            if a == b:
+                self_loops += 1
+                continue
             shared = set(node_ccs.get(a, ())) & set(node_ccs.get(b, ()))
-            if not shared or a == b:
+            if not shared:
                 dropped += 1
                 continue
+            pair = (a, b) if a < b else (b, a)
             for cc in shared:
-                sub_edges[cc].append((a, b))
-            wanted_edges.add((a, b))
+                sub_edges[cc].add(pair)
+            pair_txns[pair] += 1
 
-    # 2. Background features, streamed, kept only for subgraph nodes/edges.
-    node_feat: dict[str, list[float]] = {}
+    # 2. Background features, streamed, kept only for subgraph nodes/edges,
+    # stored as float32 rows. Only feature columns are read: "feat..." columns
+    # when the file has them, otherwise every column whose name does not look
+    # like an identifier, so an id column can never become a model input.
+    def feature_columns(header: list[str], keys: tuple[str, ...]) -> list[int]:
+        feat = [k for k, h in enumerate(header) if h.lower().startswith("feat")]
+        if feat:
+            return feat
+        return [k for k, h in enumerate(header) if h not in keys and "id" not in h.lower()]
+
+    node_feat: dict[str, np.ndarray] = {}
     with open(folder / "background_nodes.csv", newline="") as fh:
         rd = csv.reader(fh)
-        node_cols = next(rd)[1:]
+        header = next(rd)
+        n_idx = feature_columns(header, (header[0],))
+        node_cols = [header[k] for k in n_idx]
         for row in rd:
             if row[0] in node_ccs:
-                node_feat[row[0]] = [_float(v) for v in row[1:]]
-    edge_feat: dict[tuple[str, str], list[float]] = {}
+                node_feat[row[0]] = np.array([_float(row[k]) for k in n_idx], dtype=np.float32)
+    edge_sum: dict[tuple[str, str], np.ndarray] = {}
+    edge_cnt: dict[tuple[str, str], int] = defaultdict(int)
     with open(folder / "background_edges.csv", newline="") as fh:
         rd = csv.reader(fh)
         header = next(rd)
         i1, i2 = header.index("clId1"), header.index("clId2")
-        e_idx = [k for k in range(len(header)) if k not in (i1, i2)]
+        e_idx = feature_columns(header, ("clId1", "clId2"))
         edge_cols = [header[k] for k in e_idx]
         for row in rd:
-            key = (row[i1], row[i2])
-            if key in wanted_edges:
-                edge_feat[key] = [_float(row[k]) for k in e_idx]
+            a, b = row[i1], row[i2]
+            pair = (a, b) if a < b else (b, a)
+            if pair in pair_txns:
+                v = np.array([_float(row[k]) for k in e_idx], dtype=np.float64)
+                edge_sum[pair] = edge_sum[pair] + v if pair in edge_sum else v
+                edge_cnt[pair] += 1
+    edge_feat = {p: (v / edge_cnt[p]).astype(np.float32) for p, v in edge_sum.items()}
 
     missing_nodes = sum(1 for cl in node_ccs if cl not in node_feat)
-    missing_edges = sum(1 for e in wanted_edges if e not in edge_feat)
-    zero_n, zero_e = [0.0] * len(node_cols), [0.0] * len(edge_cols)
+    missing_edges = sum(1 for e in pair_txns if e not in edge_feat)
+    zero_n = np.zeros(len(node_cols), dtype=np.float32)
+    zero_e = np.zeros(len(edge_cols), dtype=np.float32)
+    # A node in subgraphs of two different splits is structural overlap the
+    # official split allows; counted, not removed.
+    split_sets = [{split[cc] for cc in ccs} for ccs in node_ccs.values()]
+    shared_across_splits = sum(1 for ss in split_sets if len(ss) > 1)
 
     # 3. Subgraph objects and raw signals.
     subgraphs: dict[str, Subgraph] = {}
@@ -166,9 +200,11 @@ def build(name: str, folder: Path) -> BenchDataset:
         if not nodes:
             continue
         index = {cl: i for i, cl in enumerate(nodes)}
-        x = np.array([node_feat.get(cl, zero_n) for cl in nodes], dtype=float).reshape(
-            len(nodes), len(node_cols))
-        es = sub_edges.get(cc, [])
+        # Last column: 1 when the node has no feature row, so a zero-filled
+        # row is not mistaken for a node whose features are all bin 0.
+        x = np.array([np.append(node_feat.get(cl, zero_n), 0.0 if cl in node_feat else 1.0)
+                      for cl in nodes], dtype=float).reshape(len(nodes), len(node_cols) + 1)
+        es = sorted(sub_edges.get(cc, ()))
         src = np.array([index[a] for a, _ in es], dtype=np.int64)
         dst = np.array([index[b] for _, b in es], dtype=np.int64)
         ef = np.array([edge_feat.get(e, zero_e) for e in es], dtype=float).reshape(
@@ -183,13 +219,13 @@ def build(name: str, folder: Path) -> BenchDataset:
                "density": (2.0 * m / (n * (n - 1))) if n > 1 else 0.0,
                "max_degree_share": float(deg.max() / max(1, 2 * m)) if m else 0.0,
                "mean_degree": float(deg.mean())}
-        xm = x.mean(axis=0) if n else np.zeros(len(node_cols))
+        xm = x.mean(axis=0)
         em = ef.mean(axis=0) if m else np.zeros(len(edge_cols))
-        sig.update({f"node_mean_{c}": float(v) for c, v in zip(node_cols, xm)})
+        sig.update({f"node_mean_{c}": float(v) for c, v in zip(node_cols + ["missing"], xm)})
         sig.update({f"edge_mean_{c}": float(v) for c, v in zip(edge_cols, em)})
         raw[cc] = sig
 
-    signals = tuple(STRUCTURAL) + tuple(f"node_mean_{c}" for c in node_cols) + tuple(
+    signals = tuple(STRUCTURAL) + tuple(f"node_mean_{c}" for c in node_cols + ["missing"]) + tuple(
         f"edge_mean_{c}" for c in edge_cols)
     train_ids = [cc for cc in raw if split[cc] == "train"]
     if not train_ids:
@@ -209,7 +245,7 @@ def build(name: str, folder: Path) -> BenchDataset:
             component_id=cc, split=split[cc], score=round(sum(sig.values()) / len(signals), 6),
             signals=sig, raw_signals=sig_raw, accounts=accounts, is_positive=pos,
             ring_id=f"cc_{cc}" if pos else "", has_family=False, cluster_id="",
-            n_txns=int(sig_raw["n_edges"]), exposure=1.0))
+            n_txns=sum(pair_txns[e] for e in sub_edges.get(cc, ())), exposure=1.0))
         if pos and split[cc] == "test":
             test_rings[f"cc_{cc}"] = accounts
 
@@ -226,14 +262,16 @@ def build(name: str, folder: Path) -> BenchDataset:
               "generator": "riskmesh.bench.adapters.elliptic2",
               "split": "official 70/10/20 counter split, not time-ordered",
               "subgraphs": len(cands), "positive": sum(c.is_positive for c in cands),
-              "dropped_edges": dropped, "nodes_without_features": missing_nodes,
+              "dropped_edges": dropped, "self_loops": self_loops,
+              "nodes_without_features": missing_nodes,
+              "nodes_in_two_splits": shared_across_splits,
               "edges_without_features": missing_edges,
               "node_features": len(node_cols), "edge_features": len(edge_cols),
               "weights_note": "uniform over the signals -- not tuned"},
     )
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=1)
 def _cached(name: str, folder: str) -> BenchDataset:
     return build(name, Path(folder))
 
