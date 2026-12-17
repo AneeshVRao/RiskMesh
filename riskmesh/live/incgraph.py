@@ -44,6 +44,7 @@ class Change:
     split: list[str] = field(default_factory=list)     # components left after a hub cut
     new_hubs: list[str] = field(default_factory=list)  # "attr:value" turned hub
     touched: list[str] = field(default_factory=list)   # every component id whose content changed
+    split_from: list[str] = field(default_factory=list)  # ids that were cut into `split`
 
 
 def train_caps(cfg: Config, txns: list[Txn]) -> dict[str, set[str]]:
@@ -115,6 +116,8 @@ class IncrementalGraph:
             holders.add(a)
             if self.live_caps and len(holders) > getattr(self.cfg, cap_name):
                 change.new_hubs.append(f"{attr}:{value}")
+                if self._linked.get(key):
+                    change.split_from.append(f"c_{self._find(self._linked[key][0])}")
                 pieces = self._cut(key)
                 change.split.extend(pieces)
                 touched.update(pieces)

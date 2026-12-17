@@ -97,6 +97,98 @@ def test_03_live_hub_splits() -> None:
     _ok("03 a value that turns into a hub after training is cut and its component split")
 
 
+def _run(cfg: Config, **kw):
+    from riskmesh.live.engine import LiveRun
+    txns, labels = _world(cfg)
+    run = LiveRun(cfg, txns, labels, **kw)
+    return run, run.run()
+
+
+def test_04_run_catches_rings_within_budget() -> None:
+    run, s = _run(Config())
+    assert s["rings"]["caught"] >= 1, s["rings"]
+    tta, ttd = s["time_to_alert_hours"]["per_ring"], s["time_to_detection_hours"]["per_ring"]
+    for r, hours in ttd.items():
+        assert r in tta and 0 <= tta[r] <= hours, (r, tta.get(r), hours)
+    per_day: dict = {}
+    for day, _ in run.reviews:
+        per_day[day] = per_day.get(day, 0) + 1
+    assert max(per_day.values()) <= s["budget"]["k_per_day"], per_day
+    assert s["latency_ms"]["p95"] is not None and s["latency_ms"]["events"] > 0
+    print(f"     shipped seed: caught {s['rings']['caught']}/{s['rings']['in_test']} rings, "
+          f"k {s['budget']['k_per_day']}/day, latency p95 {s['latency_ms']['p95']} ms")
+    _ok("04 a run catches rings, alerts before it confirms, and stays within the daily budget")
+
+
+def test_05_labels_never_steer_the_queue() -> None:
+    import inspect
+    import random
+    from riskmesh.generate import Label
+    from riskmesh.live.engine import HandWeightedScorer
+    assert list(inspect.signature(HandWeightedScorer.score).parameters) == ["self", "comp"]
+    cfg = Config()
+    txns, labels = _world(cfg)
+    run_a, _ = _run(cfg)
+    accounts = [lb.account_id for lb in labels]
+    shuffled = accounts[:]
+    random.Random(0).shuffle(shuffled)
+    fake = [Label(acc, *lb[1:]) for acc, lb in zip(shuffled, labels)]
+    from riskmesh.live.engine import LiveRun
+    run_b = LiveRun(cfg, txns, fake)
+    run_b.run()
+    assert run_a.reviews == run_b.reviews
+    assert [e["decision"] for e in run_a.events if e["type"] == "review"] != \
+        [e["decision"] for e in run_b.events if e["type"] == "review"]
+    _ok("05 the scorer takes no labels and shuffled labels change decisions, not the queue")
+
+
+class _Constant:
+    name = "constant"
+
+    def score(self, comp):
+        return 1.0, {}
+
+
+def test_06_cleared_component_reopens_when_it_grows() -> None:
+    from riskmesh.live.engine import LiveRun
+    cfg = replace(Config(), min_edge_txns=1)
+    day0 = cfg.split_boundaries["test"][0] * 1440
+    T = day0 // 1440
+    txns = [_txn(1, 10, "p1", device="dP"), _txn(2, 20, "p2", device="dP"),
+            _txn(3, day0 + 5, "a1", device="dA"), _txn(4, day0 + 6, "a2", device="dA"),
+            _txn(5, day0 + 1440 + 5, "a3", device="dA")]
+    run = LiveRun(cfg, txns, [], scorer=_Constant())
+    s = run.run()
+    assert (T, "c_a1") in run.reviews and (T + 1, "c_a1") in run.reviews, run.reviews
+    assert s["budget"]["k_per_day"] == 1
+    assert s["rings"]["in_test"] == 0 and s["rings"]["caught_rate"] is None
+    _ok("06 a reviewed component reopens when it gains an account; no rings reports None")
+
+
+def test_07_drift_monitor() -> None:
+    from riskmesh.live.drift import PSI_ALERT, DriftMonitor, psi
+    from riskmesh.scenarios import scenario
+    ref = [i / 100 for i in range(100)]
+    assert psi(ref, ref) == 0.0
+    assert psi(ref, [0.95] * 100) > 0.25
+    days = [{"x": [((i * 7 + d) % 100) / 100 for i in range(60)]} for d in range(5)]
+    mon = DriftMonitor(days)
+    assert 0 < mon.lines["x"] < PSI_ALERT, mon.lines
+    mon.observe(30, [{"x": 0.97}] * 40, reviews=4, confirmed=1)
+    row = mon.daily()[0]
+    assert row["alert"] and row["over"] == ["x"] and row["confirm_rate"] == 0.25, row
+    assert DriftMonitor(days[:2]).lines["x"] == PSI_ALERT  # too few days: fixed line
+    for seed in (1, 2, 3):
+        _, plain = _run(scenario("synthetic", seed=seed))
+        flagged = plain["drift"]["days_flagged"]
+        assert len(flagged) <= 2, (seed, flagged)
+        fixed = sum(1 for d in plain["drift"]["daily"]
+                    if any(v > PSI_ALERT for v in d["psi"].values()))
+        print(f"     plain world seed {seed}: calibrated lines flag {len(flagged)} of 6 days, "
+              f"a fixed 0.25 line {fixed}")
+    _ok("07 PSI basics; training-calibrated lines keep the plain world mostly quiet")
+
+
 def main() -> int:
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
