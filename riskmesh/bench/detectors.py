@@ -254,7 +254,7 @@ class LogisticRegression(Detector):
         check_design(rows)
         from sklearn.linear_model import LogisticRegression as LR
         # alpha = 1/C; scikit-learn 1.10 deprecates C in favour of alpha.
-        self.model = LR(alpha=1.0, class_weight="balanced", max_iter=2000,
+        self.model = LR(alpha=1000.0, class_weight="balanced", max_iter=2000,
                         random_state=ds.seed)
         self.model.fit(_features(ds, rows), [int(c.is_positive) for c in rows])
 
@@ -488,7 +488,7 @@ class EdgeSGC(_SubgraphDetector):
         from sklearn.linear_model import LogisticRegression as LR
         from sklearn.pipeline import make_pipeline
         from sklearn.preprocessing import StandardScaler
-        self.model = make_pipeline(StandardScaler(), LR(alpha=1.0, class_weight="balanced",
+        self.model = make_pipeline(StandardScaler(), LR(alpha=1000.0, class_weight="balanced",
                                                         max_iter=5000, random_state=ds.seed))
         m = self._matrix(ds, rows)
         self.model.fit(m, [int(c.is_positive) for c in rows])
