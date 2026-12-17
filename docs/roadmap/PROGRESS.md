@@ -3,6 +3,7 @@
 Newest first. Each entry says what changed and how it was checked.
 
 ## 2026-12-17
+- M2: IBM AML adapter. Reads the Kaggle CSV format (repeated "Account" header, bank codes, 15 currencies to USD), cuts 60/20/20 time windows, decides hubs and signal scaling on the training window, builds components per window, types rings from the patterns file. A fixture writer produces files in the same format so tests and CI run the adapter end to end (`tests/test_ibm_aml.py` 8/8; found and fixed a component-id collision between the train and test windows). 544k rows build in 6.6 s. Real-data runs wait on Aneesh downloading HI-Small/LI-Small from Kaggle.
 - M1 review fixes (independent code review found 3 important issues and 5 crash paths):
   - Refit after freezing pushed test review rates past the capacity limit (XGBoost over the tight limit on 17/29 seeds). Refit now happens under the legacy capacity only.
   - XGBoost (and GraphSAGE) tuned on the same validation rows the ship rule reads. Under a capacity setting they now tune on an inner third of the training components.

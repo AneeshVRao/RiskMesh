@@ -26,7 +26,9 @@ jobs:
       - name: Reproduce the benchmark
         run: python -m riskmesh
       - name: Benchmark leaderboard smoke run
-        run: python -m riskmesh.bench --seeds 3 --out /tmp/bench --frozen-dir /tmp/bench-frozen
+        run: |
+          python -m riskmesh.bench --seeds 3 --out /tmp/bench --frozen-dir /tmp/bench-frozen
+          python -m riskmesh.bench --dataset ibm-aml-fixture --seeds 2 --out /tmp/bench --frozen-dir /tmp/bench-frozen
       - name: Tests
         run: python -m pytest -q
 

@@ -125,6 +125,10 @@ def run(ds, detector: Detector, capacity: Capacity,
     if not detector.available():
         return {**rec, "status": "unavailable", "admitted": False, "test": None,
                 "refused_reason": "optional dependency not installed"}
+    unsupported = detector.supports(ds.view())
+    if unsupported:
+        return {**rec, "status": "unavailable", "admitted": False, "test": None,
+                "refused_reason": unsupported}
     design = ds.design()
     train = [c for c in design if c.split == "train"]
     val = [c for c in design if c.split == "validation"]
