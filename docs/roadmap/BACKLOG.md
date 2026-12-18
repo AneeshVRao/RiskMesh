@@ -79,8 +79,10 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 ## M7 Release
 | Item | Status |
 |---|---|
-| Write-up and README rebuild | todo |
-| PyPI release, public blog, hosted demo | blocked: public posts need Aneesh's yes |
+| Write-up | done: `docs/REPORT.md` |
+| README rebuild | done: results first, run commands, console, map; the old README kept as `docs/reference/buildathon-v1.md` |
+| Blog post draft and demo video script | drafted outside the repo for Aneesh to review; not published |
+| PyPI release `riskmesh-bench`, public blog, hosted demo, video | blocked: publishing needs Aneesh's yes |
 
 ## Local environment limits (not product blockers)
 - PyTorch cannot be installed in the build sandbox (download.pytorch.org refused by the proxy). GraphSAGE checks run in GitHub CI, which installs torch.

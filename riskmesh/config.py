@@ -34,7 +34,7 @@ from dataclasses import asdict, dataclass, field
 # the largest weight (0.3929), is ring-vs-family NEGATIVE (-0.1686) on the
 # current five-ring-type data -- it is only positive against ALL negatives
 # (+0.0468), because most ring types besides `device`/`hybrid` never touch a
-# shared device at all while every family does. See README "The scorer" for
+# shared device at all while every family does. See docs/reference/buildathon-v1.md "The scorer" for
 # the full reading; this is exactly the ring-vs-family-vs-ring-vs-all-negatives
 # trap RISK-002/RISK-003 already named, now observed on the top weight.
 SIGNALS: tuple[str, ...] = (
@@ -197,7 +197,7 @@ class Config:
     # from experiment_e6.json".
     #
     # The wide signup range is what breaks the account-age confound recorded
-    # in README.md finding #1: a hybrid ring's members are a mix of fresh
+    # in docs/reference/buildathon-v1.md finding #1: a hybrid ring's members are a mix of fresh
     # mules and older compromised/synthetic accounts, so "account age <= 30
     # days" stops being a perfect ring classifier.
     # 0.4 (the initial candidate) failed the Tier-1 difficulty gate on

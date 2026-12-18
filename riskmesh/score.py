@@ -153,8 +153,8 @@ def _burst(comp: Component, window: int) -> tuple[int, int]:
     is why `weight_search_protocol.md`'s current re-freeze zeroed this
     signal's weight (`E_drop_temporal`, `deferred_decisions.md` D1, now
     closed): a single weight cannot resolve a signal that behaves differently
-    against four structurally different negative populations. See README
-    "The scorer" for the reading against all-negatives combined and
+    against four structurally different negative populations. See
+    docs/reference/buildathon-v1.md "The scorer" for the reading against all-negatives combined and
     `config.py`'s `_default_weights()` docstring for the exact figures.
     """
     buckets: dict[str, list[tuple[int, str]]] = defaultdict(list)

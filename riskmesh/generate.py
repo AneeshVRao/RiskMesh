@@ -512,7 +512,7 @@ def _inject_rings(
             if ring_type == "device":
                 # Unchanged from Tier 0: thin-history mules, except a
                 # pool-funded ring's mix of fresh mules and older
-                # compromised/synthetic accounts (Phase 10, README finding #1).
+                # compromised/synthetic accounts (Phase 10, finding #1 in docs/reference/buildathon-v1.md).
                 signup_day = (
                     day_lo - signup_rng.randint(cfg.ring_hybrid_signup_min_days,
                                                 cfg.ring_hybrid_signup_max_days)

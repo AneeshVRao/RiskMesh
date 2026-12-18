@@ -7,7 +7,7 @@ This module does not touch the scorer or the binary threshold (0.10) that
 `weight_search_protocol.md` already froze as ITS OWN cost-selected operating
 point (`select_weights()`'s expected-loss search on validation -- not the same
 threshold, and not the same selection metric, as the F1-selected
-`out/threshold.json` the API serves; see README "Two Tier 1 operating points"
+`out/threshold.json` the API serves; see docs/reference/buildathon-v1.md "Two Tier 1 operating points"
 before quoting either number next to the other). Those numbers -- held-out F1
 0.5432, expected loss 92,263.55 -- stay exactly as reported in
 `experiments/weight_policy.json`'s `held_out` block. What this module adds is
