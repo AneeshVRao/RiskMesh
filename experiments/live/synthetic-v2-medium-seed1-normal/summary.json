@@ -15,16 +15,16 @@
  "alert_line": 0.222589,
  "events_streamed": 73075,
  "latency_ms": {
-  "p50": 0.072,
-  "p95": 0.213,
-  "p99": 0.271,
-  "max": 195.81,
+  "p50": 0.074,
+  "p95": 0.221,
+  "p99": 0.287,
+  "max": 236.015,
   "events": 73075
  },
  "rings": {
   "in_test": 265,
-  "caught": 125,
-  "caught_rate": 0.4717,
+  "caught": 132,
+  "caught_rate": 0.4981,
   "alerted": 196,
   "by_type": {
    "ato": {
@@ -33,19 +33,19 @@
    },
    "device": {
     "rings": 40,
-    "caught": 20
+    "caught": 21
    },
    "hybrid": {
     "rings": 40,
-    "caught": 39
+    "caught": 38
    },
    "instrument": {
     "rings": 40,
-    "caught": 14
+    "caught": 16
    },
    "ip": {
     "rings": 40,
-    "caught": 21
+    "caught": 24
    },
    "mule_fanin": {
     "rings": 13,
@@ -53,7 +53,7 @@
    },
    "mule_fanout": {
     "rings": 13,
-    "caught": 0
+    "caught": 1
    },
    "refund": {
     "rings": 40,
@@ -61,7 +61,7 @@
    },
    "rotation": {
     "rings": 13,
-    "caught": 12
+    "caught": 13
    },
    "slow": {
     "rings": 13,
@@ -274,47 +274,52 @@
   }
  },
  "time_to_detection_hours": {
-  "n": 125,
-  "median": 71.8,
-  "p90": 133.98,
+  "n": 132,
+  "median": 83.33,
+  "p90": 130.93,
   "max": 143.87,
   "per_ring": {
    "ring02": 86.22,
    "ring08": 88.88,
-   "ring101": 109.98,
+   "ring101": 85.98,
    "ring11": 69.95,
+   "ring113": 108.1,
    "ring125": 128.55,
    "ring137": 22.65,
    "ring14": 12.7,
+   "ring149": 133.55,
    "ring158": 14.63,
    "ring164": 111.52,
    "ring167": 107.17,
    "ring176": 62.87,
    "ring179": 111.7,
    "ring182": 110.57,
+   "ring185": 137.28,
    "ring188": 137.32,
-   "ring191": 112.85,
-   "ring194": 38.12,
-   "ring197": 83.72,
+   "ring191": 88.85,
+   "ring194": 86.12,
    "ring20": 38.0,
    "ring200": 13.9,
+   "ring203": 19.45,
    "ring206": 16.45,
    "ring209": 47.93,
    "ring212": 138.5,
    "ring215": 22.17,
+   "ring221": 134.98,
    "ring224": 88.43,
    "ring227": 83.33,
-   "ring233": 133.98,
+   "ring233": 13.98,
    "ring239": 40.8,
    "ring251": 110.3,
-   "ring26": 132.12,
-   "ring263": 112.02,
-   "ring284": 59.15,
+   "ring257": 130.93,
+   "ring26": 108.12,
+   "ring263": 88.02,
+   "ring284": 83.15,
    "ring29": 35.8,
    "ring290": 109.87,
    "ring299": 87.32,
+   "ring311": 132.03,
    "ring317": 110.2,
-   "ring32": 85.0,
    "ring323": 113.27,
    "ring326": 110.72,
    "ring332": 64.73,
@@ -322,11 +327,11 @@
    "ring344": 88.18,
    "ring347": 71.02,
    "ring35": 39.78,
-   "ring356": 134.38,
+   "ring356": 110.38,
    "ring359": 63.22,
    "ring362": 70.57,
    "ring377": 109.25,
-   "ring38": 111.95,
+   "ring38": 87.95,
    "ring386": 86.75,
    "ring398": 38.07,
    "ring401": 86.3,
@@ -339,13 +344,13 @@
    "ring470": 37.4,
    "ring482": 17.13,
    "ring485": 13.68,
-   "ring488": 131.4,
+   "ring488": 107.4,
    "ring491": 35.73,
    "ring494": 111.65,
-   "ring497": 63.88,
+   "ring497": 87.88,
    "ring50": 14.9,
    "ring500": 12.55,
-   "ring503": 132.87,
+   "ring503": 108.87,
    "ring506": 47.38,
    "ring509": 18.63,
    "ring512": 88.0,
@@ -354,7 +359,7 @@
    "ring521": 114.0,
    "ring524": 41.3,
    "ring527": 62.0,
-   "ring53": 134.42,
+   "ring53": 86.42,
    "ring530": 86.78,
    "ring533": 62.63,
    "ring536": 16.0,
@@ -362,33 +367,34 @@
    "ring542": 15.87,
    "ring545": 35.93,
    "ring548": 85.07,
-   "ring551": 83.6,
+   "ring551": 35.6,
    "ring554": 13.77,
    "ring557": 62.72,
    "ring560": 15.75,
-   "ring563": 88.5,
+   "ring563": 64.5,
    "ring566": 15.73,
    "ring569": 40.87,
    "ring572": 38.77,
    "ring575": 65.03,
    "ring578": 21.43,
-   "ring581": 93.48,
+   "ring581": 69.48,
    "ring584": 30.53,
    "ring587": 14.57,
    "ring59": 47.23,
-   "ring593": 37.57,
-   "ring596": 36.77,
+   "ring593": 13.57,
    "ring599": 11.77,
-   "ring65": 131.88,
-   "ring68": 132.9,
+   "ring65": 107.88,
+   "ring77": 17.78,
    "ring80": 109.12,
    "ring83": 39.0,
    "ring89": 87.12,
-   "ringv2_122": 135.32,
-   "ringv2_125": 136.15,
-   "ringv2_131": 134.82,
-   "ringv2_137": 135.85,
-   "ringv2_140": 107.58,
+   "ring95": 135.03,
+   "ringv2_017": 134.9,
+   "ringv2_122": 111.32,
+   "ringv2_125": 112.15,
+   "ringv2_131": 110.82,
+   "ringv2_137": 111.85,
+   "ringv2_140": 83.58,
    "ringv2_143": 110.75,
    "ringv2_152": 135.2,
    "ringv2_158": 114.77,
@@ -398,12 +404,13 @@
    "ringv2_171": 64.88,
    "ringv2_174": 85.38,
    "ringv2_177": 88.15,
+   "ringv2_180": 133.32,
    "ringv2_183": 89.62,
    "ringv2_186": 37.38,
    "ringv2_189": 63.35,
    "ringv2_192": 86.47,
    "ringv2_195": 64.62,
-   "ringv2_198": 62.0
+   "ringv2_198": 110.0
   }
  },
  "budget": {
@@ -414,11 +421,44 @@
   "used_rate": 1.0
  },
  "queue": {
-  "confirmed": 314,
-  "cleared": 10,
+  "confirmed": 295,
+  "cleared": 29,
   "merges": 49,
   "splits": 0,
-  "live_hubs": 116
+  "live_hubs": 116,
+  "renames": 573,
+  "daily": [
+   {
+    "day": 24,
+    "open_before_review": 161,
+    "reviewed": 54
+   },
+   {
+    "day": 25,
+    "open_before_review": 257,
+    "reviewed": 54
+   },
+   {
+    "day": 26,
+    "open_before_review": 296,
+    "reviewed": 54
+   },
+   {
+    "day": 27,
+    "open_before_review": 265,
+    "reviewed": 54
+   },
+   {
+    "day": 28,
+    "open_before_review": 229,
+    "reviewed": 54
+   },
+   {
+    "day": 29,
+    "open_before_review": 191,
+    "reviewed": 54
+   }
+  ]
  },
  "drift": {
   "lines": {
@@ -435,25 +475,25 @@
   "min_sample": 30,
   "days_flagged": [],
   "worst": {
-   "psi": 0.3403,
+   "psi": 0.3338,
    "signal": "temporal_burst",
    "day": 24,
-   "times_line": 0.74
+   "times_line": 0.73
   },
-  "confirm_rate_mean": 0.9691,
+  "confirm_rate_mean": 0.9105,
   "daily": [
    {
     "day": 24,
-    "n": 935,
+    "n": 760,
     "psi": {
-     "account_newness": 0.1581,
-     "device_sharing": 0.531,
-     "failure_refund_rate": 0.1286,
-     "instrument_pool_concentration": 0.097,
-     "instrument_sharing": 0.332,
-     "ip_sharing": 0.8369,
-     "merchant_concentration": 0.3203,
-     "temporal_burst": 0.3403
+     "account_newness": 0.1697,
+     "device_sharing": 0.4897,
+     "failure_refund_rate": 0.1466,
+     "instrument_pool_concentration": 0.0838,
+     "instrument_sharing": 0.3145,
+     "ip_sharing": 0.7738,
+     "merchant_concentration": 0.3001,
+     "temporal_burst": 0.3338
     },
     "over": [],
     "alert": false,
@@ -462,16 +502,16 @@
    },
    {
     "day": 25,
-    "n": 1156,
+    "n": 977,
     "psi": {
-     "account_newness": 0.0815,
-     "device_sharing": 0.1391,
-     "failure_refund_rate": 0.0619,
-     "instrument_pool_concentration": 0.019,
-     "instrument_sharing": 0.0787,
-     "ip_sharing": 0.1339,
-     "merchant_concentration": 0.1107,
-     "temporal_burst": 0.1145
+     "account_newness": 0.0948,
+     "device_sharing": 0.1237,
+     "failure_refund_rate": 0.0747,
+     "instrument_pool_concentration": 0.0133,
+     "instrument_sharing": 0.0649,
+     "ip_sharing": 0.1324,
+     "merchant_concentration": 0.1195,
+     "temporal_burst": 0.1067
     },
     "over": [],
     "alert": false,
@@ -480,34 +520,34 @@
    },
    {
     "day": 26,
-    "n": 1115,
+    "n": 1056,
     "psi": {
-     "account_newness": 0.061,
-     "device_sharing": 0.0702,
-     "failure_refund_rate": 0.043,
-     "instrument_pool_concentration": 0.0174,
-     "instrument_sharing": 0.0307,
-     "ip_sharing": 0.0925,
-     "merchant_concentration": 0.0573,
-     "temporal_burst": 0.0739
+     "account_newness": 0.066,
+     "device_sharing": 0.0689,
+     "failure_refund_rate": 0.0542,
+     "instrument_pool_concentration": 0.0155,
+     "instrument_sharing": 0.0273,
+     "ip_sharing": 0.1042,
+     "merchant_concentration": 0.055,
+     "temporal_burst": 0.0716
     },
     "over": [],
     "alert": false,
     "reviews": 54,
-    "confirm_rate": 1.0
+    "confirm_rate": 0.9815
    },
    {
     "day": 27,
-    "n": 1183,
+    "n": 1146,
     "psi": {
-     "account_newness": 0.0697,
-     "device_sharing": 0.0665,
-     "failure_refund_rate": 0.0641,
-     "instrument_pool_concentration": 0.0238,
-     "instrument_sharing": 0.0325,
-     "ip_sharing": 0.1177,
-     "merchant_concentration": 0.0485,
-     "temporal_burst": 0.0416
+     "account_newness": 0.0726,
+     "device_sharing": 0.0654,
+     "failure_refund_rate": 0.0618,
+     "instrument_pool_concentration": 0.0209,
+     "instrument_sharing": 0.0306,
+     "ip_sharing": 0.1267,
+     "merchant_concentration": 0.0508,
+     "temporal_burst": 0.0444
     },
     "over": [],
     "alert": false,
@@ -516,39 +556,39 @@
    },
    {
     "day": 28,
-    "n": 1249,
+    "n": 1229,
     "psi": {
-     "account_newness": 0.061,
-     "device_sharing": 0.0829,
-     "failure_refund_rate": 0.067,
-     "instrument_pool_concentration": 0.0334,
-     "instrument_sharing": 0.045,
-     "ip_sharing": 0.1538,
-     "merchant_concentration": 0.0592,
-     "temporal_burst": 0.0434
-    },
-    "over": [],
-    "alert": false,
-    "reviews": 54,
-    "confirm_rate": 0.9815
-   },
-   {
-    "day": 29,
-    "n": 1349,
-    "psi": {
-     "account_newness": 0.0765,
-     "device_sharing": 0.1021,
-     "failure_refund_rate": 0.0933,
-     "instrument_pool_concentration": 0.0456,
-     "instrument_sharing": 0.0623,
-     "ip_sharing": 0.2094,
-     "merchant_concentration": 0.0716,
-     "temporal_burst": 0.0346
+     "account_newness": 0.0604,
+     "device_sharing": 0.0842,
+     "failure_refund_rate": 0.0666,
+     "instrument_pool_concentration": 0.0308,
+     "instrument_sharing": 0.0451,
+     "ip_sharing": 0.1588,
+     "merchant_concentration": 0.0593,
+     "temporal_burst": 0.0438
     },
     "over": [],
     "alert": false,
     "reviews": 54,
     "confirm_rate": 0.8889
+   },
+   {
+    "day": 29,
+    "n": 1338,
+    "psi": {
+     "account_newness": 0.0784,
+     "device_sharing": 0.1021,
+     "failure_refund_rate": 0.0922,
+     "instrument_pool_concentration": 0.0441,
+     "instrument_sharing": 0.0613,
+     "ip_sharing": 0.2076,
+     "merchant_concentration": 0.0702,
+     "temporal_burst": 0.0359
+    },
+    "over": [],
+    "alert": false,
+    "reviews": 54,
+    "confirm_rate": 0.6481
    }
   ]
  }

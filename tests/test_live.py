@@ -234,6 +234,14 @@ def test_09_console_payloads() -> None:
         assert len(hidden["events"]) == len(
             (folder / "events.jsonl").read_text(encoding="utf-8").splitlines())
         assert hidden["days"] == sorted({e["day"] for e in hidden["events"]})
+        reviews = [e for e in hidden["events"] if e["type"] == "review"]
+        assert reviews and not any("decision" in e for e in reviews), "decision is ground truth"
+        assert all("decision" in e for e in lp.live_run(out, folder.name, True)["events"]
+                   if e["type"] == "review")
+        q = hidden["summary"]["queue"]["daily"]
+        assert [d["day"] for d in q] == list(range(24, 30)), q
+        assert sum(d["reviewed"] for d in q) == hidden["summary"]["budget"]["reviews"]
+        assert all(d["reviewed"] <= d["open_before_review"] for d in q), q
         for e in hidden["events"]:   # end-of-day reviews belong to the day they close
             assert e["day"] == ((e["t"] - 1) // 1440 if e["type"] == "review" else e["t"] // 1440)
         assert max(hidden["days"]) <= 29, hidden["days"]
@@ -278,6 +286,71 @@ def test_10_shipped_model_scores_live() -> None:
     print(f"     shipped edge_sgc caught {s['rings']['caught']}/{s['rings']['in_test']} rings "
           f"(hand-weighted {hand['rings']['caught']}), p95 {s['latency_ms']['p95']} ms")
     _ok("10 the shipped graph model scores live components by content, within the same budget")
+
+
+def _tiny(cfg: Config):
+    """A training-period component so the run has a reference and k = 1."""
+    return [_txn(1, 10, "p1", device="dP"), _txn(2, 20, "p2", device="dP")]
+
+
+def test_11_renamed_component_keeps_its_alert() -> None:
+    from riskmesh.live.engine import LiveRun
+    cfg = replace(Config(), min_edge_txns=1)
+    day0 = cfg.split_boundaries["test"][0] * 1440
+    txns = _tiny(cfg) + [_txn(3, day0 + 5, "b2", device="dB"),
+                         _txn(4, day0 + 6, "b3", device="dB"),   # c_b2 alerts here
+                         _txn(5, day0 + 9, "a0", device="dB")]   # a lone smaller id joins
+    run = LiveRun(cfg, txns, [], scorer=_Constant())
+    run.run()
+    alerts = [e for e in run.events if e["type"] == "alert"]
+    assert [(e["t"], e["component"]) for e in alerts] == [(day0 + 6, "c_b2")], alerts
+    assert "c_b2" not in run.state, sorted(run.state)
+    assert run.state["c_a0"].alerted_at == day0 + 6
+    assert run.reviews == [(day0 // 1440, "c_a0")], run.reviews
+    assert any(e["type"] == "rename" and e["component"] == "c_a0" and e["absorbed"] == "c_b2"
+               for e in run.events), run.events
+    _ok("11 a component renamed by a one-account join keeps its alert, once, under its new id")
+
+
+def test_12_two_rings_merge_mid_stream() -> None:
+    from riskmesh.generate import Label
+    from riskmesh.live.engine import LiveRun
+    cfg = replace(Config(), min_edge_txns=1)
+    day0 = cfg.split_boundaries["test"][0] * 1440
+    txns = _tiny(cfg) + [_txn(3, day0 + 5, "a1", device="dA"), _txn(4, day0 + 6, "a2", device="dA"),
+                         _txn(5, day0 + 7, "b1", device="dB"), _txn(6, day0 + 8, "b2", device="dB"),
+                         _txn(7, day0 + 9, "b2", device="dA")]   # the two rings join
+    labels = [Label(a, r, "", "test", "device") for a, r in
+              (("a1", "r1"), ("a2", "r1"), ("b1", "r2"), ("b2", "r2"))]
+    run = LiveRun(cfg, txns, labels, scorer=_Constant())
+    s = run.run()
+    assert sorted(run.state) == ["c_a1"], sorted(run.state)
+    assert run.state["c_a1"].alerted_at == day0 + 6
+    assert run.reviews == [(day0 // 1440, "c_a1")], run.reviews
+    assert s["rings"]["caught"] == 2 and s["queue"]["merges"] == 1, s["rings"]
+    _ok("12 two alerted rings that merge become one queue entry with the earlier alert time")
+
+
+def test_13_split_keeps_review_history() -> None:
+    from riskmesh.live.engine import LiveRun
+    cfg = replace(Config(), min_edge_txns=1)
+    day0 = cfg.split_boundaries["test"][0] * 1440
+    T = day0 // 1440
+    txns = _tiny(cfg) + [_txn(3, day0 + 1, "a1", device="dA"), _txn(4, day0 + 2, "a2", device="dA"),
+                         _txn(5, day0 + 3, "b1", device="dB"), _txn(6, day0 + 4, "b2", device="dB"),
+                         _txn(7, day0 + 5, "a1", ip="hot"), _txn(8, day0 + 6, "b1", ip="hot")]
+    # Day T+1: enough new accounts on "hot" to turn it into a hub.
+    xs = [f"x{i:02d}" for i in range(cfg.max_ip_degree - 1)]
+    txns += [_txn(10 + i, day0 + 1440 + i, x, ip="hot") for i, x in enumerate(xs)]
+    run = LiveRun(cfg, txns, [], scorer=_Constant())
+    s = run.run()
+    assert run.reviews[0] == (T, "c_a1"), run.reviews
+    assert s["queue"]["splits"] == 1 and s["queue"]["live_hubs"] == 1, s["queue"]
+    pieces = {cid: st for cid, st in run.state.items()}
+    assert sorted(pieces) == ["c_a1", "c_b1"], sorted(pieces)
+    assert all(st.alerted_at == day0 + 2 and not st.open for st in pieces.values()), pieces
+    assert (T + 1, "c_a1") not in run.reviews and (T + 1, "c_b1") not in run.reviews, run.reviews
+    _ok("13 a hub cut splits a reviewed component; the pieces keep its history and stay closed")
 
 
 def main() -> int:

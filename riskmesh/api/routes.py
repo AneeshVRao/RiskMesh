@@ -1,8 +1,8 @@
 """HTTP routing. Thin by design -- every body comes from `payloads`.
 
-The 8 endpoints named in the PRD, plus two reads of recorded live runs
-(roadmap M6). Six are pure reads of frozen artifacts, one derives a response
-from them, and exactly one writes.
+The 8 endpoints named in the PRD: six are pure reads of frozen artifacts, one
+derives a response from them, and exactly one writes. Two more read recorded
+live runs from disk (roadmap M6).
 """
 
 from __future__ import annotations

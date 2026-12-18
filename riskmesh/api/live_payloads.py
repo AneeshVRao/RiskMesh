@@ -3,9 +3,13 @@
 A recorded run is a folder written by `python -m riskmesh.live`:
 summary.json, events.jsonl (alerts, reviews, merges, splits, hubs) and
 rings.json (which component caught which ring). The event log carries no
-labels; the ring overlay is ground truth, so it is served only when the API
-runs with RISKMESH_SHOW_LABELS=1, the same switch that guards per-row labels
-everywhere else. Per-ring timings in the summary are hidden with it.
+labels but one: the simulated analyst is the benchmark's positive rule, so a
+review's `decision` is exactly that component's ground truth. It is dropped
+from review events unless the API runs with RISKMESH_SHOW_LABELS=1, the same
+switch that guards per-row labels everywhere else. The ring overlay and the
+per-ring timings in the summary are ground truth too and are hidden with it.
+Daily aggregates (confirm rate, confirmed and cleared counts) stay, as the
+benchmark's aggregate metrics do.
 
 A run name is looked up in the directory listing, never joined onto a path
 first, so a name like "../x" can only ever miss.
@@ -69,6 +73,8 @@ def live_run(root: Path, name: str, show_labels: bool) -> dict | None:
               (folder / "events.jsonl").read_text(encoding="utf-8").splitlines() if line]
     for e in events:
         e["day"] = _day(e)
+        if not show_labels:
+            e.pop("decision", None)
     rings = _load(folder / "rings.json") if show_labels and (folder / "rings.json").is_file() else None
     return {
         "name": name,

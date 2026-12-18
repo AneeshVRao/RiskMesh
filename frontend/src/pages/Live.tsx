@@ -18,6 +18,10 @@ function hours(v: number | null | undefined) {
   return v === null || v === undefined ? "—" : `${v.toFixed(1)} h`;
 }
 
+function ms(v: number | null) {
+  return v === null ? "—" : `${v.toFixed(3)} ms`;
+}
+
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="flex min-w-[150px] flex-1 flex-col border border-line bg-bg px-3 py-2">
@@ -96,29 +100,21 @@ function Playback({ run }: { run: LiveRunResponse }) {
     return () => window.clearTimeout(id);
   }, [playing, idx, days.length]);
 
+  // Queue sizes come from the engine (summary.queue.daily), not rebuilt from
+  // events: an alert can close silently when its score drops.
   const view = useMemo(() => {
-    const upTo = run.events.filter((e) => e.day <= day);
     const today = run.events.filter((e) => e.day === day);
-    const reviewed = new Set<string>();
-    const alerted = new Map<string, LiveEvent>();
-    for (const e of upTo) {
-      if (e.type === "alert" && e.component) alerted.set(e.component, e);
-      if (e.type === "review" && e.component) reviewed.add(e.component);
-      if (e.type === "merge" && e.absorbed) alerted.delete(e.absorbed);
-    }
-    const open = [...alerted.values()].filter((e) => !reviewed.has(e.component ?? ""));
-    const count = (list: LiveEvent[], type: LiveEvent["type"]) => list.filter((e) => e.type === type).length;
+    const count = (type: LiveEvent["type"]) => today.filter((e) => e.type === type).length;
     const reviewsToday = today.filter((e) => e.type === "review").sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
-    const confirmedSoFar = upTo.filter((e) => e.type === "review" && e.decision === "confirmed").length;
+    const queue = s.queue.daily.find((q) => q.day === day);
     return {
-      alertsToday: count(today, "alert"),
-      mergesToday: count(today, "merge"),
-      hubsToday: count(today, "hub"),
+      alertsToday: count("alert"),
+      mergesToday: count("merge"),
+      hubsToday: count("hub"),
       reviewsToday,
-      open: open.length,
-      confirmedSoFar,
+      openAtReview: queue?.open_before_review ?? null,
     };
-  }, [run.events, day]);
+  }, [run.events, day, s.queue.daily]);
 
   const caughtSoFar = useMemo(() => {
     if (!run.rings) return null;
@@ -173,8 +169,8 @@ function Playback({ run }: { run: LiveRunResponse }) {
       <div className="flex flex-wrap gap-2">
         <Tile
           label="Latency per event"
-          value={`${s.latency_ms.p95.toFixed(3)} ms`}
-          note={`p95 · p50 ${s.latency_ms.p50.toFixed(3)} ms · p99 ${s.latency_ms.p99.toFixed(3)} ms`}
+          value={ms(s.latency_ms.p95)}
+          note={`p95 · p50 ${ms(s.latency_ms.p50)} · p99 ${ms(s.latency_ms.p99)}`}
         />
         <Tile
           label="Time to detection"
@@ -211,10 +207,11 @@ function Playback({ run }: { run: LiveRunResponse }) {
               New hubs cut <b className="num">{view.hubsToday}</b>
             </span>
             <span>
-              Still open after review <b className="num">{view.open}</b>
+              Open alerts at review time <b className="num">{view.openAtReview ?? "—"}</b>
             </span>
             <span>
-              Confirmed so far <b className="num">{view.confirmedSoFar}</b>
+              Reviewed <b className="num">{view.reviewsToday.length}</b> of{" "}
+              <b className="num">{s.budget.k_per_day}</b>
             </span>
           </div>
           <table className="w-full border-collapse">
@@ -240,13 +237,17 @@ function Playback({ run }: { run: LiveRunResponse }) {
                   <td className="num px-2 py-1 text-right">{(e.score ?? 0).toFixed(3)}</td>
                   <td className="num px-2 py-1 text-right">{e.size}</td>
                   <td className="px-2 py-1 text-right">
-                    <span
-                      className={`px-1.5 py-0.5 text-[10px] font-bold uppercase text-white ${
-                        e.decision === "confirmed" ? "bg-red" : "bg-quiet"
-                      }`}
-                    >
-                      {e.decision}
-                    </span>
+                    {e.decision ? (
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] font-bold uppercase text-white ${
+                          e.decision === "confirmed" ? "bg-red" : "bg-quiet"
+                        }`}
+                      >
+                        {e.decision}
+                      </span>
+                    ) : (
+                      <span className="text-ink-3">hidden</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -301,8 +302,9 @@ function Playback({ run }: { run: LiveRunResponse }) {
 
       {caughtSoFar === null ? (
         <p className="border border-line-2 bg-fill p-2.5 text-[11px] text-ink-2">
-          Which rings were caught is ground truth, so it is hidden. Run the API with RISKMESH_SHOW_LABELS=1 to see
-          rings light up as they are caught.
+          Which rings were caught, and each review's decision, are ground truth (the simulated analyst is never
+          wrong), so they are hidden. Run the API with RISKMESH_SHOW_LABELS=1 to see decisions and rings light up as
+          they are caught.
         </p>
       ) : (
         <Section title={`Rings caught by the end of day ${day}: ${caughtSoFar.length} of ${s.rings.in_test}`}>

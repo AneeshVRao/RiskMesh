@@ -328,11 +328,11 @@ export interface LiveRunsResponse {
 export interface LiveEvent {
   t: number;
   day: number;
-  type: "alert" | "review" | "merge" | "split" | "hub";
+  type: "alert" | "review" | "merge" | "rename" | "split" | "hub";
   component?: string;
   score?: number;
   size?: number;
-  decision?: "confirmed" | "cleared";
+  decision?: "confirmed" | "cleared"; // absent unless the API shows labels
   label_available_t?: number;
   absorbed?: string;
   value?: string;
@@ -359,9 +359,9 @@ export interface LiveSummary {
   world_name: string;
   scorer: string;
   capacity: { name: string; max_review_rate: number };
-  alert_line: number;
+  alert_line: number | null;
   events_streamed: number;
-  latency_ms: { p50: number; p95: number; p99: number; max: number; events: number };
+  latency_ms: { p50: number | null; p95: number | null; p99: number | null; max: number | null; events: number };
   rings: {
     in_test: number;
     caught: number;
@@ -371,8 +371,16 @@ export interface LiveSummary {
   };
   time_to_alert_hours: LiveTiming;
   time_to_detection_hours: LiveTiming;
-  budget: { k_per_day: number; train_components: number; days: number; reviews: number; used_rate: number };
-  queue: { confirmed: number; cleared: number; merges: number; splits: number; live_hubs: number };
+  budget: { k_per_day: number; train_components: number; days: number; reviews: number; used_rate: number | null };
+  queue: {
+    confirmed: number;
+    cleared: number;
+    merges: number;
+    renames: number;
+    splits: number;
+    live_hubs: number;
+    daily: { day: number; open_before_review: number; reviewed: number }[];
+  };
   drift: {
     lines: Record<string, number>;
     reference_days: number;
@@ -386,7 +394,7 @@ export interface LiveSummary {
 export interface LiveRingOverlay {
   type: string;
   members: number;
-  first_txn_t: number;
+  first_txn_t: number | null;
   first_alert_t: number | null;
   caught_t: number | null;
   caught_by: string | null;

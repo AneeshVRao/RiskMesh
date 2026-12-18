@@ -316,7 +316,7 @@
   "members": 5,
   "first_txn_t": 35172,
   "first_alert_t": 38143,
-  "caught_t": 40320,
+  "caught_t": 38880,
   "caught_by": "c_a_bb1f2a5a70"
  },
  "ring200": {
@@ -556,8 +556,8 @@
   "members": 4,
   "first_txn_t": 35177,
   "first_alert_t": 37120,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 37440,
+  "caught_by": "c_a_a8bc986559"
  },
  "ring284": {
   "type": "instrument",
@@ -612,8 +612,8 @@
   "members": 4,
   "first_txn_t": 35081,
   "first_alert_t": 39582,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_5bc291ba6d"
  },
  "ring302": {
   "type": "instrument",
@@ -636,8 +636,8 @@
   "members": 4,
   "first_txn_t": 35049,
   "first_alert_t": 38467,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_5536e31e71"
  },
  "ring311": {
   "type": "instrument",
@@ -684,7 +684,7 @@
   "members": 5,
   "first_txn_t": 34964,
   "first_alert_t": 36912,
-  "caught_t": 40320,
+  "caught_t": 37440,
   "caught_by": "c_a_07da178533"
  },
  "ring326": {
@@ -1157,7 +1157,7 @@
   "first_txn_t": 35098,
   "first_alert_t": 36625,
   "caught_t": 37440,
-  "caught_by": "c_a_59adef66e3"
+  "caught_by": "c_a_1c55f06e10"
  },
  "ring488": {
   "type": "hybrid",
@@ -1196,7 +1196,7 @@
   "members": 9,
   "first_txn_t": 35163,
   "first_alert_t": 37155,
-  "caught_t": 41760,
+  "caught_t": 40320,
   "caught_by": "c_a_008ad69ce9"
  },
  "ring500": {
@@ -1284,7 +1284,7 @@
   "members": 5,
   "first_txn_t": 35145,
   "first_alert_t": 37338,
-  "caught_t": 40320,
+  "caught_t": 37440,
   "caught_by": "c_a_171e375b21"
  },
  "ring530": {
@@ -1379,7 +1379,7 @@
   "type": "hybrid",
   "members": 9,
   "first_txn_t": 35335,
-  "first_alert_t": 39918,
+  "first_alert_t": 40101,
   "caught_t": 40320,
   "caught_by": "c_a_03130aad15"
  },
@@ -1628,8 +1628,8 @@
   "members": 6,
   "first_txn_t": 35009,
   "first_alert_t": 38367,
-  "caught_t": 43200,
-  "caught_by": "c_a_2e9e3629b6"
+  "caught_t": null,
+  "caught_by": null
  },
  "ringv2_014": {
   "type": "mule_fanout",
@@ -1956,7 +1956,7 @@
   "members": 6,
   "first_txn_t": 35011,
   "first_alert_t": 41680,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_7588c38496"
  },
  "ringv2_140": {

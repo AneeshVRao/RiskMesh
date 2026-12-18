@@ -15,16 +15,16 @@
  "alert_line": 0.220627,
  "events_streamed": 71749,
  "latency_ms": {
-  "p50": 0.067,
-  "p95": 0.211,
-  "p99": 0.271,
-  "max": 4.698,
+  "p50": 0.068,
+  "p95": 0.209,
+  "p99": 0.265,
+  "max": 204.622,
   "events": 71749
  },
  "rings": {
   "in_test": 265,
-  "caught": 86,
-  "caught_rate": 0.3245,
+  "caught": 88,
+  "caught_rate": 0.3321,
   "alerted": 163,
   "by_type": {
    "ato": {
@@ -41,7 +41,7 @@
    },
    "instrument": {
     "rings": 40,
-    "caught": 15
+    "caught": 18
    },
    "ip": {
     "rings": 40,
@@ -53,7 +53,7 @@
    },
    "mule_fanout": {
     "rings": 13,
-    "caught": 1
+    "caught": 0
    },
    "refund": {
     "rings": 40,
@@ -177,7 +177,7 @@
    "ring551": 6.13,
    "ring554": 30.73,
    "ring557": 58.08,
-   "ring560": 76.38,
+   "ring560": 79.43,
    "ring563": 50.17,
    "ring566": 35.97,
    "ring569": 52.4,
@@ -241,25 +241,28 @@
   }
  },
  "time_to_detection_hours": {
-  "n": 86,
-  "median": 71.27,
-  "p90": 112.05,
+  "n": 88,
+  "median": 69.95,
+  "p90": 112.48,
   "max": 138.0,
   "per_ring": {
    "ring02": 84.15,
    "ring11": 69.95,
    "ring176": 86.87,
-   "ring20": 85.8,
+   "ring20": 61.8,
    "ring224": 88.43,
    "ring251": 38.3,
    "ring257": 82.93,
    "ring263": 40.02,
+   "ring281": 37.72,
    "ring284": 59.15,
    "ring29": 64.48,
    "ring290": 37.87,
+   "ring299": 135.32,
+   "ring308": 135.85,
    "ring311": 36.03,
    "ring317": 62.2,
-   "ring323": 89.27,
+   "ring323": 41.27,
    "ring326": 14.72,
    "ring332": 40.73,
    "ring335": 40.1,
@@ -277,7 +280,7 @@
    "ring491": 17.65,
    "ring494": 111.68,
    "ring497": 60.4,
-   "ring50": 109.95,
+   "ring50": 85.95,
    "ring500": 71.27,
    "ring503": 84.9,
    "ring506": 38.62,
@@ -288,7 +291,7 @@
    "ring521": 84.1,
    "ring524": 36.17,
    "ring527": 63.37,
-   "ring53": 86.25,
+   "ring53": 38.25,
    "ring530": 63.98,
    "ring533": 82.03,
    "ring536": 63.37,
@@ -314,11 +317,10 @@
    "ring599": 40.45,
    "ring80": 82.17,
    "ring83": 86.25,
-   "ringv2_011": 136.52,
    "ringv2_122": 109.88,
    "ringv2_128": 108.6,
    "ringv2_131": 116.93,
-   "ringv2_137": 136.48,
+   "ringv2_137": 112.48,
    "ringv2_140": 138.0,
    "ringv2_143": 86.75,
    "ringv2_158": 110.83,
@@ -342,11 +344,44 @@
   "used_rate": 1.0
  },
  "queue": {
-  "confirmed": 247,
-  "cleared": 77,
+  "confirmed": 242,
+  "cleared": 82,
   "merges": 75,
   "splits": 0,
-  "live_hubs": 120
+  "live_hubs": 120,
+  "renames": 533,
+  "daily": [
+   {
+    "day": 24,
+    "open_before_review": 115,
+    "reviewed": 54
+   },
+   {
+    "day": 25,
+    "open_before_review": 197,
+    "reviewed": 54
+   },
+   {
+    "day": 26,
+    "open_before_review": 235,
+    "reviewed": 54
+   },
+   {
+    "day": 27,
+    "open_before_review": 228,
+    "reviewed": 54
+   },
+   {
+    "day": 28,
+    "open_before_review": 216,
+    "reviewed": 54
+   },
+   {
+    "day": 29,
+    "open_before_review": 195,
+    "reviewed": 54
+   }
+  ]
  },
  "drift": {
   "lines": {
@@ -362,69 +397,66 @@
   "reference_days": 18,
   "min_sample": 30,
   "days_flagged": [
-   24,
-   25
+   24
   ],
   "worst": {
-   "psi": 0.53,
+   "psi": 0.5418,
    "signal": "temporal_burst",
    "day": 24,
-   "times_line": 1.79
+   "times_line": 1.83
   },
-  "confirm_rate_mean": 0.7623,
+  "confirm_rate_mean": 0.7469,
   "daily": [
    {
     "day": 24,
-    "n": 879,
+    "n": 724,
     "psi": {
-     "account_newness": 0.2026,
-     "device_sharing": 0.5389,
-     "failure_refund_rate": 0.2983,
-     "instrument_pool_concentration": 0.0657,
-     "instrument_sharing": 0.2855,
-     "ip_sharing": 0.83,
-     "merchant_concentration": 0.3076,
-     "temporal_burst": 0.53
+     "account_newness": 0.2094,
+     "device_sharing": 0.4982,
+     "failure_refund_rate": 0.3464,
+     "instrument_pool_concentration": 0.056,
+     "instrument_sharing": 0.2725,
+     "ip_sharing": 0.7836,
+     "merchant_concentration": 0.3009,
+     "temporal_burst": 0.5418
     },
     "over": [
      "temporal_burst"
     ],
     "alert": true,
     "reviews": 54,
-    "confirm_rate": 0.537
+    "confirm_rate": 0.5741
    },
    {
     "day": 25,
-    "n": 1126,
+    "n": 960,
     "psi": {
-     "account_newness": 0.0845,
-     "device_sharing": 0.2414,
-     "failure_refund_rate": 0.3646,
-     "instrument_pool_concentration": 0.0103,
-     "instrument_sharing": 0.0652,
-     "ip_sharing": 0.1647,
-     "merchant_concentration": 0.1109,
-     "temporal_burst": 0.2993
+     "account_newness": 0.1064,
+     "device_sharing": 0.2363,
+     "failure_refund_rate": 0.3894,
+     "instrument_pool_concentration": 0.0061,
+     "instrument_sharing": 0.0575,
+     "ip_sharing": 0.1918,
+     "merchant_concentration": 0.1147,
+     "temporal_burst": 0.286
     },
-    "over": [
-     "temporal_burst"
-    ],
-    "alert": true,
+    "over": [],
+    "alert": false,
     "reviews": 54,
-    "confirm_rate": 0.8519
+    "confirm_rate": 0.8333
    },
    {
     "day": 26,
-    "n": 1091,
+    "n": 1046,
     "psi": {
-     "account_newness": 0.0667,
-     "device_sharing": 0.1631,
-     "failure_refund_rate": 0.597,
-     "instrument_pool_concentration": 0.0046,
-     "instrument_sharing": 0.0239,
-     "ip_sharing": 0.1458,
-     "merchant_concentration": 0.0669,
-     "temporal_burst": 0.1983
+     "account_newness": 0.0693,
+     "device_sharing": 0.1633,
+     "failure_refund_rate": 0.5916,
+     "instrument_pool_concentration": 0.005,
+     "instrument_sharing": 0.0226,
+     "ip_sharing": 0.1547,
+     "merchant_concentration": 0.0755,
+     "temporal_burst": 0.1916
     },
     "over": [],
     "alert": false,
@@ -433,57 +465,57 @@
    },
    {
     "day": 27,
-    "n": 1181,
+    "n": 1148,
     "psi": {
-     "account_newness": 0.0695,
-     "device_sharing": 0.1363,
-     "failure_refund_rate": 0.5486,
-     "instrument_pool_concentration": 0.0191,
-     "instrument_sharing": 0.0294,
-     "ip_sharing": 0.1627,
-     "merchant_concentration": 0.0492,
-     "temporal_burst": 0.1328
+     "account_newness": 0.077,
+     "device_sharing": 0.1301,
+     "failure_refund_rate": 0.5426,
+     "instrument_pool_concentration": 0.0168,
+     "instrument_sharing": 0.0282,
+     "ip_sharing": 0.1659,
+     "merchant_concentration": 0.0528,
+     "temporal_burst": 0.1333
     },
     "over": [],
     "alert": false,
     "reviews": 54,
-    "confirm_rate": 0.8333
+    "confirm_rate": 0.8148
    },
    {
     "day": 28,
-    "n": 1252,
+    "n": 1228,
     "psi": {
-     "account_newness": 0.0626,
-     "device_sharing": 0.1203,
-     "failure_refund_rate": 0.6007,
-     "instrument_pool_concentration": 0.0322,
-     "instrument_sharing": 0.0409,
-     "ip_sharing": 0.1768,
-     "merchant_concentration": 0.0667,
-     "temporal_burst": 0.1208
+     "account_newness": 0.0631,
+     "device_sharing": 0.1163,
+     "failure_refund_rate": 0.5946,
+     "instrument_pool_concentration": 0.03,
+     "instrument_sharing": 0.0411,
+     "ip_sharing": 0.1758,
+     "merchant_concentration": 0.0653,
+     "temporal_burst": 0.1197
     },
     "over": [],
     "alert": false,
     "reviews": 54,
-    "confirm_rate": 0.8333
+    "confirm_rate": 0.7963
    },
    {
     "day": 29,
-    "n": 1358,
+    "n": 1344,
     "psi": {
-     "account_newness": 0.0739,
-     "device_sharing": 0.1113,
-     "failure_refund_rate": 0.7238,
-     "instrument_pool_concentration": 0.044,
-     "instrument_sharing": 0.059,
-     "ip_sharing": 0.2141,
-     "merchant_concentration": 0.0906,
-     "temporal_burst": 0.1168
+     "account_newness": 0.0745,
+     "device_sharing": 0.1119,
+     "failure_refund_rate": 0.7227,
+     "instrument_pool_concentration": 0.0427,
+     "instrument_sharing": 0.0587,
+     "ip_sharing": 0.2155,
+     "merchant_concentration": 0.0896,
+     "temporal_burst": 0.1151
     },
     "over": [],
     "alert": false,
     "reviews": 54,
-    "confirm_rate": 0.6667
+    "confirm_rate": 0.6111
    }
   ]
  }

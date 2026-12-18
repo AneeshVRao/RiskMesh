@@ -21,14 +21,14 @@
   "first_txn_t": 34987,
   "first_alert_t": 35750,
   "caught_t": 40320,
-  "caught_by": "c_a_4dcd5311e0"
+  "caught_by": "c_a_3bdc0af2f5"
  },
  "ring101": {
   "type": "device",
   "members": 9,
   "first_txn_t": 35161,
   "first_alert_t": 37256,
-  "caught_t": 41760,
+  "caught_t": 40320,
   "caught_by": "c_a_31549e4b29"
  },
  "ring104": {
@@ -68,8 +68,8 @@
   "members": 5,
   "first_txn_t": 35274,
   "first_alert_t": 35428,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 41760,
+  "caught_by": "c_a_1ed8fdda49"
  },
  "ring116": {
   "type": "device",
@@ -172,8 +172,8 @@
   "members": 6,
   "first_txn_t": 35187,
   "first_alert_t": 36573,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_4afafe0002"
  },
  "ring152": {
   "type": "ip",
@@ -197,7 +197,7 @@
   "first_txn_t": 35122,
   "first_alert_t": 35741,
   "caught_t": 36000,
-  "caught_by": "c_a_5d92c62fc5"
+  "caught_by": "c_a_4285e6a3f2"
  },
  "ring161": {
   "type": "ip",
@@ -276,8 +276,8 @@
   "members": 6,
   "first_txn_t": 34963,
   "first_alert_t": 37114,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_094c87a2b0"
  },
  "ring188": {
   "type": "ip",
@@ -285,14 +285,14 @@
   "first_txn_t": 34961,
   "first_alert_t": 36552,
   "caught_t": 43200,
-  "caught_by": "c_a_3f368dee0b"
+  "caught_by": "c_a_06558cc9f9"
  },
  "ring191": {
   "type": "ip",
   "members": 5,
   "first_txn_t": 34989,
   "first_alert_t": 38529,
-  "caught_t": 41760,
+  "caught_t": 40320,
   "caught_by": "c_a_133b3f1577"
  },
  "ring194": {
@@ -300,16 +300,16 @@
   "members": 9,
   "first_txn_t": 35153,
   "first_alert_t": 36640,
-  "caught_t": 37440,
-  "caught_by": "c_a_47995eed4e"
+  "caught_t": 40320,
+  "caught_by": "c_a_06b8b0ccab"
  },
  "ring197": {
   "type": "ip",
   "members": 8,
   "first_txn_t": 35297,
   "first_alert_t": 37125,
-  "caught_t": 40320,
-  "caught_by": "c_a_46b79b3c1e"
+  "caught_t": null,
+  "caught_by": null
  },
  "ring20": {
   "type": "device",
@@ -332,8 +332,8 @@
   "members": 5,
   "first_txn_t": 34833,
   "first_alert_t": 35796,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 36000,
+  "caught_by": "c_a_0ca82fd861"
  },
  "ring206": {
   "type": "ip",
@@ -349,7 +349,7 @@
   "first_txn_t": 34564,
   "first_alert_t": 36755,
   "caught_t": 37440,
-  "caught_by": "c_a_a80542292e"
+  "caught_by": "c_a_3e1e217eff"
  },
  "ring212": {
   "type": "ip",
@@ -380,8 +380,8 @@
   "members": 8,
   "first_txn_t": 35101,
   "first_alert_t": 35822,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_0cbe77fbab"
  },
  "ring224": {
   "type": "ip",
@@ -420,8 +420,8 @@
   "members": 6,
   "first_txn_t": 35161,
   "first_alert_t": 35894,
-  "caught_t": 43200,
-  "caught_by": "c_a_27c73a4373"
+  "caught_t": 36000,
+  "caught_by": "c_a_531bdeedb9"
  },
  "ring236": {
   "type": "ip",
@@ -484,15 +484,15 @@
   "members": 5,
   "first_txn_t": 35344,
   "first_alert_t": 37242,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_24de777483"
  },
  "ring26": {
   "type": "device",
   "members": 4,
   "first_txn_t": 35273,
   "first_alert_t": 38692,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_3ee9f58371"
  },
  "ring260": {
@@ -508,7 +508,7 @@
   "members": 7,
   "first_txn_t": 35039,
   "first_alert_t": 36679,
-  "caught_t": 41760,
+  "caught_t": 40320,
   "caught_by": "c_a_10bf43c617"
  },
  "ring266": {
@@ -564,8 +564,8 @@
   "members": 6,
   "first_txn_t": 35331,
   "first_alert_t": 37736,
-  "caught_t": 38880,
-  "caught_by": "c_a_f19ebbf8df"
+  "caught_t": 40320,
+  "caught_by": "c_a_4186838f84"
  },
  "ring287": {
   "type": "instrument",
@@ -644,8 +644,8 @@
   "members": 6,
   "first_txn_t": 35278,
   "first_alert_t": 36924,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_6ebb0b4ea5"
  },
  "ring314": {
   "type": "instrument",
@@ -668,8 +668,8 @@
   "members": 5,
   "first_txn_t": 35220,
   "first_alert_t": 36497,
-  "caught_t": 40320,
-  "caught_by": "c_a_20102676b6"
+  "caught_t": null,
+  "caught_by": null
  },
  "ring320": {
   "type": "instrument",
@@ -780,7 +780,7 @@
   "members": 8,
   "first_txn_t": 35137,
   "first_alert_t": 40070,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_113cf59521"
  },
  "ring359": {
@@ -844,7 +844,7 @@
   "members": 7,
   "first_txn_t": 35043,
   "first_alert_t": 37283,
-  "caught_t": 41760,
+  "caught_t": 40320,
   "caught_by": "c_a_0e968802ee"
  },
  "ring380": {
@@ -1164,7 +1164,7 @@
   "members": 4,
   "first_txn_t": 35316,
   "first_alert_t": 36837,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_300c36c026"
  },
  "ring491": {
@@ -1188,8 +1188,8 @@
   "members": 5,
   "first_txn_t": 35047,
   "first_alert_t": 36651,
-  "caught_t": 38880,
-  "caught_by": "c_a_594725ccc2"
+  "caught_t": 40320,
+  "caught_by": "c_a_3c31eff8f4"
  },
  "ring50": {
   "type": "device",
@@ -1212,7 +1212,7 @@
   "members": 4,
   "first_txn_t": 35228,
   "first_alert_t": 35893,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_8f70b28e8b"
  },
  "ring506": {
@@ -1284,7 +1284,7 @@
   "members": 5,
   "first_txn_t": 35135,
   "first_alert_t": 36755,
-  "caught_t": 43200,
+  "caught_t": 40320,
   "caught_by": "c_a_171e375b21"
  },
  "ring530": {
@@ -1348,7 +1348,7 @@
   "members": 4,
   "first_txn_t": 35304,
   "first_alert_t": 36497,
-  "caught_t": 40320,
+  "caught_t": 37440,
   "caught_by": "c_a_3efe8e425e"
  },
  "ring554": {
@@ -1388,7 +1388,7 @@
   "members": 5,
   "first_txn_t": 35010,
   "first_alert_t": 36522,
-  "caught_t": 40320,
+  "caught_t": 38880,
   "caught_by": "c_a_2d63c48b30"
  },
  "ring566": {
@@ -1436,7 +1436,7 @@
   "members": 6,
   "first_txn_t": 34711,
   "first_alert_t": 35808,
-  "caught_t": 40320,
+  "caught_t": 38880,
   "caught_by": "c_a_5be0e41f14"
  },
  "ring584": {
@@ -1476,7 +1476,7 @@
   "members": 7,
   "first_txn_t": 35186,
   "first_alert_t": 35885,
-  "caught_t": 37440,
+  "caught_t": 36000,
   "caught_by": "c_a_18f951b26e"
  },
  "ring596": {
@@ -1484,8 +1484,8 @@
   "members": 4,
   "first_txn_t": 35234,
   "first_alert_t": 36780,
-  "caught_t": 37440,
-  "caught_by": "c_a_aa612f7c3c"
+  "caught_t": null,
+  "caught_by": null
  },
  "ring599": {
   "type": "hybrid",
@@ -1508,7 +1508,7 @@
   "members": 5,
   "first_txn_t": 35287,
   "first_alert_t": 37158,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_1b806c42d5"
  },
  "ring68": {
@@ -1516,8 +1516,8 @@
   "members": 7,
   "first_txn_t": 35226,
   "first_alert_t": 36886,
-  "caught_t": 43200,
-  "caught_by": "c_a_790936407b"
+  "caught_t": null,
+  "caught_by": null
  },
  "ring71": {
   "type": "device",
@@ -1540,8 +1540,8 @@
   "members": 7,
   "first_txn_t": 34933,
   "first_alert_t": 35643,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 36000,
+  "caught_by": "c_a_9793182945"
  },
  "ring80": {
   "type": "device",
@@ -1588,8 +1588,8 @@
   "members": 6,
   "first_txn_t": 35098,
   "first_alert_t": 35783,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_106aae130c"
  },
  "ring98": {
   "type": "device",
@@ -1644,8 +1644,8 @@
   "members": 8,
   "first_txn_t": 35106,
   "first_alert_t": 37153,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_007fe62ab6"
  },
  "ringv2_020": {
   "type": "mule_fanout",
@@ -1916,7 +1916,7 @@
   "members": 5,
   "first_txn_t": 35081,
   "first_alert_t": 36854,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_31e1093a3e"
  },
  "ringv2_125": {
@@ -1924,7 +1924,7 @@
   "members": 6,
   "first_txn_t": 35031,
   "first_alert_t": 37940,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_04e7c4d20e"
  },
  "ringv2_128": {
@@ -1940,7 +1940,7 @@
   "members": 5,
   "first_txn_t": 35111,
   "first_alert_t": 38465,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_734f115376"
  },
  "ringv2_134": {
@@ -1956,7 +1956,7 @@
   "members": 6,
   "first_txn_t": 35049,
   "first_alert_t": 38040,
-  "caught_t": 43200,
+  "caught_t": 41760,
   "caught_by": "c_a_7588c38496"
  },
  "ringv2_140": {
@@ -1964,7 +1964,7 @@
   "members": 7,
   "first_txn_t": 35305,
   "first_alert_t": 38518,
-  "caught_t": 41760,
+  "caught_t": 40320,
   "caught_by": "c_a_258084238e"
  },
  "ringv2_143": {
@@ -2053,7 +2053,7 @@
   "first_txn_t": 35197,
   "first_alert_t": 40169,
   "caught_t": 40320,
-  "caught_by": "c_a_27ec9f19a0"
+  "caught_by": "c_a_247eb2b63c"
  },
  "ringv2_177": {
   "type": "rotation",
@@ -2068,8 +2068,8 @@
   "members": 4,
   "first_txn_t": 35201,
   "first_alert_t": 39490,
-  "caught_t": null,
-  "caught_by": null
+  "caught_t": 43200,
+  "caught_by": "c_a_08d9a666e1"
  },
  "ringv2_183": {
   "type": "rotation",
@@ -2116,7 +2116,7 @@
   "members": 7,
   "first_txn_t": 35160,
   "first_alert_t": 38100,
-  "caught_t": 38880,
-  "caught_by": "c_a_37fc1d42da"
+  "caught_t": 41760,
+  "caught_by": "c_a_02b78463ab"
  }
 }

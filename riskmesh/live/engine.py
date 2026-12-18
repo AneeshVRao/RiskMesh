@@ -75,36 +75,55 @@ class ShippedScorer:
     """The registry's shipped graph detector (an `edge_sgc` variant) as the
     live scorer.
 
-    Fitted once, before the stream, on the batch benchmark's design rows
-    (train and validation components of the same world) -- the rows the
-    benchmark fits it on. Live components are turned into subgraphs with the
-    benchmark's own builder and embedded afresh on every call, because a live
-    component keeps its id while it grows. Values cut as common infrastructure
-    (training caps, then live hubs) link nothing, as in the graph. The signal
-    dict comes from the hand-weighted scorer, so the drift panel watches the
-    same inputs whichever model ranks the queue.
+    Fitted once, at the end of the training window, on the live graph's own
+    components as they stand then: the same moment and the same data that fix
+    the alert line and the review budget, so nothing from the validation or
+    test period reaches the model (review finding 3: fitting on the batch
+    benchmark's design rows used subgraphs built over the whole window). Each
+    component's training label is the benchmark's positive rule, read from the
+    labels passed to the run; labels reach the model only through those
+    training rows, as in the batch protocol. Live components are turned into
+    subgraphs with the benchmark's own builder and embedded afresh on every
+    call, because a live component keeps its id while it grows. Values cut as
+    common infrastructure (training caps, then live hubs) link nothing. The
+    signal dict comes from the hand-weighted scorer, so the drift panel
+    watches the same inputs whichever model ranks the queue.
     """
 
     def __init__(self, cfg: Config, graph: IncrementalGraph, hand: HandWeightedScorer,
                  detector: str = "edge_sgc") -> None:
         from ..bench.detectors import EdgeSGC, registry
-        from ..bench.task import synthetic_dataset
         model = registry()[detector]()
         if not isinstance(model, EdgeSGC):
             raise ValueError(f"live scoring supports the edge_sgc family, not {detector!r}")
-        ds = synthetic_dataset(cfg, check_difficulty=False)
-        model.fit(ds.view(), ds.design())
         self.cfg, self.graph, self.hand, self.model = cfg, graph, hand, model
         self.name = f"shipped:{detector}"
+        self.fitted = False
 
-    def score(self, comp: Component) -> tuple[float, dict[str, float]]:
+    def _subgraph(self, comp: Component):
         from types import SimpleNamespace
 
         from ..bench.subgraphs import synthetic_subgraphs
         capped = {attr: self.graph.caps[attr] | self.graph.hubs[attr] for attr in self.graph.caps}
         stub = SimpleNamespace(capped=capped, components=[comp])
-        sg = synthetic_subgraphs(self.cfg, stub)[comp.component_id]
-        return self.model.score_subgraph(sg), self.hand.score(comp)[1]
+        return synthetic_subgraphs(self.cfg, stub)[comp.component_id]
+
+    def fit(self, comps: list[Component], positive: list[bool], seed: int) -> None:
+        from types import SimpleNamespace
+        if len(set(positive)) < 2:
+            raise ValueError("the training window needs positive and negative components "
+                             "to fit the shipped model")
+        view = SimpleNamespace(seed=seed, extras={"subgraphs": {c.component_id: self._subgraph(c)
+                                                                for c in comps}})
+        rows = [SimpleNamespace(component_id=c.component_id, split="train", is_positive=p)
+                for c, p in zip(comps, positive)]
+        self.model.fit(view, rows)
+        self.fitted = True
+
+    def score(self, comp: Component) -> tuple[float, dict[str, float]]:
+        if not self.fitted:
+            raise RuntimeError("ShippedScorer.score before fit")
+        return self.model.score_subgraph(self._subgraph(comp)), self.hand.score(comp)[1]
 
 
 @dataclass
@@ -151,10 +170,10 @@ class LiveRun:
         bad = sum(1 for t in train if t.is_refund or t.status == "failed")
         self.ctx = ScoringContext({v for vals in caps.values() for v in vals},
                                   bad / max(1, len(train)))
-        hand = HandWeightedScorer(cfg, self.ctx)
+        self.hand = HandWeightedScorer(cfg, self.ctx)
         if scorer is None and detector is not None:
-            scorer = ShippedScorer(cfg, self.graph, hand, detector)
-        self.scorer = scorer or hand
+            scorer = ShippedScorer(cfg, self.graph, self.hand, detector)
+        self.scorer = scorer or self.hand
         self.events: list[dict[str, Any]] = []
         self.state: dict[str, _State] = {}
 
@@ -192,6 +211,9 @@ class LiveRun:
     # -- the run --------------------------------------------------------
     def _fit_reference(self) -> None:
         comps = self.graph.components()
+        if isinstance(self.scorer, ShippedScorer):
+            self.scorer.fit(comps, [self._analyst(c) == "confirmed" for c in comps],
+                            self.cfg.seed)
         scored = [self.scorer.score(c) for c in comps]
         rate = self.capacity.max_review_rate
         self.alert_line = _quantile([s for s, _ in scored], 1 - rate)
@@ -208,7 +230,7 @@ class LiveRun:
         for cid in sorted(touched):
             comp = self.graph.component(cid)
             if len(comp.accounts) >= 2 and comp.component_id == cid:
-                for name, v in self.scorer.score(comp)[1].items():
+                for name, v in self.hand.score(comp)[1].items():
                     day[name].append(v)
         if day:
             self._drift_ref.append(dict(day))
@@ -233,16 +255,21 @@ class LiveRun:
             for r in self._covered_rings(comp):
                 self._first_alert.setdefault(r, minute)
 
-    def _merge_state(self, survivor: str, absorbed: list[str], minute: int) -> None:
+    def _merge_state(self, survivor: str, absorbed: list[str], minute: int,
+                     kind: str = "merge") -> None:
+        """Move what the queue knows about absorbed ids onto the survivor:
+        accounts already reviewed, the first alert time, and whether an alert
+        is open (so a merge or rename does not raise a second alert)."""
         st = self.state.setdefault(survivor, _State())
         for a in absorbed:
             old = self.state.pop(a, None)
             self._day_signals.pop(a, None)
-            self.events.append({"t": minute, "type": "merge", "component": survivor,
+            self.events.append({"t": minute, "type": kind, "component": survivor,
                                 "absorbed": a})
             if old is None:
                 continue
             st.reviewed |= old.reviewed
+            st.open = st.open or old.open
             if old.alerted_at is not None:
                 st.alerted_at = min(x for x in (st.alerted_at, old.alerted_at) if x is not None)
 
@@ -252,6 +279,9 @@ class LiveRun:
         minute = (day + 1) * MINUTES_PER_DAY
         for score, cid in open_[: self.k]:
             comp = self.graph.component(cid)
+            if comp.component_id != cid:
+                raise RuntimeError(f"queue holds {cid}, which is now part of "
+                                   f"{comp.component_id}: an id change was not reported")
             st = self.state[cid]
             decision = self._analyst(comp)
             st.reviewed = set(comp.accounts)
@@ -275,6 +305,11 @@ class LiveRun:
         self._day_signals = {}
 
     def run(self) -> dict[str, Any]:
+        """Replay the stream once. A LiveRun holds the graph and the queue it
+        built, so a second call would replay onto them; make a new LiveRun."""
+        if getattr(self, "_ran", False):
+            raise RuntimeError("LiveRun.run() replays once; make a new LiveRun")
+        self._ran = True
         cfg = self.cfg
         test_start = cfg.split_boundaries["test"][0] * MINUTES_PER_DAY
         train_end = cfg.split_boundaries["train"][1] * MINUTES_PER_DAY
@@ -297,6 +332,8 @@ class LiveRun:
                 fitted = True
             if t.ts_minute < test_start:
                 ch = self.graph.add(t)
+                for hub in ch.new_hubs:   # hubs cut in validation stop counting too
+                    self.ctx.common_infra.add(hub.split(":", 1)[1])
                 if not fitted:  # drift reference: what a training day looks like
                     wd = t.ts_minute // MINUTES_PER_DAY
                     if wd != warm_day:
@@ -329,6 +366,8 @@ class LiveRun:
                         p.alerted_at = st.alerted_at
             if ch.merged:
                 self._merge_state(ch.component_id, ch.merged, t.ts_minute)
+            if ch.renamed:
+                self._merge_state(ch.component_id, ch.renamed, t.ts_minute, kind="rename")
             for cid in ch.touched:
                 self._update(cid, t.ts_minute)
             latencies.append((time.perf_counter_ns() - t0) / 1e6)
@@ -373,7 +412,7 @@ class LiveRun:
             "scorer": self.scorer.name,
             "capacity": {"name": self.capacity_name,
                          "max_review_rate": self.capacity.max_review_rate},
-            "alert_line": round(self.alert_line, 6),
+            "alert_line": round(self.alert_line, 6) if math.isfinite(self.alert_line) else None,
             "events_streamed": len(latencies),
             "latency_ms": {"p50": round(_quantile(lat, 0.5), 3) if lat else None,
                            "p95": round(_quantile(lat, 0.95), 3) if lat else None,
@@ -395,6 +434,9 @@ class LiveRun:
                       "cleared": decisions.count("cleared"),
                       "merges": sum(1 for e in self.events if e["type"] == "merge"),
                       "splits": sum(1 for e in self.events if e["type"] == "split"),
-                      "live_hubs": sum(1 for e in self.events if e["type"] == "hub")},
+                      "live_hubs": sum(1 for e in self.events if e["type"] == "hub"),
+                      "renames": sum(1 for e in self.events if e["type"] == "rename"),
+                      "daily": [{"day": d, "open_before_review": n_open, "reviewed": n_rev}
+                                for d, n_rev, n_open in self._budget_days]},
             "drift": self.drift.summary(),
         }

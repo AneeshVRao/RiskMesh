@@ -41,6 +41,9 @@ class Change:
 
     component_id: str                                  # the account's component now
     merged: list[str] = field(default_factory=list)    # multi-account ids absorbed into it
+                                                       # by another multi-account component
+    renamed: list[str] = field(default_factory=list)   # multi-account ids that took a new id
+                                                       # because a lone smaller account joined
     split: list[str] = field(default_factory=list)     # components left after a hub cut
     new_hubs: list[str] = field(default_factory=list)  # "attr:value" turned hub
     touched: list[str] = field(default_factory=list)   # every component id whose content changed
@@ -131,8 +134,11 @@ class IncrementalGraph:
                 ra, rb = self._find(a), self._find(linked[0])
                 sizes = (len(self._members[ra]), len(self._members[rb]))
                 hi = self._union(a, linked[0])
-                if hi is not None and min(sizes) >= 2:
-                    change.merged.append(f"c_{hi}")
+                if hi is not None:
+                    # The absorbed root's id disappears. If it named a group of two or more,
+                    # whoever tracks that id must move it to the survivor (review finding 1).
+                    if (hi == ra and sizes[0] >= 2) or (hi == rb and sizes[1] >= 2):
+                        (change.merged if min(sizes) >= 2 else change.renamed).append(f"c_{hi}")
             linked.append(a)
 
         root = self._find(a)
