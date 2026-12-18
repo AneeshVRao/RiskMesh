@@ -1,0 +1,2122 @@
+{
+ "ring02": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35271,
+  "first_alert_t": 39549,
+  "caught_t": 40320,
+  "caught_by": "c_a_57f73b9743"
+ },
+ "ring05": {
+  "type": "device",
+  "members": 6,
+  "first_txn_t": 35230,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring08": {
+  "type": "device",
+  "members": 8,
+  "first_txn_t": 35025,
+  "first_alert_t": 41529,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring101": {
+  "type": "device",
+  "members": 9,
+  "first_txn_t": 34582,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring104": {
+  "type": "device",
+  "members": 4,
+  "first_txn_t": 34976,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring107": {
+  "type": "device",
+  "members": 8,
+  "first_txn_t": 34982,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring11": {
+  "type": "device",
+  "members": 9,
+  "first_txn_t": 34683,
+  "first_alert_t": 38482,
+  "caught_t": 38880,
+  "caught_by": "c_a_0edafddf86"
+ },
+ "ring110": {
+  "type": "device",
+  "members": 8,
+  "first_txn_t": 35075,
+  "first_alert_t": 37409,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring113": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35056,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring116": {
+  "type": "device",
+  "members": 9,
+  "first_txn_t": 35156,
+  "first_alert_t": 36561,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring119": {
+  "type": "device",
+  "members": 6,
+  "first_txn_t": 35062,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring122": {
+  "type": "ip",
+  "members": 8,
+  "first_txn_t": 35272,
+  "first_alert_t": 40160,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring125": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 34969,
+  "first_alert_t": 43001,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring128": {
+  "type": "ip",
+  "members": 7,
+  "first_txn_t": 34696,
+  "first_alert_t": 37410,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring131": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35081,
+  "first_alert_t": 39402,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring134": {
+  "type": "ip",
+  "members": 9,
+  "first_txn_t": 34966,
+  "first_alert_t": 40985,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring137": {
+  "type": "ip",
+  "members": 8,
+  "first_txn_t": 35085,
+  "first_alert_t": 38430,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring14": {
+  "type": "device",
+  "members": 9,
+  "first_txn_t": 35157,
+  "first_alert_t": 41402,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring140": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35276,
+  "first_alert_t": 38359,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring143": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 35220,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring146": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 35271,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring149": {
+  "type": "ip",
+  "members": 6,
+  "first_txn_t": 35216,
+  "first_alert_t": 37142,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring152": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35398,
+  "first_alert_t": 38167,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring155": {
+  "type": "ip",
+  "members": 9,
+  "first_txn_t": 35053,
+  "first_alert_t": 42466,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring158": {
+  "type": "ip",
+  "members": 7,
+  "first_txn_t": 35141,
+  "first_alert_t": 39640,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring161": {
+  "type": "ip",
+  "members": 8,
+  "first_txn_t": 35113,
+  "first_alert_t": 38767,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring164": {
+  "type": "ip",
+  "members": 9,
+  "first_txn_t": 35069,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring167": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35330,
+  "first_alert_t": 40018,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring17": {
+  "type": "device",
+  "members": 6,
+  "first_txn_t": 35057,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring170": {
+  "type": "ip",
+  "members": 9,
+  "first_txn_t": 34651,
+  "first_alert_t": 39827,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring173": {
+  "type": "ip",
+  "members": 7,
+  "first_txn_t": 35011,
+  "first_alert_t": 37381,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring176": {
+  "type": "ip",
+  "members": 6,
+  "first_txn_t": 35108,
+  "first_alert_t": 39736,
+  "caught_t": 40320,
+  "caught_by": "c_a_67e3ab2497"
+ },
+ "ring179": {
+  "type": "ip",
+  "members": 6,
+  "first_txn_t": 35058,
+  "first_alert_t": 39830,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring182": {
+  "type": "ip",
+  "members": 8,
+  "first_txn_t": 35126,
+  "first_alert_t": 40135,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring185": {
+  "type": "ip",
+  "members": 6,
+  "first_txn_t": 34963,
+  "first_alert_t": 39238,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring188": {
+  "type": "ip",
+  "members": 9,
+  "first_txn_t": 34961,
+  "first_alert_t": 41483,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring191": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 34989,
+  "first_alert_t": 42608,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring194": {
+  "type": "ip",
+  "members": 9,
+  "first_txn_t": 35153,
+  "first_alert_t": 39901,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring197": {
+  "type": "ip",
+  "members": 8,
+  "first_txn_t": 35297,
+  "first_alert_t": 37241,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring20": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35172,
+  "first_alert_t": 38143,
+  "caught_t": 38880,
+  "caught_by": "c_a_bb1f2a5a70"
+ },
+ "ring200": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35166,
+  "first_alert_t": 36663,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring203": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 34833,
+  "first_alert_t": 36763,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring206": {
+  "type": "ip",
+  "members": 7,
+  "first_txn_t": 35013,
+  "first_alert_t": 36654,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring209": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 34564,
+  "first_alert_t": 37869,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring212": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 34890,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring215": {
+  "type": "ip",
+  "members": 9,
+  "first_txn_t": 34670,
+  "first_alert_t": 38489,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring218": {
+  "type": "ip",
+  "members": 6,
+  "first_txn_t": 35184,
+  "first_alert_t": 40245,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring221": {
+  "type": "ip",
+  "members": 8,
+  "first_txn_t": 35101,
+  "first_alert_t": 38461,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring224": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35014,
+  "first_alert_t": 39532,
+  "caught_t": 40320,
+  "caught_by": "c_a_e03756f508"
+ },
+ "ring227": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35320,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring23": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 34870,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring230": {
+  "type": "ip",
+  "members": 4,
+  "first_txn_t": 35061,
+  "first_alert_t": 36487,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring233": {
+  "type": "ip",
+  "members": 6,
+  "first_txn_t": 35161,
+  "first_alert_t": 42434,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring236": {
+  "type": "ip",
+  "members": 8,
+  "first_txn_t": 35275,
+  "first_alert_t": 39505,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring239": {
+  "type": "ip",
+  "members": 5,
+  "first_txn_t": 34992,
+  "first_alert_t": 41436,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring242": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35148,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring245": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 34982,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring248": {
+  "type": "instrument",
+  "members": 6,
+  "first_txn_t": 34879,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring251": {
+  "type": "instrument",
+  "members": 7,
+  "first_txn_t": 35142,
+  "first_alert_t": 37188,
+  "caught_t": 37440,
+  "caught_by": "c_a_5b1bf3d9f5"
+ },
+ "ring254": {
+  "type": "instrument",
+  "members": 7,
+  "first_txn_t": 35165,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring257": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35344,
+  "first_alert_t": 39682,
+  "caught_t": 40320,
+  "caught_by": "c_a_24de777483"
+ },
+ "ring26": {
+  "type": "device",
+  "members": 4,
+  "first_txn_t": 35265,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring260": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 35196,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring263": {
+  "type": "instrument",
+  "members": 7,
+  "first_txn_t": 35039,
+  "first_alert_t": 36679,
+  "caught_t": 37440,
+  "caught_by": "c_a_10bf43c617"
+ },
+ "ring266": {
+  "type": "instrument",
+  "members": 8,
+  "first_txn_t": 35042,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring269": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 34720,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring272": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 35046,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring275": {
+  "type": "instrument",
+  "members": 4,
+  "first_txn_t": 35242,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring278": {
+  "type": "instrument",
+  "members": 8,
+  "first_txn_t": 34980,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring281": {
+  "type": "instrument",
+  "members": 4,
+  "first_txn_t": 35177,
+  "first_alert_t": 37120,
+  "caught_t": 37440,
+  "caught_by": "c_a_a8bc986559"
+ },
+ "ring284": {
+  "type": "instrument",
+  "members": 6,
+  "first_txn_t": 35331,
+  "first_alert_t": 37736,
+  "caught_t": 38880,
+  "caught_by": "c_a_166e011d3c"
+ },
+ "ring287": {
+  "type": "instrument",
+  "members": 6,
+  "first_txn_t": 35088,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring29": {
+  "type": "device",
+  "members": 9,
+  "first_txn_t": 35011,
+  "first_alert_t": 38170,
+  "caught_t": 38880,
+  "caught_by": "c_a_3c1dade4ab"
+ },
+ "ring290": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35168,
+  "first_alert_t": 36788,
+  "caught_t": 37440,
+  "caught_by": "c_a_496a8d444f"
+ },
+ "ring293": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35126,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring296": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 35174,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring299": {
+  "type": "instrument",
+  "members": 4,
+  "first_txn_t": 35081,
+  "first_alert_t": 39582,
+  "caught_t": 43200,
+  "caught_by": "c_a_5bc291ba6d"
+ },
+ "ring302": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 34718,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring305": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35440,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring308": {
+  "type": "instrument",
+  "members": 4,
+  "first_txn_t": 35049,
+  "first_alert_t": 38467,
+  "caught_t": 43200,
+  "caught_by": "c_a_5536e31e71"
+ },
+ "ring311": {
+  "type": "instrument",
+  "members": 6,
+  "first_txn_t": 35278,
+  "first_alert_t": 36924,
+  "caught_t": 37440,
+  "caught_by": "c_a_6ebb0b4ea5"
+ },
+ "ring314": {
+  "type": "instrument",
+  "members": 4,
+  "first_txn_t": 35127,
+  "first_alert_t": 36977,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring317": {
+  "type": "instrument",
+  "members": 7,
+  "first_txn_t": 35148,
+  "first_alert_t": 38605,
+  "caught_t": 38880,
+  "caught_by": "c_a_14d5c83bef"
+ },
+ "ring32": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35139,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring320": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35029,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring323": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 34964,
+  "first_alert_t": 36912,
+  "caught_t": 37440,
+  "caught_by": "c_a_07da178533"
+ },
+ "ring326": {
+  "type": "instrument",
+  "members": 4,
+  "first_txn_t": 35117,
+  "first_alert_t": 35359,
+  "caught_t": 36000,
+  "caught_by": "c_a_1415d59120"
+ },
+ "ring329": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35079,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring332": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 34996,
+  "first_alert_t": 36683,
+  "caught_t": 37440,
+  "caught_by": "c_a_3c13852de5"
+ },
+ "ring335": {
+  "type": "instrument",
+  "members": 8,
+  "first_txn_t": 35034,
+  "first_alert_t": 37096,
+  "caught_t": 37440,
+  "caught_by": "c_a_2bfc508c0c"
+ },
+ "ring338": {
+  "type": "instrument",
+  "members": 6,
+  "first_txn_t": 35184,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring341": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 35036,
+  "first_alert_t": 37001,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring344": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 35029,
+  "first_alert_t": 39596,
+  "caught_t": 40320,
+  "caught_by": "c_a_1060b46db4"
+ },
+ "ring347": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 34619,
+  "first_alert_t": 38432,
+  "caught_t": 38880,
+  "caught_by": "c_a_0e5ffd7609"
+ },
+ "ring35": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35357,
+  "first_alert_t": 36870,
+  "caught_t": 40320,
+  "caught_by": "c_a_04dc1d7393"
+ },
+ "ring350": {
+  "type": "instrument",
+  "members": 5,
+  "first_txn_t": 35354,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring353": {
+  "type": "instrument",
+  "members": 9,
+  "first_txn_t": 34578,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring356": {
+  "type": "instrument",
+  "members": 8,
+  "first_txn_t": 35137,
+  "first_alert_t": 40070,
+  "caught_t": 40320,
+  "caught_by": "c_a_113cf59521"
+ },
+ "ring359": {
+  "type": "instrument",
+  "members": 8,
+  "first_txn_t": 35087,
+  "first_alert_t": 37714,
+  "caught_t": 38880,
+  "caught_by": "c_a_ba513357ee"
+ },
+ "ring362": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 34646,
+  "first_alert_t": 38463,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring365": {
+  "type": "refund",
+  "members": 6,
+  "first_txn_t": 35244,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring368": {
+  "type": "refund",
+  "members": 6,
+  "first_txn_t": 35062,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring371": {
+  "type": "refund",
+  "members": 7,
+  "first_txn_t": 35141,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring374": {
+  "type": "refund",
+  "members": 7,
+  "first_txn_t": 34980,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring377": {
+  "type": "refund",
+  "members": 4,
+  "first_txn_t": 35205,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring38": {
+  "type": "device",
+  "members": 7,
+  "first_txn_t": 35043,
+  "first_alert_t": 36845,
+  "caught_t": 37440,
+  "caught_by": "c_a_0e968802ee"
+ },
+ "ring380": {
+  "type": "refund",
+  "members": 8,
+  "first_txn_t": 35030,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring383": {
+  "type": "refund",
+  "members": 8,
+  "first_txn_t": 35065,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring386": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 35115,
+  "first_alert_t": 40134,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring389": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 34875,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring392": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 35074,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring395": {
+  "type": "refund",
+  "members": 7,
+  "first_txn_t": 34967,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring398": {
+  "type": "refund",
+  "members": 4,
+  "first_txn_t": 35156,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring401": {
+  "type": "refund",
+  "members": 4,
+  "first_txn_t": 35142,
+  "first_alert_t": 40054,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring404": {
+  "type": "refund",
+  "members": 7,
+  "first_txn_t": 34771,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring407": {
+  "type": "refund",
+  "members": 6,
+  "first_txn_t": 35126,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring41": {
+  "type": "device",
+  "members": 4,
+  "first_txn_t": 34945,
+  "first_alert_t": 42450,
+  "caught_t": 43200,
+  "caught_by": "c_a_1e32168fca"
+ },
+ "ring410": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 35074,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring413": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 35029,
+  "first_alert_t": 38789,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring416": {
+  "type": "refund",
+  "members": 7,
+  "first_txn_t": 35246,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring419": {
+  "type": "refund",
+  "members": 8,
+  "first_txn_t": 35180,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring422": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 35029,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring425": {
+  "type": "refund",
+  "members": 8,
+  "first_txn_t": 34958,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring428": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 35078,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring431": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 34928,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring434": {
+  "type": "refund",
+  "members": 4,
+  "first_txn_t": 35057,
+  "first_alert_t": 38372,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring437": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 35277,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring44": {
+  "type": "device",
+  "members": 4,
+  "first_txn_t": 35026,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring440": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 35148,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring443": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 35139,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring446": {
+  "type": "refund",
+  "members": 8,
+  "first_txn_t": 35096,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring449": {
+  "type": "refund",
+  "members": 8,
+  "first_txn_t": 34999,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring452": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 35098,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring455": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 35060,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring458": {
+  "type": "refund",
+  "members": 7,
+  "first_txn_t": 34835,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring461": {
+  "type": "refund",
+  "members": 4,
+  "first_txn_t": 35129,
+  "first_alert_t": 42614,
+  "caught_t": 43200,
+  "caught_by": "c_a_4b01424e91"
+ },
+ "ring464": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 34572,
+  "first_alert_t": 38488,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring467": {
+  "type": "refund",
+  "members": 5,
+  "first_txn_t": 35241,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring47": {
+  "type": "device",
+  "members": 6,
+  "first_txn_t": 35091,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring470": {
+  "type": "refund",
+  "members": 6,
+  "first_txn_t": 35196,
+  "first_alert_t": 36725,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring473": {
+  "type": "refund",
+  "members": 8,
+  "first_txn_t": 34974,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring476": {
+  "type": "refund",
+  "members": 7,
+  "first_txn_t": 35234,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring479": {
+  "type": "refund",
+  "members": 9,
+  "first_txn_t": 35005,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring482": {
+  "type": "hybrid",
+  "members": 8,
+  "first_txn_t": 34919,
+  "first_alert_t": 36808,
+  "caught_t": 37440,
+  "caught_by": "c_a_192f460f1d"
+ },
+ "ring485": {
+  "type": "hybrid",
+  "members": 9,
+  "first_txn_t": 35098,
+  "first_alert_t": 36625,
+  "caught_t": 37440,
+  "caught_by": "c_a_1c55f06e10"
+ },
+ "ring488": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35774,
+  "first_alert_t": 38281,
+  "caught_t": 38880,
+  "caught_by": "c_a_300c36c026"
+ },
+ "ring491": {
+  "type": "hybrid",
+  "members": 9,
+  "first_txn_t": 34941,
+  "first_alert_t": 35923,
+  "caught_t": 36000,
+  "caught_by": "c_a_08a1715be4"
+ },
+ "ring494": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35059,
+  "first_alert_t": 41556,
+  "caught_t": 41760,
+  "caught_by": "c_a_5def31a3af"
+ },
+ "ring497": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35256,
+  "first_alert_t": 37996,
+  "caught_t": 38880,
+  "caught_by": "c_a_3c31eff8f4"
+ },
+ "ring50": {
+  "type": "device",
+  "members": 9,
+  "first_txn_t": 35163,
+  "first_alert_t": 37155,
+  "caught_t": 40320,
+  "caught_by": "c_a_008ad69ce9"
+ },
+ "ring500": {
+  "type": "hybrid",
+  "members": 6,
+  "first_txn_t": 34604,
+  "first_alert_t": 38479,
+  "caught_t": 38880,
+  "caught_by": "c_a_70f844e4c3"
+ },
+ "ring503": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35226,
+  "first_alert_t": 39437,
+  "caught_t": 40320,
+  "caught_by": "c_a_8f70b28e8b"
+ },
+ "ring506": {
+  "type": "hybrid",
+  "members": 9,
+  "first_txn_t": 35123,
+  "first_alert_t": 37041,
+  "caught_t": 37440,
+  "caught_by": "c_a_17ce3d4959"
+ },
+ "ring509": {
+  "type": "hybrid",
+  "members": 8,
+  "first_txn_t": 35165,
+  "first_alert_t": 38068,
+  "caught_t": 38880,
+  "caught_by": "c_a_16a97ca1ae"
+ },
+ "ring512": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35040,
+  "first_alert_t": 40687,
+  "caught_t": 41760,
+  "caught_by": "c_a_0e86c41b20"
+ },
+ "ring515": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35395,
+  "first_alert_t": 39397,
+  "caught_t": 40320,
+  "caught_by": "c_a_7ba8ba96b0"
+ },
+ "ring518": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35114,
+  "first_alert_t": 38566,
+  "caught_t": 40320,
+  "caught_by": "c_a_00ce0f794e"
+ },
+ "ring521": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35274,
+  "first_alert_t": 38248,
+  "caught_t": 40320,
+  "caught_by": "c_a_a8b9e9fa14"
+ },
+ "ring524": {
+  "type": "hybrid",
+  "members": 9,
+  "first_txn_t": 35270,
+  "first_alert_t": 36857,
+  "caught_t": 37440,
+  "caught_by": "c_a_010bb33d13"
+ },
+ "ring527": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35078,
+  "first_alert_t": 38085,
+  "caught_t": 38880,
+  "caught_by": "c_a_3362e117f0"
+ },
+ "ring53": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35145,
+  "first_alert_t": 37338,
+  "caught_t": 37440,
+  "caught_by": "c_a_171e375b21"
+ },
+ "ring530": {
+  "type": "hybrid",
+  "members": 6,
+  "first_txn_t": 35041,
+  "first_alert_t": 38572,
+  "caught_t": 38880,
+  "caught_by": "c_a_04b0a056bb"
+ },
+ "ring533": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35398,
+  "first_alert_t": 36873,
+  "caught_t": 40320,
+  "caught_by": "c_a_6fc1ad8d49"
+ },
+ "ring536": {
+  "type": "hybrid",
+  "members": 7,
+  "first_txn_t": 35078,
+  "first_alert_t": 38145,
+  "caught_t": 38880,
+  "caught_by": "c_a_2422f016a0"
+ },
+ "ring539": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35140,
+  "first_alert_t": 39651,
+  "caught_t": 41760,
+  "caught_by": "c_a_2138bf08f0"
+ },
+ "ring542": {
+  "type": "hybrid",
+  "members": 7,
+  "first_txn_t": 35048,
+  "first_alert_t": 38123,
+  "caught_t": 38880,
+  "caught_by": "c_a_0626e9bb47"
+ },
+ "ring545": {
+  "type": "hybrid",
+  "members": 9,
+  "first_txn_t": 35104,
+  "first_alert_t": 37209,
+  "caught_t": 37440,
+  "caught_by": "c_a_0ecbd80654"
+ },
+ "ring548": {
+  "type": "hybrid",
+  "members": 6,
+  "first_txn_t": 35116,
+  "first_alert_t": 38332,
+  "caught_t": 38880,
+  "caught_by": "c_a_084266746b"
+ },
+ "ring551": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35112,
+  "first_alert_t": 35480,
+  "caught_t": 36000,
+  "caught_by": "c_a_51909fa486"
+ },
+ "ring554": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35300,
+  "first_alert_t": 37144,
+  "caught_t": 37440,
+  "caught_by": "c_a_03458c42c2"
+ },
+ "ring557": {
+  "type": "hybrid",
+  "members": 6,
+  "first_txn_t": 34669,
+  "first_alert_t": 38154,
+  "caught_t": 38880,
+  "caught_by": "c_a_815a729ca6"
+ },
+ "ring56": {
+  "type": "device",
+  "members": 4,
+  "first_txn_t": 35279,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring560": {
+  "type": "hybrid",
+  "members": 9,
+  "first_txn_t": 35335,
+  "first_alert_t": 40101,
+  "caught_t": 40320,
+  "caught_by": "c_a_03130aad15"
+ },
+ "ring563": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35281,
+  "first_alert_t": 38291,
+  "caught_t": 40320,
+  "caught_by": "c_a_2d63c48b30"
+ },
+ "ring566": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35053,
+  "first_alert_t": 37211,
+  "caught_t": 37440,
+  "caught_by": "c_a_0d21b30235"
+ },
+ "ring569": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35277,
+  "first_alert_t": 38421,
+  "caught_t": 38880,
+  "caught_by": "c_a_1deaed7635"
+ },
+ "ring572": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 34997,
+  "first_alert_t": 37325,
+  "caught_t": 40320,
+  "caught_by": "c_a_15c3b7dbce"
+ },
+ "ring575": {
+  "type": "hybrid",
+  "members": 6,
+  "first_txn_t": 34959,
+  "first_alert_t": 38025,
+  "caught_t": 38880,
+  "caught_by": "c_a_5598b4ca8c"
+ },
+ "ring578": {
+  "type": "hybrid",
+  "members": 6,
+  "first_txn_t": 35254,
+  "first_alert_t": 38240,
+  "caught_t": 38880,
+  "caught_by": "c_a_2f6ec1d660"
+ },
+ "ring581": {
+  "type": "hybrid",
+  "members": 6,
+  "first_txn_t": 35076,
+  "first_alert_t": 38606,
+  "caught_t": 38880,
+  "caught_by": "c_a_5be0e41f14"
+ },
+ "ring584": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35535,
+  "first_alert_t": 38299,
+  "caught_t": 38880,
+  "caught_by": "c_a_74f549b84f"
+ },
+ "ring587": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35084,
+  "first_alert_t": 38692,
+  "caught_t": 38880,
+  "caught_by": "c_a_5676340ee2"
+ },
+ "ring59": {
+  "type": "device",
+  "members": 9,
+  "first_txn_t": 34953,
+  "first_alert_t": 38477,
+  "caught_t": 38880,
+  "caught_by": "c_a_2461218cdc"
+ },
+ "ring590": {
+  "type": "hybrid",
+  "members": 5,
+  "first_txn_t": 35191,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring593": {
+  "type": "hybrid",
+  "members": 7,
+  "first_txn_t": 35145,
+  "first_alert_t": 36551,
+  "caught_t": 37440,
+  "caught_by": "c_a_18f951b26e"
+ },
+ "ring596": {
+  "type": "hybrid",
+  "members": 4,
+  "first_txn_t": 35480,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring599": {
+  "type": "hybrid",
+  "members": 9,
+  "first_txn_t": 35013,
+  "first_alert_t": 37135,
+  "caught_t": 37440,
+  "caught_by": "c_a_2aa73c3521"
+ },
+ "ring62": {
+  "type": "device",
+  "members": 6,
+  "first_txn_t": 35107,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring65": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35137,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring68": {
+  "type": "device",
+  "members": 7,
+  "first_txn_t": 34923,
+  "first_alert_t": 40110,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring71": {
+  "type": "device",
+  "members": 4,
+  "first_txn_t": 34904,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring74": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35050,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring77": {
+  "type": "device",
+  "members": 7,
+  "first_txn_t": 35084,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring80": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 35390,
+  "first_alert_t": 39421,
+  "caught_t": 40320,
+  "caught_by": "c_a_2aa9a5ba50"
+ },
+ "ring83": {
+  "type": "device",
+  "members": 7,
+  "first_txn_t": 35145,
+  "first_alert_t": 38605,
+  "caught_t": 40320,
+  "caught_by": "c_a_337b52f5ae"
+ },
+ "ring86": {
+  "type": "device",
+  "members": 6,
+  "first_txn_t": 35085,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring89": {
+  "type": "device",
+  "members": 7,
+  "first_txn_t": 34996,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring92": {
+  "type": "device",
+  "members": 5,
+  "first_txn_t": 34746,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring95": {
+  "type": "device",
+  "members": 6,
+  "first_txn_t": 35013,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ring98": {
+  "type": "device",
+  "members": 4,
+  "first_txn_t": 35019,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_002": {
+  "type": "mule_fanout",
+  "members": 8,
+  "first_txn_t": 34986,
+  "first_alert_t": 36491,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_005": {
+  "type": "mule_fanout",
+  "members": 7,
+  "first_txn_t": 34563,
+  "first_alert_t": 36834,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_008": {
+  "type": "mule_fanout",
+  "members": 9,
+  "first_txn_t": 35094,
+  "first_alert_t": 37224,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_011": {
+  "type": "mule_fanout",
+  "members": 6,
+  "first_txn_t": 35009,
+  "first_alert_t": 38367,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_014": {
+  "type": "mule_fanout",
+  "members": 9,
+  "first_txn_t": 34939,
+  "first_alert_t": 37253,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_017": {
+  "type": "mule_fanout",
+  "members": 8,
+  "first_txn_t": 35106,
+  "first_alert_t": 37153,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_020": {
+  "type": "mule_fanout",
+  "members": 4,
+  "first_txn_t": 35386,
+  "first_alert_t": 38131,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_023": {
+  "type": "mule_fanout",
+  "members": 9,
+  "first_txn_t": 35004,
+  "first_alert_t": 39422,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_026": {
+  "type": "mule_fanout",
+  "members": 6,
+  "first_txn_t": 34647,
+  "first_alert_t": 38251,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_029": {
+  "type": "mule_fanout",
+  "members": 7,
+  "first_txn_t": 35105,
+  "first_alert_t": 40630,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_032": {
+  "type": "mule_fanout",
+  "members": 6,
+  "first_txn_t": 35115,
+  "first_alert_t": 39475,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_035": {
+  "type": "mule_fanout",
+  "members": 5,
+  "first_txn_t": 35201,
+  "first_alert_t": 36897,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_038": {
+  "type": "mule_fanout",
+  "members": 8,
+  "first_txn_t": 35175,
+  "first_alert_t": 36857,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_042": {
+  "type": "mule_fanin",
+  "members": 4,
+  "first_txn_t": 35035,
+  "first_alert_t": 40079,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_045": {
+  "type": "mule_fanin",
+  "members": 9,
+  "first_txn_t": 35020,
+  "first_alert_t": 43124,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_048": {
+  "type": "mule_fanin",
+  "members": 8,
+  "first_txn_t": 35044,
+  "first_alert_t": 42916,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_051": {
+  "type": "mule_fanin",
+  "members": 8,
+  "first_txn_t": 35101,
+  "first_alert_t": 41084,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_054": {
+  "type": "mule_fanin",
+  "members": 6,
+  "first_txn_t": 35042,
+  "first_alert_t": 39817,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_057": {
+  "type": "mule_fanin",
+  "members": 5,
+  "first_txn_t": 35098,
+  "first_alert_t": 38191,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_060": {
+  "type": "mule_fanin",
+  "members": 8,
+  "first_txn_t": 35182,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_063": {
+  "type": "mule_fanin",
+  "members": 7,
+  "first_txn_t": 35264,
+  "first_alert_t": 41141,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_066": {
+  "type": "mule_fanin",
+  "members": 4,
+  "first_txn_t": 35247,
+  "first_alert_t": 38661,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_069": {
+  "type": "mule_fanin",
+  "members": 5,
+  "first_txn_t": 35058,
+  "first_alert_t": 38623,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_072": {
+  "type": "mule_fanin",
+  "members": 4,
+  "first_txn_t": 35234,
+  "first_alert_t": 38451,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_075": {
+  "type": "mule_fanin",
+  "members": 8,
+  "first_txn_t": 34670,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_078": {
+  "type": "mule_fanin",
+  "members": 4,
+  "first_txn_t": 35330,
+  "first_alert_t": 41133,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_082": {
+  "type": "ato",
+  "members": 6,
+  "first_txn_t": 35166,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_085": {
+  "type": "ato",
+  "members": 9,
+  "first_txn_t": 34645,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_088": {
+  "type": "ato",
+  "members": 5,
+  "first_txn_t": 34617,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_091": {
+  "type": "ato",
+  "members": 7,
+  "first_txn_t": 35091,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_094": {
+  "type": "ato",
+  "members": 5,
+  "first_txn_t": 35046,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_097": {
+  "type": "ato",
+  "members": 5,
+  "first_txn_t": 35032,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_100": {
+  "type": "ato",
+  "members": 4,
+  "first_txn_t": 35362,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_103": {
+  "type": "ato",
+  "members": 4,
+  "first_txn_t": 35286,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_106": {
+  "type": "ato",
+  "members": 6,
+  "first_txn_t": 35009,
+  "first_alert_t": 42625,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_109": {
+  "type": "ato",
+  "members": 5,
+  "first_txn_t": 35063,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_112": {
+  "type": "ato",
+  "members": 9,
+  "first_txn_t": 35144,
+  "first_alert_t": 42693,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_115": {
+  "type": "ato",
+  "members": 4,
+  "first_txn_t": 35006,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_118": {
+  "type": "ato",
+  "members": 5,
+  "first_txn_t": 34994,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_122": {
+  "type": "slow",
+  "members": 5,
+  "first_txn_t": 35167,
+  "first_alert_t": 41196,
+  "caught_t": 41760,
+  "caught_by": "c_a_31e1093a3e"
+ },
+ "ringv2_125": {
+  "type": "slow",
+  "members": 6,
+  "first_txn_t": 34788,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_128": {
+  "type": "slow",
+  "members": 6,
+  "first_txn_t": 35244,
+  "first_alert_t": 41465,
+  "caught_t": 41760,
+  "caught_by": "c_a_130df0f4b0"
+ },
+ "ringv2_131": {
+  "type": "slow",
+  "members": 5,
+  "first_txn_t": 34744,
+  "first_alert_t": 41122,
+  "caught_t": 41760,
+  "caught_by": "c_a_734f115376"
+ },
+ "ringv2_134": {
+  "type": "slow",
+  "members": 7,
+  "first_txn_t": 34949,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_137": {
+  "type": "slow",
+  "members": 6,
+  "first_txn_t": 35011,
+  "first_alert_t": 41680,
+  "caught_t": 41760,
+  "caught_by": "c_a_7588c38496"
+ },
+ "ringv2_140": {
+  "type": "slow",
+  "members": 7,
+  "first_txn_t": 34920,
+  "first_alert_t": 42726,
+  "caught_t": 43200,
+  "caught_by": "c_a_258084238e"
+ },
+ "ringv2_143": {
+  "type": "slow",
+  "members": 9,
+  "first_txn_t": 35115,
+  "first_alert_t": 40066,
+  "caught_t": 40320,
+  "caught_by": "c_a_0c9f53c291"
+ },
+ "ringv2_146": {
+  "type": "slow",
+  "members": 5,
+  "first_txn_t": 35163,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_149": {
+  "type": "slow",
+  "members": 5,
+  "first_txn_t": 34951,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_152": {
+  "type": "slow",
+  "members": 5,
+  "first_txn_t": 35124,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_155": {
+  "type": "slow",
+  "members": 9,
+  "first_txn_t": 35027,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_158": {
+  "type": "slow",
+  "members": 8,
+  "first_txn_t": 35110,
+  "first_alert_t": 40934,
+  "caught_t": 41760,
+  "caught_by": "c_a_09025850b3"
+ },
+ "ringv2_162": {
+  "type": "rotation",
+  "members": 4,
+  "first_txn_t": 34663,
+  "first_alert_t": 38471,
+  "caught_t": 41760,
+  "caught_by": "c_a_4f40023fe7"
+ },
+ "ringv2_165": {
+  "type": "rotation",
+  "members": 9,
+  "first_txn_t": 35079,
+  "first_alert_t": 39296,
+  "caught_t": 40320,
+  "caught_by": "c_a_04d4dd57fc"
+ },
+ "ringv2_168": {
+  "type": "rotation",
+  "members": 9,
+  "first_txn_t": 35089,
+  "first_alert_t": 40854,
+  "caught_t": 41760,
+  "caught_by": "c_a_1416beaca0"
+ },
+ "ringv2_171": {
+  "type": "rotation",
+  "members": 4,
+  "first_txn_t": 35082,
+  "first_alert_t": 39277,
+  "caught_t": 40320,
+  "caught_by": "c_a_04c1d85f83"
+ },
+ "ringv2_174": {
+  "type": "rotation",
+  "members": 7,
+  "first_txn_t": 34877,
+  "first_alert_t": null,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_177": {
+  "type": "rotation",
+  "members": 4,
+  "first_txn_t": 34849,
+  "first_alert_t": 40281,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_180": {
+  "type": "rotation",
+  "members": 4,
+  "first_txn_t": 35389,
+  "first_alert_t": 42866,
+  "caught_t": null,
+  "caught_by": null
+ },
+ "ringv2_183": {
+  "type": "rotation",
+  "members": 8,
+  "first_txn_t": 35107,
+  "first_alert_t": 40103,
+  "caught_t": 40320,
+  "caught_by": "c_a_5c4b2d0f07"
+ },
+ "ringv2_186": {
+  "type": "rotation",
+  "members": 6,
+  "first_txn_t": 35037,
+  "first_alert_t": 39859,
+  "caught_t": 41760,
+  "caught_by": "c_a_2e42c770a7"
+ },
+ "ringv2_189": {
+  "type": "rotation",
+  "members": 8,
+  "first_txn_t": 35014,
+  "first_alert_t": 39991,
+  "caught_t": 40320,
+  "caught_by": "c_a_0440c55213"
+ },
+ "ringv2_192": {
+  "type": "rotation",
+  "members": 8,
+  "first_txn_t": 35217,
+  "first_alert_t": 38622,
+  "caught_t": 38880,
+  "caught_by": "c_a_04790af0bc"
+ },
+ "ringv2_195": {
+  "type": "rotation",
+  "members": 6,
+  "first_txn_t": 34908,
+  "first_alert_t": 41002,
+  "caught_t": 41760,
+  "caught_by": "c_a_09f3ae2bf6"
+ },
+ "ringv2_198": {
+  "type": "rotation",
+  "members": 7,
+  "first_txn_t": 35122,
+  "first_alert_t": 41530,
+  "caught_t": 41760,
+  "caught_by": "c_a_02b78463ab"
+ }
+}

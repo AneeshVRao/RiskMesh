@@ -307,3 +307,104 @@ export interface ExplainResponse {
   fallback_used: boolean;
   note: string;
 }
+
+// Roadmap M6: recorded live runs (python -m riskmesh.live).
+export interface LiveRunRow {
+  name: string;
+  world: string | null;
+  scorer: string | null;
+  capacity: string;
+  rings_in_test: number;
+  rings_caught: number;
+  latency_p95_ms: number;
+  ttd_median_hours: number | null;
+  drift_days_flagged: number;
+}
+
+export interface LiveRunsResponse {
+  runs: LiveRunRow[];
+}
+
+export interface LiveEvent {
+  t: number;
+  day: number;
+  type: "alert" | "review" | "merge" | "rename" | "split" | "hub";
+  component?: string;
+  score?: number;
+  size?: number;
+  decision?: "confirmed" | "cleared"; // absent unless the API shows labels
+  label_available_t?: number;
+  absorbed?: string;
+  value?: string;
+}
+
+export interface LiveTiming {
+  n: number;
+  median: number | null;
+  p90: number | null;
+  max: number | null;
+}
+
+export interface LiveDriftDay {
+  day: number;
+  n: number;
+  psi: Record<string, number>;
+  over: string[];
+  alert: boolean;
+  reviews: number;
+  confirm_rate: number | null;
+}
+
+export interface LiveSummary {
+  world_name: string;
+  scorer: string;
+  capacity: { name: string; max_review_rate: number };
+  alert_line: number | null;
+  events_streamed: number;
+  latency_ms: { p50: number | null; p95: number | null; p99: number | null; max: number | null; events: number };
+  rings: {
+    in_test: number;
+    caught: number;
+    caught_rate: number | null;
+    alerted: number;
+    by_type: Record<string, { rings: number; caught: number }>;
+  };
+  time_to_alert_hours: LiveTiming;
+  time_to_detection_hours: LiveTiming;
+  budget: { k_per_day: number; train_components: number; days: number; reviews: number; used_rate: number | null };
+  queue: {
+    confirmed: number;
+    cleared: number;
+    merges: number;
+    renames: number;
+    splits: number;
+    live_hubs: number;
+    daily: { day: number; open_before_review: number; reviewed: number }[];
+  };
+  drift: {
+    lines: Record<string, number>;
+    reference_days: number;
+    days_flagged: number[];
+    worst: { psi: number; signal: string; day: number; times_line: number } | null;
+    confirm_rate_mean: number | null;
+    daily: LiveDriftDay[];
+  };
+}
+
+export interface LiveRingOverlay {
+  type: string;
+  members: number;
+  first_txn_t: number | null;
+  first_alert_t: number | null;
+  caught_t: number | null;
+  caught_by: string | null;
+}
+
+export interface LiveRunResponse {
+  name: string;
+  labels_shown: boolean;
+  summary: LiveSummary;
+  days: number[];
+  events: LiveEvent[];
+  rings: Record<string, LiveRingOverlay> | null;
+}

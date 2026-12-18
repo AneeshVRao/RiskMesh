@@ -16,6 +16,8 @@ truth was always served. Each is now a setting with a safe default.
                             hides it, so an analyst sees what a real analyst
                             would. Aggregate metrics are not affected.
   RISKMESH_AUDIT_LOG        path of the append-only review log.
+  RISKMESH_LIVE_DIR         folder of recorded live runs for the Live page
+                            (roadmap M6). Default: experiments/live.
 """
 
 from __future__ import annotations
@@ -26,6 +28,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .audit import LOG
+
+LIVE_DIR = Path(__file__).resolve().parents[2] / "experiments" / "live"
 
 DEFAULT_ORIGINS: tuple[str, ...] = (
     "http://localhost:5173",
@@ -41,6 +45,7 @@ class Settings:
     review_token: str | None = None
     show_labels: bool = False
     audit_log: Path = LOG
+    live_dir: Path = LIVE_DIR
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -56,4 +61,5 @@ class Settings:
             review_token=env.get("RISKMESH_REVIEW_TOKEN") or None,
             show_labels=env.get("RISKMESH_SHOW_LABELS", "") == "1",
             audit_log=Path(env["RISKMESH_AUDIT_LOG"]) if env.get("RISKMESH_AUDIT_LOG") else LOG,
+            live_dir=Path(env["RISKMESH_LIVE_DIR"]) if env.get("RISKMESH_LIVE_DIR") else LIVE_DIR,
         )

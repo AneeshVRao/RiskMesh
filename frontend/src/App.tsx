@@ -4,6 +4,7 @@ import { ControlCenter } from "./pages/ControlCenter";
 import { Investigator } from "./pages/Investigator";
 import { Threshold } from "./pages/Threshold";
 import { Benchmark } from "./pages/Benchmark";
+import { Live } from "./pages/Live";
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/investigator/:componentId" element={<Investigator />} />
           <Route path="/threshold" element={<Threshold />} />
           <Route path="/benchmark" element={<Benchmark />} />
+          <Route path="/live" element={<Live />} />
         </Routes>
       </main>
     </BrowserRouter>

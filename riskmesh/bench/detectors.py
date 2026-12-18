@@ -496,10 +496,19 @@ class EdgeSGC(_SubgraphDetector):
         self.spread = float(np.std(self.model.decision_function(m))) or 1.0
 
     def score(self, ds, rows):
-        import numpy as np
-        d = self.model.decision_function(self._matrix(ds, rows))
-        p = np.clip(0.5 + np.arctan(d / self.spread) / np.pi, 0.0, 1.0)
+        p = self._squash(self._matrix(ds, rows))
         return {c.component_id: float(v) for c, v in zip(rows, p)}
+
+    def _squash(self, m):
+        import numpy as np
+        d = self.model.decision_function(m)
+        return np.clip(0.5 + np.arctan(d / self.spread) / np.pi, 0.0, 1.0)
+
+    def score_subgraph(self, sg) -> float:
+        """Score one subgraph directly, with no cache: the live engine's
+        components change under the same id, so they are embedded afresh."""
+        import numpy as np
+        return float(self._squash(np.atleast_2d(self._embed(sg)))[0])
 
     def describe(self):
         return {**super().describe(), "score": "0.5 + atan(decision / train spread) / pi",
