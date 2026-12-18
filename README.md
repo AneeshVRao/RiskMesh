@@ -780,6 +780,7 @@ Settings (environment variables, read at startup; see `riskmesh/api/settings.py`
 | `RISKMESH_REVIEW_TOKEN` | unset | When set, `POST /rings/{id}/review` needs header `X-RiskMesh-Token` (else 401). The console sends `VITE_REVIEW_TOKEN`, the mockups send `window.RISKMESH_TOKEN`. Both end up in the browser, so the token stops other sites and stray scripts, not someone who can open the console. Set it whenever the API is reachable from anything but this machine: there is no Host check. |
 | `RISKMESH_SHOW_LABELS` | unset | `1` serves ground truth (benchmark explainer mode). Hidden by default: no ring label, no `is_positive`, no `has_family` (it comes from the cluster ground truth), no "ring vs hard negative" comparison panel (its peer is chosen by opposite label), and label fields are stripped from old audit records. |
 | `RISKMESH_AUDIT_LOG` | `out/audit_log.jsonl` | Where reviews are appended. Snapshots never store labels. |
+| `RISKMESH_LIVE_DIR` | `experiments/live` | Where the Live page reads recorded live runs from. |
 
 The console's API address comes from `VITE_API_BASE` (default
 `http://127.0.0.1:8000`); the mockups read `window.RISKMESH_API`.
@@ -796,6 +797,8 @@ GET  /threshold-analysis       cost derivation, the expected-loss ladder, and a
 GET  /benchmark                integrity panel, baselines (incl. Tier 2/3),
                                 ablations, bootstrap CIs
 POST /explain                  grounded narration for one component
+GET  /live/runs                recorded live runs (one row each)
+GET  /live/runs/{name}         one run: summary, daily drift, event stream
 ```
 
 **Writes are not optimistic.** A click posts, and the audit trail is then
@@ -811,6 +814,32 @@ supported. Every clause in the sentence is a `detail` string produced by
 `score_component()`, and the console prints which signals it was grounded in
 directly under it. The panel loads after the deterministic evidence and never
 gates it: kill the endpoint and the ledger, graph and decomposition still render.
+
+---
+
+## Live demo (M6)
+
+`python -m riskmesh.live` replays a world's transactions in time order. The
+shared-infrastructure graph is updated as each transaction arrives
+(merge-only union-find; a value that becomes a hub after training is cut and
+only its component rebuilt), only changed components are rescored, and an
+analyst reviews the day's top-k open alerts at the end of each day.
+
+```bash
+python -m riskmesh.live --world synthetic-v2-medium --seed 1 --capacity normal
+python -m riskmesh.live --world synthetic-v2-medium --seed 1 --capacity normal --model shipped
+python tests/test_live.py           # 13 checks (test 10 needs numpy and scikit-learn)
+```
+
+Each run writes `experiments/live/<name>/` (`summary.json`, `events.jsonl`,
+`rings.json`, `LIVE.md`). The console's **Live** page plays a run back day by
+day: latency, time to detection, the daily queue, and a drift panel. Ring
+labels and review decisions are hidden unless `RISKMESH_SHOW_LABELS=1`.
+
+On `synthetic-v2-medium` seed 1 at normal capacity, 132 of 265 test-period
+rings are caught live by the hand-weighted scorer and 147 by the shipped graph
+model, at 0.22 ms and 2.15 ms per transaction (p95). Results, negative ones
+first: `docs/findings/M6-findings.md`.
 
 ---
 

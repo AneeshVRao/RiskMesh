@@ -50,7 +50,7 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 | One table across datasets with mean, sd, 95% interval | done for synthetic | `experiments/bench/COMBINED.md`; IBM AML and Elliptic2 columns wait on data |
 | Per-ring-type ablations | done | per-ring-type rows in each world's LEADERBOARD.md; summary in the findings |
 | Findings write-up, negative results first | done | `docs/findings/M4-findings.md` |
-| Rank-based (top-k per day) review cutoff | todo (M6) | fixed score cutoffs leave 75% of the tight budget unused under drift |
+| Rank-based (top-k per day) review cutoff | done in M6 | fixed score cutoffs leave 75% of the tight budget unused under drift |
 
 ## M5 MLOps
 | Item | Status | Evidence |
@@ -61,15 +61,20 @@ Status: `done`, `in progress`, `blocked` (needs Aneesh), `todo`.
 | CI benchmark gate that fails a deliberately worse model | done | `riskmesh/bench/gate.py`, baseline `experiments/bench/gate_baseline.json`; test 06; GitHub run 50179205680 (deliberately weakened edge_sgc) failed at the gate; branch `demo/worse-model` |
 | Python version matrix, Tier 0 stdlib-only job | done | CI `tier0` job on 3.10-3.13 with no installs; full job on 3.12 and 3.13 |
 | scipy imported directly but not declared | fixed | pinned `scipy==1.18.1` in requirements.txt and the `ml` extra |
-| Drift monitoring panel | moved to M6 | needs the live stream |
+| Drift monitoring panel | done in M6 | see M6 |
 
 ## M6 Live demo
-| Item | Status |
-|---|---|
-| Replay stream, incremental union-find graph, online scoring | todo |
-| Catch hubs that appear after training as they happen (train-only caps leave them linked) | todo |
-| Latency and time-to-detection metrics | todo |
-| Analyst queue, drift panel, optional broker | todo |
+| Item | Status | Evidence |
+|---|---|---|
+| Replay stream, incremental union-find graph, online scoring | done | `riskmesh/live/` (`incgraph.py`, `engine.py`); `tests/test_live.py` 13/13 incl. rename, two rings merging mid-stream, hub cut after review |
+| Catch hubs that appear after training as they happen | done | live hub cut rebuilds only the touched component (116 hubs on v2-medium); split path covered only by test 13 (0 splits in recorded runs) |
+| Latency and time-to-detection metrics | done | v2-medium seed 1 normal: p95 0.22 ms (hand) / 2.15 ms (shipped graph model) per transaction vs 1 s target; median time to detection 83.3 h / 71.4 h |
+| Analyst queue with delayed labels | done | top-k per day, k from the training window; 132/265 rings (hand), 147/265 (shipped) |
+| Drift panel | done | per-signal PSI with calibrated lines plus daily confirm rate; input drift flags 1 day on the drift world, confirm rate falls 91% to 75% |
+| Rank-based (top-k per day) review cutoff | done | the live queue reviews the day's top-k (moved from M4) |
+| Live page in the console | done | `GET /live/runs`, `GET /live/runs/{name}`; `frontend/src/pages/Live.tsx` |
+| Findings, negative results first | done | `docs/findings/M6-findings.md` |
+| Optional broker mode | deferred | needs Docker, not available in the build sandbox; `LiveRun` takes any time-ordered transaction list |
 
 ## M7 Release
 | Item | Status |
